@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>总控面板 · Studio OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 布局：左栏先选项目、再选页面，右边一页一件事。沿用《群雄逐鹿》管理台的宣纸底、墨字；朱砂只留给「等你」和印章；岗位按部门用国画颜料分色。 */
+  --paper:#f3f0e8; --surface:#fcfbf7; --sunk:#eae6da; --ink:#1c1a17; --ink2:#59554b; --ink3:#8c8779; --line:#dad5c7; --line2:#c5bfae;
+  --seal:#b3261e; --seal-bg:#f6e2dd; --ok:#3b7a55; --ok-bg:#e1eee5; --warn:#9c6a12; --warn-bg:#f4ead2;
+  --c-prod:#46433e; --c-design:#2e5f8c; --c-art:#a5324c; --c-eng:#2a7860; --c-ux:#a07910; --c-audio:#6a4b8c; --c-qa:#99582b; --c-pub:#c2532a; --c-biz:#4b5b6e; --c-none:#8c8779;
+  --f-brush:'Ma Shan Zheng','STKaiti','KaiTi','Noto Serif SC',serif;
+  --f-serif:'Noto Serif SC','Songti SC','SimSun',serif;
+  --f-sans:'Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif;
+  --shadow:0 1px 0 rgba(28,26,23,.05),0 8px 20px -14px rgba(28,26,23,.35);
+  --on-seal:#fff7f0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161513; --surface:#201f1c; --sunk:#100f0e; --ink:#ece7da; --ink2:#b7b1a1; --ink3:#817c6f; --line:#33312b; --line2:#4a463d;
+    --seal:#e25a4c; --seal-bg:#3a1b17; --ok:#72b88d; --ok-bg:#1b2c21; --warn:#d8a646; --warn-bg:#332811;
+    --c-prod:#b9b3a4; --c-design:#6fa5d8; --c-art:#e27890; --c-eng:#60c0a0; --c-ux:#dab346; --c-audio:#aa8dd2; --c-qa:#d59764; --c-pub:#ef8c62; --c-biz:#90a5bc; --c-none:#817c6f;
+    --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 24px -14px rgba(0,0,0,.8);
+    --on-seal:#1b0d0b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161513; --surface:#201f1c; --sunk:#100f0e; --ink:#ece7da; --ink2:#b7b1a1; --ink3:#817c6f; --line:#33312b; --line2:#4a463d;
+  --seal:#e25a4c; --seal-bg:#3a1b17; --ok:#72b88d; --ok-bg:#1b2c21; --warn:#d8a646; --warn-bg:#332811;
+  --c-prod:#b9b3a4; --c-design:#6fa5d8; --c-art:#e27890; --c-eng:#60c0a0; --c-ux:#dab346; --c-audio:#aa8dd2; --c-qa:#d59764; --c-pub:#ef8c62; --c-biz:#90a5bc; --c-none:#817c6f;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 24px -14px rgba(0,0,0,.8);
+  --on-seal:#1b0d0b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:14px/1.6 var(--f-sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+h2,h3{text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--c-design);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* 外壳 */
+#app{position:relative;display:grid;grid-template-columns:var(--rail-w,220px) minmax(0,1fr);height:100%}
+#rail{background:var(--sunk);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px;padding:20px 12px 14px;min-height:0;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px;flex:none}
+.sealmark{flex:none;width:38px;height:38px;border-radius:7px;background:var(--seal);color:var(--on-seal);font:27px/38px var(--f-brush);text-align:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
+.brand b{display:block;font:400 23px/1.1 var(--f-brush);letter-spacing:.05em;white-space:nowrap}
+.brand small{display:block;color:var(--ink3);font-size:11px;letter-spacing:.24em;margin-top:3px}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--ink2);text-decoration:none;white-space:nowrap}
+#nav a:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+#nav a[aria-current="page"]{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:var(--shadow)}
+#nav .n{margin-left:auto;min-width:20px;padding:0 6px;border-radius:10px;background:var(--seal);color:var(--on-seal);font-size:11px;line-height:18px;text-align:center}
+#rail .foot{margin-top:auto}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;container:main / inline-size}
+#bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:20px 28px 12px}
+#bar h1{font:400 30px/1 var(--f-brush);letter-spacing:.08em}
+#bar .sub{color:var(--ink3);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container main (max-width:940px){ #bar .sub{display:none} .qbtn kbd{display:none} }
+#tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+#conn{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--ink2);background:var(--surface);white-space:nowrap}
+#conn i{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
+#conn.live i{background:var(--ok)} #conn.busy i{background:var(--warn)} #conn.bad i{background:var(--seal)}
+#view{flex:1;min-height:0;overflow:auto;padding:6px 28px 28px;container:view / inline-size}
+#view.fill{display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
+.banner{margin:0 28px 4px;padding:8px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13px}
+.banner.bad{background:var(--seal-bg);color:var(--seal)}
+
+/* 通用件 */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card.flat{background:transparent}
+.sec{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--ink3);font-size:12px;letter-spacing:.06em;font-weight:500}
+.sec .cnt{letter-spacing:0;color:var(--ink2)}
+.sec .more{margin-left:auto;letter-spacing:0;color:var(--ink2);text-decoration:none;font-weight:400}
+.sec .more:hover{color:var(--ink)}
+.sec.seal{color:var(--seal)}
+h3.t{font:600 16px/1.4 var(--f-serif)}
+.muted{color:var(--ink3)} .ink2{color:var(--ink2)} .small{font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:0 8px;border-radius:20px;border:1px solid var(--line2);color:var(--ink2);font-size:12px;line-height:20px;white-space:nowrap}
+.pill.seal{border-color:var(--seal);color:var(--seal)} .pill.sealf{border-color:var(--seal);background:var(--seal);color:var(--on-seal)}
+.pill.ok{border-color:transparent;background:var(--ok-bg);color:var(--ok)} .pill.warn{border-color:transparent;background:var(--warn-bg);color:var(--warn)}
+.pill.mute{border-color:transparent;background:var(--sunk);color:var(--ink2)}
+.dchip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.dchip::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+.code{font-size:12px;color:var(--ink3);letter-spacing:.02em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;border-radius:7px;border:1px solid var(--line2);background:var(--surface);cursor:pointer;white-space:nowrap;line-height:1.4}
+.btn:hover{border-color:var(--ink3)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:var(--paper)} .btn.pri:hover{opacity:.88}
+.btn.seal{background:var(--seal);border-color:var(--seal);color:var(--on-seal)} .btn.seal:hover{opacity:.9}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink2)} .btn.ghost:hover{background:var(--sunk);color:var(--ink)}
+.btn.sm{padding:2px 9px;font-size:12px;border-radius:6px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.rows{display:flex;flex-direction:column}
+.rowi{display:flex;align-items:center;gap:10px;padding:9px 8px;margin:0 -8px;border:0;border-top:1px solid transparent;background:none;text-align:left;cursor:pointer;width:calc(100% + 16px)}
+.rowi + .rowi{border-top-color:var(--line)}
+.rowi:hover{background:var(--sunk)}
+.rowi .tt{flex:1;min-width:0}
+.rowi .tt b{display:block;font-weight:500;overflow-wrap:anywhere}
+.rowi .tt span{display:block;color:var(--ink3);font-size:12px}
+.empty{padding:22px 8px;color:var(--ink3);text-align:center}
+.stamp{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid var(--seal);border-radius:5px;color:var(--seal);font:20px/1 var(--f-brush);transform:rotate(-6deg);flex:none}
+.stamp.sm{width:22px;height:22px;font-size:15px;border-width:1.5px;border-radius:4px}
+ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.dot{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.hr{height:1px;background:var(--line);margin:14px 0}
+
+/* 总览 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end;margin-bottom:10px}
+.hero .hd{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;min-width:0}
+.hero .who{color:var(--ink3);font-size:13px}
+.hero h2{font:400 34px/1.1 var(--f-brush);letter-spacing:.06em}
+.hero .now{display:flex;gap:18px;flex-wrap:wrap}
+.kv{display:flex;flex-direction:column;gap:2px}
+.kv small{color:var(--ink3);font-size:11px;letter-spacing:.06em}
+.kv b{font:600 16px/1.3 var(--f-serif)}
+.goal{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line);color:var(--ink2)}
+.track{display:flex;gap:0;overflow-x:auto;padding:6px 2px 4px;margin-bottom:16px}
+.node{flex:1 1 0;min-width:104px;position:relative;display:flex;flex-direction:column;gap:3px;padding:26px 10px 8px 0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink3)}
+.node::before{content:"";position:absolute;left:0;right:0;top:11px;height:2px;background:var(--line2)}
+.node:last-child::before{right:auto;width:16px}
+.node::after{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--line2)}
+.node.done{color:var(--ink2)} .node.done::before{background:var(--ink2)} .node.done::after{background:var(--ink2);border-color:var(--ink2)}
+.node.now{color:var(--ink)} .node.now::after{border-color:var(--seal);background:var(--seal);box-shadow:0 0 0 4px var(--seal-bg)}
+.node b{font:600 15px/1.3 var(--f-serif)} .node small{font-size:12px} .node .code{color:inherit;opacity:.8}
+.node.sel b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;text-decoration-color:var(--seal)}
+.bar5{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--sunk);gap:2px}
+.bar5 i{display:block;min-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:2px}
+.s-backlog{background:var(--line2)} .s-todo{background:var(--c-biz)} .s-doing{background:var(--c-ux)} .s-review{background:var(--seal)} .s-done{background:var(--ok)} .s-parked{background:var(--line)}
+.compose{display:flex;flex-direction:column;gap:8px}
+.inp{width:100%;padding:7px 10px;border:1px solid var(--line2);border-radius:7px;background:var(--surface);line-height:1.5}
+textarea.inp{resize:vertical;min-height:64px}
+textarea.inp.grow{resize:none;min-height:36px;overflow-y:auto}
+.inp:focus{outline:2px solid var(--c-design);outline-offset:0;border-color:transparent}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{padding:3px 10px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--ink2);text-decoration:none}
+.links a:hover{border-color:var(--ink3);color:var(--ink)}
+
+/* 路线图 */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.stage .q{font:600 20px/1.5 var(--f-serif);margin:6px 0 12px}
+.gate{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0}
+.gate + .gate{border-top:1px solid var(--line)}
+.gate .m{width:22px;height:22px;border:1.5px solid var(--line2);border-radius:50%;margin-top:1px}
+.gate.fail .m{border-color:var(--seal);position:relative}
+.gate.fail .m::after{content:"";position:absolute;left:3px;right:3px;top:8px;height:2px;background:var(--seal);transform:rotate(-45deg)}
+.gate .tx b{font-weight:500} .gate .tx small{display:block;color:var(--ink3);font-size:12px}
+.gate .acts{display:flex;gap:2px;opacity:.55} .gate:hover .acts,.gate:focus-within .acts{opacity:1}
+.matrix{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.matrix table{border-collapse:collapse;width:100%;min-width:760px}
+.matrix th,.matrix td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-weight:400}
+.matrix tr:last-child td,.matrix tr:last-child th{border-bottom:0}
+.matrix thead th{font-size:12px;color:var(--ink3);background:var(--sunk);white-space:nowrap}
+.matrix thead th.now{color:var(--seal)}
+.matrix td{border-left:1px solid var(--line)}
+.cellb{display:flex;flex-wrap:wrap;gap:3px;align-items:center;border:0;background:none;padding:3px;border-radius:5px;cursor:pointer;min-height:22px;width:100%}
+.cellb:hover{background:var(--sunk)}
+.cellb i{width:9px;height:9px;border-radius:2px}
+.cellb span{margin-left:4px;font-size:12px;color:var(--ink3)}
+
+/* 任务板 */
+.kbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.kbar .inp{width:auto;padding:3px 10px;border-radius:20px;font-size:13px}
+.kbar select.inp{padding-right:4px}
+.fchip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border:1px solid var(--line);border-radius:20px;background:transparent;cursor:pointer;font-size:12px;color:var(--ink2);white-space:nowrap}
+.fchip::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c,transparent)}
+.fchip.plain::before{display:none}
+.fchip[aria-pressed="true"]{background:var(--surface);border-color:var(--ink2);color:var(--ink);font-weight:500}
+.older{align-self:center}
+
+/* 任务清单 */
+.tbar{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.thint{flex:1 1 380px;color:var(--ink2);font-size:13px}
+.tfilters{display:flex;gap:8px;align-items:center}
+.tfilters .inp{width:auto;padding:3px 6px 3px 10px;border-radius:20px;font-size:13px}
+.tsec{margin-top:22px}
+.tlist{padding-right:4px} .tlist > .tsec:first-child{margin-top:6px}
+.thint.top{display:none}
+body.docked .thint.top{display:block}
+.bside{padding-top:6px} .bside .thint{flex:none;font-size:12px;color:var(--ink3)}
+.rowi.pick{padding:7px 8px} .rowi.pick .cnt{color:var(--ink3);font-size:12px}
+.rowi.pick[aria-pressed="true"]{background:var(--sunk);box-shadow:inset 3px 0 0 var(--ink2)}
+.trow.sel,.rrow.sel{background:var(--sunk);box-shadow:inset 3px 0 0 var(--seal)}
+.tsec > header{display:flex;align-items:baseline;gap:10px;padding:0 6px 7px;border-bottom:2px solid var(--ink)}
+.tsec > header h3{font:600 17px/1.3 var(--f-serif)}
+.tsec .cnt{color:var(--ink3);font-size:13px}
+.tsec > header .sub{margin-left:auto;color:var(--ink3);font-size:12px;text-align:right}
+.tsec.now > header{border-bottom-color:var(--seal)} .tsec.now > header h3{color:var(--seal)}
+.tbody{display:flex;flex-direction:column;min-height:38px}
+.tbody.over{background:var(--sunk)}
+.trow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer}
+.trow:hover{background:var(--sunk)}
+.trow.drag{opacity:.35}
+.trow.dim .tm b{font-weight:400;color:var(--ink2)}
+.trow .tn{font:600 15px/1.4 var(--f-serif);color:var(--ink3);text-align:center}
+.trow .tn .pill{line-height:19px;padding:0 6px}
+.trow .tm{min-width:0;overflow-wrap:anywhere}
+.trow .tm .code{margin-right:8px}
+.trow .tm b{font-weight:500}
+.trow .twait{margin-left:10px;font-size:12px;color:var(--ink3);white-space:nowrap}
+.trow .tmeta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink3);white-space:nowrap}
+.trow .tp{min-width:18px;text-align:right}
+.tacts{display:flex;gap:6px}
+.tdrop{height:2px;background:var(--ink);margin:-1px 0}
+.tfold{display:flex;align-items:baseline;gap:8px;width:100%;padding:8px 6px;border:0;border-bottom:1px solid var(--line2);background:none;cursor:pointer;text-align:left;font:600 15px/1.3 var(--f-serif);color:var(--ink2)}
+.tfold:hover{color:var(--ink)}
+.tfold .tw{width:14px;color:var(--ink3);font-size:12px}
+.tgroup{margin:6px 0 10px}
+.tgh{display:flex;gap:8px;align-items:baseline;padding:10px 6px 4px;font-size:13px;color:var(--ink2);font-weight:500}
+/* 副手状态 */
+.duty{border-color:var(--line2)}
+.dline{display:flex;flex-direction:column;gap:1px;margin-bottom:8px}
+.dline b{font-weight:500}
+.dline span{font-size:13px;color:var(--ink2)}
+.dline span.bad{color:var(--seal)}
+
+/* 岗位 */
+.org{display:flex;flex-direction:column;align-items:center;gap:0;margin-bottom:8px;padding-right:4px}
+.org .top{display:flex;flex-direction:column;align-items:center}
+.obox{min-width:220px;padding:8px 16px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);text-align:center}
+.obox b{font:600 16px/1.3 var(--f-serif);display:block} .obox small{color:var(--ink3)}
+.obox.you{border-color:var(--seal)}
+.stem{width:2px;height:18px;background:var(--line2)}
+.band{width:100%;margin-top:6px}
+.band > .sec{margin:14px 0 8px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.dgrid.tiles{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.dtile{display:flex;flex-direction:column;gap:6px;min-height:112px;padding:11px 14px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.dtile.off{background:transparent;border-style:dashed;border-top-style:solid}
+.dtile b{display:flex;align-items:baseline;gap:8px;font:600 16px/1.3 var(--f-serif)} .dtile b small{font:400 11px var(--f-sans);color:var(--ink3)}
+.dtile .job{font-size:12.5px;line-height:1.5;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dtile .ft{margin-top:auto;font-size:12px;color:var(--ink3)}
+.dtile:hover{border-color:var(--ink3);border-top-color:var(--c)}
+.dtile.on{border-color:var(--ink2);border-top-color:var(--c);box-shadow:0 0 0 1px var(--ink2)}
+.dinline{display:none;grid-column:1 / -1}
+#deptside{padding-top:6px}
+.dept{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;background:var(--surface)}
+.dept.off{background:transparent;border-style:dashed;border-top-style:solid}
+.dept h3{display:flex;align-items:baseline;gap:8px;font:600 17px/1.3 var(--f-serif)}
+.dept h3 small{font:400 11px var(--f-sans);color:var(--ink3);letter-spacing:.04em}
+.dept .job{color:var(--ink2)}
+.dept dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:13px}
+.dept dt{color:var(--ink3);white-space:nowrap} .dept dd{margin:0}
+.roles{display:flex;flex-wrap:wrap;gap:4px}
+.role{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12px;line-height:20px}
+.role b{font-weight:500;padding:0 7px}
+.role span{padding:0 7px;background:var(--sunk);color:var(--ink2)}
+.role.you span{background:var(--seal-bg);color:var(--seal)}
+.dept .need{padding:8px 10px;border-radius:7px;background:var(--seal-bg);color:var(--ink);font-size:13px}
+.dept .need b{color:var(--seal);font-weight:500}
+.dept .ft{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.flow .st{flex:1 1 130px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);position:relative}
+.flow .st b{display:block;font:600 14px/1.4 var(--f-serif)} .flow .st span{font-size:12px;color:var(--ink2)}
+.flow .st.you{border-color:var(--seal)} .flow .st.you b{color:var(--seal)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rule b{display:block;font:600 15px/1.4 var(--f-serif);margin-bottom:2px}
+.rule p{color:var(--ink2);font-size:13px}
+
+/* 决策 */
+.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
+.dcard{display:flex;flex-direction:column;gap:10px}
+.dcard .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dcard .ask{color:var(--ink2)}
+.dcard .prev{font-size:12px;color:var(--ink2);padding:6px 10px;border-radius:7px;background:var(--sunk)}
+.opt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;text-align:left;cursor:pointer}
+.opt:hover{border-color:var(--line2)}
+.opt .k{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);text-align:center;font-size:12px;line-height:19px;color:var(--ink2)}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:var(--surface)} .opt[aria-pressed="true"] .k{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.opt .rec{display:inline-block;margin-left:6px;color:var(--seal);font-size:12px;white-space:nowrap}
+.opts{display:flex;flex-direction:column;gap:6px}
+.why{font-size:13px;color:var(--ink2);padding-left:10px;border-left:2px solid var(--line2)}
+.dlog{display:flex;flex-direction:column}
+.dlog .it{display:grid;grid-template-columns:86px 34px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0}
+.dlog .it + .it{border-top:1px solid var(--line)}
+.dlog .it b{font-weight:500}
+.dlog .it p{color:var(--ink2);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* 风险 */
+.rmx{padding-top:4px}
+.rgrid{display:grid;grid-template-columns:22px repeat(3,minmax(72px,1fr));grid-template-rows:repeat(3,minmax(72px,auto)) 22px;gap:4px;font-size:11px;color:var(--ink3)}
+.rgrid .ax{display:grid;place-items:center}
+.rgrid .cell{border-radius:6px;padding:5px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;background:var(--sunk)}
+.rgrid .cell.w1{background:var(--warn-bg)} .rgrid .cell.w2{background:var(--seal-bg)}
+.rdot{min-width:22px;height:20px;padding:0 4px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font-size:11px;line-height:20px;text-align:center;cursor:pointer}
+.rdot.watch{background:transparent;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--ink3)}
+.rrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 8px;margin:0 -8px;border:0;border-top:1px solid transparent;background:none;text-align:left;cursor:pointer;width:calc(100% + 16px)}
+.rrow + .rrow{border-top-color:var(--line)}
+.rrow:hover{background:var(--sunk)}
+.rrow .lv{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--ink3)}
+.sev{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font:600 14px var(--f-serif);background:var(--sunk);color:var(--ink2)}
+.sev.w1{background:var(--warn-bg);color:var(--warn)} .sev.w2{background:var(--seal-bg);color:var(--seal)}
+.rrow .bd b{font-weight:500;display:block} .rrow .bd p{font-size:13px;color:var(--ink2)} .rrow .bd p.plan::before{content:"应对　";color:var(--ink3)}
+.rrow.closed{opacity:.55}
+.rrow .rt{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.rrow.c{align-items:center;padding:8px} .rrow.c .bd{min-width:0}
+.rrow.c .bd p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow.c .rt{flex-direction:row;align-items:center;gap:10px}
+.rdot.sel{outline:2px solid var(--seal);outline-offset:2px}
+.ptpick{display:flex;gap:6px;flex-wrap:wrap}
+
+/* 试玩 */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0}
+.facts div{background:var(--surface);padding:10px 12px}
+.facts small{display:block;color:var(--ink3);font-size:11px;letter-spacing:.12em}
+.facts b{font:600 17px/1.4 var(--f-serif)}
+.chart{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;align-items:end;height:150px;padding:14px 4px 0;border-bottom:1px solid var(--line2)}
+.chart .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px;min-width:0}
+.chart .col .v{font-size:11px;color:var(--ink2);white-space:nowrap}
+.chart .col .b{width:min(34px,70%);border-radius:4px 4px 0 0;background:var(--c-design)}
+.chart .col.lose .b{background:var(--seal)}
+.chart .col .f{width:min(34px,70%);background:var(--c-ux);border-radius:0;opacity:.85}
+.chartx{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:4px 4px 0;text-align:center;font-size:12px;color:var(--ink2)}
+.chartx small{display:block;color:var(--ink3);font-size:11px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-weight:400;color:var(--ink3);font-size:12px}
+.scroll-x{overflow-x:auto}
+.say{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0}
+.say + .say{border-top:1px solid var(--line)}
+.say .no{font:600 18px/1.3 var(--f-serif);color:var(--ink3)}
+.say .re{margin-top:6px;padding-left:10px;border-left:2px solid var(--line2);color:var(--ink2);font-size:13px}
+.say .tk{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.qa{display:flex;flex-direction:column;gap:6px;padding:10px 0}
+.qa + .qa{border-top:1px solid var(--line)}
+.qa .a{display:flex;gap:8px;align-items:flex-start}
+.qa .ans{color:var(--ink);padding:6px 10px;border-radius:7px;background:var(--sunk);flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.raw{margin:0;padding:12px;border-radius:8px;background:var(--sunk);font:12px/1.7 ui-monospace,'SF Mono',Menlo,Consolas,var(--f-sans);white-space:pre;overflow-x:auto}
+details > summary{cursor:pointer;color:var(--ink2)}
+
+/* 交接 */
+.brief{display:flex;flex-direction:column;gap:12px}
+.brief .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brief h3{font:600 18px/1.4 var(--f-serif)}
+.bsec{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px}
+.bsec > b{color:var(--ink3);font-weight:400;font-size:12px;letter-spacing:.1em;padding-top:2px}
+.bsec.you > b{color:var(--seal)}
+/* —— 外壳：左栏可拖、可收；右上角的随手操作 —— */
+#railgrip{position:absolute;top:0;bottom:0;left:calc(var(--rail-w,220px) - 7px);width:14px;cursor:col-resize;z-index:6;touch-action:none}
+#railgrip::after{content:"";position:absolute;top:0;bottom:0;left:6px;width:2px;background:transparent;transition:background .12s}
+#railgrip:hover::after,body.resizing #railgrip::after{background:var(--seal)}
+body.resizing{cursor:col-resize;user-select:none}
+body.resizing *{cursor:col-resize!important}
+#railtog{margin-left:auto;flex:none;display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:none;color:var(--ink3);cursor:pointer}
+#railtog:hover{background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--ink)}
+#app.rail-min #rail{padding:16px 8px 12px;align-items:stretch}
+#app.rail-min .brand{flex-direction:column;padding:0;gap:8px} #app.rail-min .brand > div{display:none} #app.rail-min #railtog{margin:0 auto}
+#app.rail-min #nav a{justify-content:center;padding:10px 0;position:relative} #app.rail-min #nav a > span:not(.n){display:none}
+#app.rail-min #nav .n{position:absolute;top:5px;right:6px;min-width:8px;width:8px;height:8px;padding:0;font-size:0;line-height:0}
+.dstat{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--surface) 55%,transparent);color:var(--ink2);font:inherit;text-align:left;cursor:pointer}
+.dstat:hover{border-color:var(--ink3)}
+.dstat i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.dstat.busy i{background:var(--seal)} .dstat.wait i{background:var(--warn)}
+.dstat b{display:block;font-weight:500;font-size:13px;color:var(--ink);white-space:nowrap} .dstat small{display:block;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dstat .t{min-width:0}
+#app.rail-min .dstat{justify-content:center;padding:10px 0;border:0;background:none} #app.rail-min .dstat .t{display:none}
+#quick{display:flex;gap:6px;align-items:center}
+.qbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.qbtn:hover{color:var(--ink);border-color:var(--ink3)} .qbtn kbd{font:11px var(--f-mono,monospace);color:var(--ink3)} .qbtn svg{width:15px;height:15px}
+body.docked #pop{right:calc(var(--sheet-w,520px) + 28px)}
+#pop{position:fixed;z-index:60;top:62px;right:28px;width:min(440px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px -18px rgba(0,0,0,.55);padding:14px;display:flex;flex-direction:column;gap:10px}
+#pop .popft{display:flex;gap:8px;align-items:center;flex-wrap:wrap} #pop .popft .small{flex:1 1 180px}
+#palwrap{position:fixed;inset:0;z-index:70;background:rgba(20,18,15,.38);display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+#pal{width:min(620px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line2);border-radius:14px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);overflow:hidden}
+#pal input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 16px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+#pal .res{max-height:min(52vh,420px);overflow:auto;padding:6px}
+#pal .it{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#pal .it.on,#pal .it:hover{background:var(--surface)} #pal .it small{margin-left:auto;color:var(--ink3);font-size:12px;white-space:nowrap}
+#pal .it span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pal .hintrow{padding:8px 14px;border-top:1px solid var(--line);color:var(--ink3);font-size:12px}
+/* —— 分栏和页签 —— */
+.split{display:flex;flex:1;min-height:0}
+.pane{min-width:0;min-height:0;overflow:auto}
+.pane.pa{flex:1;padding-right:2px} .pane.pb{flex:none}
+.grip{flex:none;width:17px;cursor:col-resize;position:relative;touch-action:none}
+.grip::after{content:"";position:absolute;top:0;bottom:0;left:8px;width:1px;background:var(--line);transition:background .12s}
+.grip:hover::after,body.resizing .grip:active::after{width:3px;left:7px;background:var(--seal)}
+body.docked .split.s-nodock > .pane.pb,body.docked .split.s-nodock > .grip{display:none}
+.tabs{display:flex;flex-direction:column;gap:14px;min-height:0}
+.tabbar{display:flex;gap:2px;align-items:center;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.tab{appearance:none;border:0;background:none;font:inherit;color:var(--ink3);padding:8px 12px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.tab:hover{color:var(--ink)} .tab.on{color:var(--ink);border-bottom-color:var(--seal);font-weight:500}
+.tab .cnt{font-size:11px;color:var(--ink3);background:var(--sunk);border-radius:9px;padding:0 6px;line-height:16px;font-weight:400}
+.tabbody{min-height:0}
+.tabs > .tabbody{flex:1}
+#view.fill > .tabs{flex:1} .pane > .tabs{height:100%}
+#view.fill .tabs > .tabbody{overflow:auto;padding-right:4px}
+.tabbody > .split{height:100%}
+#view.fill > .split{margin-top:2px}
+/* —— 对话页：聊天那样的排法，输入框停在底下 —— */
+.chat{display:flex;flex-direction:column;height:100%;min-height:0;gap:12px}
+.thread{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:20px;padding:6px 8px 6px 2px}
+.thread > .btn{align-self:center} .thread > .empty{margin:auto;max-width:420px}
+.prm{display:flex;flex-direction:column;gap:10px}
+.prm .me{align-self:flex-end;max-width:min(80%,760px);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.prm .bub{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:9px 14px;box-shadow:var(--shadow)}
+.prm .bub p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0} .prm .bub .code{margin-right:8px}
+.prm .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
+.prm .small.bad{color:var(--seal);text-align:right} .prm .small.muted{text-align:right}
+.prm .rp{align-self:flex-start;max-width:min(88%,860px);padding:0 0 0 12px;border-left:2px solid var(--c-design)}
+.prm .rp .who{display:block;font-size:12px;font-weight:400;color:var(--ink3);margin-bottom:2px}
+.prm .rp .tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.composer{flex:none;border:1px solid var(--line2);border-radius:14px;background:var(--surface);padding:10px 12px 8px;box-shadow:var(--shadow)}
+.composer:focus-within{border-color:var(--ink3)}
+.composer .pin{display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;border:0;background:transparent;resize:none;min-height:28px;max-height:220px;padding:3px 2px;font-size:15px;line-height:1.65;outline:none;box-shadow:none}
+.prow{display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap}
+.prow .small:first-child{flex:1 1 240px;text-align:left}
+.kbd{font-family:var(--f-mono, monospace);font-size:11px;white-space:nowrap}
+.brow{display:flex;gap:8px;align-items:baseline;width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.brow:hover{border-color:var(--ink3)} .brow .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .brow small{color:var(--ink3);flex:none}
+.brow::before{content:"▸";color:var(--ink3);font-size:11px;flex:none} .brow.on::before{content:"▾"}
+.bopen .brow.on{border-radius:10px 10px 0 0;border-bottom-color:transparent} .bopen .brow.on .tt{white-space:normal;font-weight:600;font-family:var(--f-serif);font-size:16px}
+.bopen .brief{border-radius:0 0 10px 10px;border-top:0;padding-top:6px} .bopen .brief > .hd,.bopen .brief > h3{display:none}
+.note .tk{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.note.fold > p,.note.fold > .rp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.note .btn.more{margin:6px 0 0 -8px}
+.rows.feed .tt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 页内各栏自己的滚动条：细一点，不抢眼 */
+.pane,.thread,.tabbody,.grid3,#sheet .body,#pal .res,#rail{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+/* —— 总览：三栏 —— */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.sev.sm{width:34px;height:24px;font-size:12px;flex:none}
+.cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view.fill > .grid3{flex:1;min-height:0;overflow:auto;align-content:start;padding-right:4px}
+#view.fill > .hero,#view.fill > .track{flex:none}
+@container view (max-width:1120px){
+  .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid3 > .stack:nth-child(3){grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+}
+@container view (max-width:820px){
+  .grid3{display:flex;flex-direction:column;align-items:stretch} .grid3 > .stack,.grid3 > .stack:nth-child(3){display:contents} .grid3 .duty{order:-1}
+  .split{flex-direction:column;overflow:auto;gap:18px} .split > .pane{overflow:visible;flex:none} .split > .pane.pb{width:auto!important} .split > .grip{display:none}
+  .split.s-hide > .pane.pb{display:none} .split.s-first > .pane.pb{order:-1}
+  .thint.top{display:block} .dinline{display:block}
+  .tabbody > .split{height:auto}
+  .chat{height:auto} .thread{max-height:56vh}
+  #view.fill .tabs{height:auto} #view.fill .tabbody{overflow:visible}
+}
+.note{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.note .hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3);margin-bottom:4px}
+.note .hd .btn{margin-left:auto}
+.note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.note .rp{margin-top:8px;padding-left:10px;border-left:2px solid var(--c-design);color:var(--ink2);white-space:pre-wrap}
+
+/* 抽屉 */
+#scrim{position:fixed;inset:0;background:rgba(20,18,15,.38);z-index:40}
+#sheetgrip{display:none}
+body.docked #scrim{display:none}
+body.docked #main{margin-right:var(--sheet-w,520px)}
+body.docked #sheet{width:var(--sheet-w,520px);box-shadow:none;animation:none}
+body.docked #sheetgrip{display:block;position:fixed;top:0;bottom:0;right:calc(var(--sheet-w,520px) - 5px);width:10px;cursor:col-resize;z-index:42;touch-action:none}
+body.docked #sheetgrip:hover{background:linear-gradient(90deg,transparent 4px,var(--seal) 4px,var(--seal) 6px,transparent 6px)}
+#sheet{position:fixed;top:0;right:0;bottom:0;width:min(540px,100vw);z-index:41;background:var(--paper);border-left:1px solid var(--line);box-shadow:-18px 0 40px -24px rgba(0,0,0,.5);display:flex;flex-direction:column}
+#sheet header{display:flex;align-items:center;gap:10px;padding:16px 20px 10px}
+#sheet header h2{font:600 18px/1.4 var(--f-serif);flex:1;min-width:0}
+#sheet .body{flex:1;overflow:auto;padding:4px 20px 20px;display:flex;flex-direction:column;gap:14px}
+#sheet footer{display:flex;gap:8px;align-items:center;padding:12px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+#sheet footer .sp{flex:1}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld > span{font-size:12px;color:var(--ink3);letter-spacing:.08em}
+.fld > em{font-style:normal;font-size:12px;color:var(--ink3)}
+.frow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{padding:4px 11px;border:1px solid var(--line2);border-radius:20px;background:transparent;cursor:pointer;font-size:13px;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.log{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.log div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.log small{color:var(--ink3);white-space:nowrap}
+.read dt{font-size:12px;color:var(--ink3);letter-spacing:.08em;margin-top:10px} .read dd{margin:2px 0 0}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{padding:8px 16px;border-radius:20px;background:var(--ink);color:var(--paper);font-size:13px;box-shadow:var(--shadow);max-width:min(90vw,520px)}
+.toast.bad{background:var(--seal);color:var(--on-seal)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding-right:8px}
+.toast .btn{background:transparent;color:inherit;border-color:currentColor;border-radius:14px;padding:2px 12px;font-size:13px;flex:none}
+.toast .btn:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.skel{height:14px;border-radius:4px;background:var(--sunk);margin:10px 0}
+
+@media (max-width:1080px){
+  .grid2,.stage,.rwrap{grid-template-columns:minmax(0,1fr)}
+  .grid2.home{display:flex;flex-direction:column;align-items:stretch}
+  .grid2.home > .stack{display:contents}
+  .grid2.home .duty{order:-1}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:860px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #rail{flex-direction:row;align-items:center;gap:10px;padding:8px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .brand small,#rail .foot{display:none} .brand b{font-size:19px} .sealmark{width:30px;height:30px;font:21px/30px var(--f-brush)}
+  #nav{flex-direction:row}
+  #railgrip,#railtog{display:none} #quick .qbtn span,#quick .qbtn kbd{display:none}
+  #nav a{padding:6px 10px} #nav a .ic{display:none}
+  #bar{padding:14px 16px 8px} #bar h1{font-size:26px}
+  #view{padding:6px 16px 40px} .banner{margin:0 16px 4px}
+  #view.fill{overflow:auto;display:block}
+  .trow{grid-template-columns:30px minmax(0,1fr)}
+  .trow .tmeta{grid-column:2;flex-wrap:wrap}
+  .tsec > header .sub{display:none}
+  .hero h2{font-size:36px}
+  .dlist{grid-template-columns:minmax(0,1fr)}
+  .frow{grid-template-columns:minmax(0,1fr)}
+  .dlog .it{grid-template-columns:64px 30px minmax(0,1fr)}
+  .bsec{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+@media (prefers-reduced-motion:no-preference){
+  #sheet{animation:slide .18s ease-out} #scrim{animation:fade .18s ease-out}
+  @keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+}
+
+/* ===== 总控面板新增的样式 ===== */
+#rail{gap:16px}
+.rgroup{display:flex;flex-direction:column;gap:6px;flex:none}
+.brand small{letter-spacing:.1em;white-space:nowrap}
+.rowi .tt b .pill{display:inline-flex;margin-left:6px;vertical-align:1px;font-weight:400}
+.rlabel{padding:0 10px;color:var(--ink3);font-size:11px;letter-spacing:.24em}
+#projs{display:flex;flex-direction:column;gap:2px}
+.pj{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;border:0;border-radius:7px;background:none;color:var(--ink2);font:inherit;text-align:left;cursor:pointer;white-space:nowrap}
+.pj:hover{background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.pj[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:var(--shadow)}
+.pj .pjm{flex:none;display:grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--line2);border-radius:5px;font:15px/1 var(--f-brush);color:var(--ink2)}
+.pj[aria-pressed="true"] .pjm{border-color:var(--ink);color:var(--ink)}
+.pj .pjn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pj .n{margin-left:auto;min-width:20px;padding:0 6px;border-radius:10px;background:var(--seal);color:var(--on-seal);font-size:11px;line-height:18px;text-align:center;font-weight:400}
+.pj.add{color:var(--ink3)} .pj.add .pjm{border-style:dashed;font:400 14px/1 var(--f-sans)}
+#nav a.later{color:var(--ink3);cursor:default} #nav a.later:hover{background:none}
+#nav a .tag{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:.04em}
+#app.rail-min .rlabel,#app.rail-min .pj .pjn,#app.rail-min #nav a .tag{display:none}
+#app.rail-min .pj{justify-content:center;padding:6px 0;position:relative}
+#app.rail-min .pj .n{position:absolute;top:2px;right:6px;min-width:8px;width:8px;height:8px;padding:0;font-size:0;line-height:0}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner .btn{margin-left:auto;background:transparent;border-color:currentColor;color:inherit}
+.pchip{display:inline-flex;align-items:center;padding:0 7px;border:1px solid var(--line);border-radius:5px;font-size:11.5px;line-height:19px;color:var(--ink2);white-space:nowrap}
+.rdot8{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.rdot8.on{background:var(--ok)} .rdot8.wait{background:var(--warn)} .rdot8.you{background:var(--seal)}
+.rolerow .st{margin-left:auto;font-size:12px;color:var(--ink2);text-align:right;white-space:nowrap}
+.meter{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--c-eng)}
+.meter.warn i{background:var(--warn)}
+.spend{display:flex;flex-direction:column;gap:12px}
+.spend .ln{display:flex;align-items:baseline;gap:8px}
+.spend .ln b{font-weight:500} .spend .ln .v{margin-left:auto;font:600 15px/1.3 var(--f-serif);white-space:nowrap}
+.spend small{display:block;color:var(--ink3);font-size:12px}
+.gline{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0}
+.gline + .gline{border-top:1px solid var(--line)}
+.gline i{width:16px;height:16px;border:1.5px solid var(--line2);border-radius:50%;margin-top:3px}
+.gline small{display:block;color:var(--ink3);font-size:12px}
+.hand{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.hand .bsec{grid-template-columns:86px minmax(0,1fr)}
+.hand .bsec.risk > b{color:var(--warn)}
+.hand ul.dot{font-size:13px}
+.hint{padding:8px 12px;border-radius:7px;background:var(--sunk);color:var(--ink2);font-size:12.5px}
+.hint b{font-weight:500;color:var(--ink)}
+.copyln{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;border:1px dashed var(--line2);border-radius:7px;font-size:13px}
+.copyln span{flex:1;min-width:0;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.rcard{display:flex;flex-direction:column;gap:12px;padding:16px 18px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;background:var(--surface)}
+.rcard h3{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:600 18px/1.3 var(--f-serif)}
+.rcard .four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.rcard .four > div > b{display:block;font-size:12px;font-weight:400;color:var(--ink3);letter-spacing:.1em;margin-bottom:3px}
+.rcard .four p{font-size:13.5px} .rcard .four small{display:block;color:var(--ink3);font-size:12px}
+code{font:12px ui-monospace,'SF Mono',Menlo,Consolas,monospace;background:var(--sunk);padding:1px 5px;border-radius:4px}
+.rcard .ft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-top:2px}
+.can{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.can span::before{content:"能　";color:var(--ok)} .can span.no::before{content:"不能　";color:var(--seal)}
+@container view (max-width:820px){ .rcard .four{grid-template-columns:minmax(0,1fr)} }
+.dtile .ft{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dtile.addt{align-items:center;justify-content:center;border-style:dashed;border-top-style:dashed;border-top-width:1px;color:var(--ink3);background:transparent}
+.rt{width:100%;border-collapse:collapse;font-size:13.5px}
+.rt th,.rt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.rt th{font-weight:400;color:var(--ink3);font-size:12px;white-space:nowrap}
+.rt tr.pickable{cursor:pointer} .rt tr.pickable:hover td{background:var(--sunk)}
+.rt td.n{width:34px;color:var(--ink3);font:600 15px/1.4 var(--f-serif)}
+.why{white-space:pre-wrap;overflow-wrap:anywhere}
+.against{font-size:13px;color:var(--ink2);padding:8px 12px;border-radius:7px;background:var(--warn-bg)}
+.against b{display:block;font-weight:500;color:var(--warn);font-size:12px;margin-bottom:2px}
+.ops{display:flex;flex-direction:column}
+.ops .it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0}
+.ops .it + .it{border-top:1px solid var(--line)}
+.ops .it small{color:var(--ink3)} .ops .it b{font-weight:500;display:block} .ops .it p{font-size:13px;color:var(--ink2)}
+.abt h4{font:600 15px/1.4 var(--f-serif);margin:6px 0 4px}
+.abt ul.dot{font-size:13.5px;color:var(--ink2)}
+.toast{line-height:1.5;border-radius:14px}
+.steps{counter-reset:s}
+.steps .st::before{counter-increment:s;content:counter(s);display:block;font:600 20px/1.2 var(--f-serif);color:var(--ink3)}
+.steps .st.you::before{color:var(--seal)}
+/* 组织图：你在最上面，往下一层一层连线 */
+.org{align-items:stretch}
+.orgw{container:orgw / inline-size;width:100%}
+.orgt{overflow-x:auto;padding:2px 2px 12px}
+.orgt ul{display:flex;justify-content:center;margin:0;padding:20px 0 0;list-style:none;position:relative}
+.orgt > ul{padding-top:0;width:max-content;min-width:100%}
+.orgt li{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 6px 0}
+.orgt li::before,.orgt li::after{content:"";position:absolute;top:0;right:50%;width:50%;height:20px;border-top:1.5px solid var(--line2)}
+.orgt li::after{right:auto;left:50%;border-left:1.5px solid var(--line2)}
+.orgt li:only-child::before,.orgt li:only-child::after{display:none}
+.orgt li:only-child{padding-top:0}
+.orgt li:first-child::before,.orgt li:last-child::after{border:0 none}
+.orgt li:last-child::before{border-right:1.5px solid var(--line2);border-radius:0 7px 0 0}
+.orgt li:first-child::after{border-radius:7px 0 0 0}
+.orgt ul ul::before{content:"";position:absolute;top:0;left:50%;height:20px;border-left:1.5px solid var(--line2)}
+.orgt .dtile{width:168px;min-height:0;padding:9px 12px 10px;gap:4px}
+.dtile .hm i{font-style:normal}
+.orgt .dtile .hm{display:flex;flex-direction:column;flex-basis:100%;line-height:1.45} .orgt .dtile .hm i{display:none}
+.orgt .dtile .job{-webkit-line-clamp:2;font-size:12px}
+.orgt .obox{min-width:240px}
+.orgnote{display:flex;flex-direction:column;gap:8px;margin-top:6px;padding:12px 14px;border-radius:8px;background:var(--sunk);font-size:13px;color:var(--ink2)}
+.warnt{color:var(--warn);font-weight:500}
+@container orgw (max-width:740px){
+  .orgt ul{display:block;padding:0}
+  .orgt > ul{width:auto;min-width:0}
+  .orgt .dtile .hm{display:inline;flex-basis:auto} .orgt .dtile .hm i{display:inline}
+  .orgt li{display:block;padding:8px 0 0}
+  .orgt li::before,.orgt li::after,.orgt ul ul::before{display:none}
+  .orgt ul ul{margin-left:14px;padding-left:12px;border-left:1.5px solid var(--line2)}
+  .orgt > ul > li > ul{margin-left:0;padding-left:0;border-left:0}
+  .orgt > ul > li > ul > li > ul{margin-left:14px}
+  .orgt .dtile,.orgt .obox{width:100%;min-width:0}
+}
+/* 汇报线 */
+.chain{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chain .arr{font-style:normal;color:var(--ink3);font-size:12px}
+.chainrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.chainrow > small{color:var(--ink3);font-size:12px;letter-spacing:.1em}
+.linkish{border:0;background:none;padding:0;font:inherit;font-size:12.5px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pill.tiny{margin-left:8px;line-height:17px;padding:0 6px;font-size:11px;vertical-align:1px}
+
+#conn{cursor:pointer}
+.log span{white-space:pre-wrap;word-break:break-word}
+.tokin{font-family:ui-monospace,monospace}
+ol.how{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+@media (max-width:860px){
+  /* 手机：上面一行是项目，下面一行是四个页面，都不用横着划 */
+  #rail{flex-wrap:wrap;gap:4px 8px;padding:8px 12px 0;overflow:visible}
+  .brand{padding:0} .brand > div{display:none}
+  .rlabel{display:none}
+  .rgroup{flex-direction:row;align-items:center;min-width:0}
+  .rgroup.gproj{flex:1 1 0;overflow-x:auto;scrollbar-width:none}
+  #projs{flex-direction:row;gap:2px}
+  .pj{width:auto;padding:5px 8px;gap:6px;font-size:13.5px}
+  .pj .pjm{display:none} .pj.add .pjm{display:grid} .pj.add .pjn{display:none}
+  .pj .n{margin-left:0}
+  .rgroup.gnav{flex:0 0 100%}
+  #nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:0}
+  #nav a{justify-content:center;gap:6px;padding:9px 2px 8px;border-radius:0;border-bottom:2px solid transparent;font-size:14.5px}
+  #nav a[aria-current="page"]{background:none;box-shadow:none;border-bottom-color:var(--seal)}
+  #nav a .n{margin-left:0}
+  #nav a.later{display:none}
+  .banner{font-size:12.5px;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="rail">
+    <div class="brand"><span class="sealmark" aria-hidden="true">令</span><div><b>总控面板</b><small>STUDIO OS</small></div><button id="railtog" type="button"></button></div>
+    <div class="rgroup gproj"><div class="rlabel">项目</div><div id="projs" role="group" aria-label="项目"></div></div>
+    <div class="rgroup gnav"><div class="rlabel">页面</div><nav id="nav" aria-label="页面"></nav></div>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <div id="railgrip" role="separator" aria-orientation="vertical" title="拖动调整宽度，双击收起或展开"></div>
+  <main id="main">
+    <header id="bar"><h1 id="vt"></h1><span class="sub" id="vsub"></span><div id="tools"></div><div id="quick"></div><span id="conn" class="busy" role="button" tabindex="0" title="GitHub 连接状态，点它连接或换令牌"><i></i><span id="connt">未连接</span></span></header>
+    <div id="banner" class="banner" hidden></div>
+    <div id="view" tabindex="-1"></div>
+  </main>
+</div>
+<div id="sheetwrap" hidden><div id="scrim"></div><div id="sheetgrip" title="拖动调整宽度"></div><aside id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheett"></aside></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+// ---------- 00_util ----------
+// 这个文件、20_ui、25_shell 和 head.html 的样式，都是从《群雄逐鹿》管理台（qunxiong-zhulu 仓库 console/dev）搬过来再改的。
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const SVGNS = 'http://www.w3.org/2000/svg';
+
+// 建节点。字符串一律当文本放进去，数据库里来的东西不会变成标签。
+function add(el, kids) {
+  for (const k of kids) {
+    if (k == null || k === false || k === '') continue;
+    if (Array.isArray(k)) add(el, k);
+    else el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  }
+  return el;
+}
+function h(sel, a, ...kids) {
+  const m = /^([a-z0-9]+)?(?:#([\w-]+))?((?:\.[\w-]+)*)$/i.exec(sel) || [0, 'div'];
+  const el = document.createElement(m[1] || 'div');
+  if (m[2]) el.id = m[2];
+  if (m[3]) el.className = m[3].slice(1).replace(/\./g, ' ');
+  if (a != null && (typeof a !== 'object' || a instanceof Node || Array.isArray(a))) { kids.unshift(a); a = null; }
+  if (a) for (const k in a) {
+    const v = a[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className += (el.className ? ' ' : '') + v;
+    else if (k === 'style') { for (const p in v) { if (p.startsWith('--')) el.style.setProperty(p, v[p]); else el.style[p] = v[p]; } }
+    else if (k === 'data') { for (const d in v) el.dataset[d] = v[d]; }
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'draggable') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  return add(el, kids);
+}
+
+const ICONS = {
+  home: ['M3 20 12 5l9 15', 'M12 5v15', 'M8.5 20 12 13l3.5 7'],
+  roadmap: ['M4 12h16', 'M5 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', 'M19 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'],
+  board: ['M4 5h4v14H4z', 'M10 5h4v8h-4z', 'M16 5h4v11h-4z'],
+  team: ['M9 4h6v4H9z', 'M3 16h5v4H3z', 'M9.5 16h5v4h-5z', 'M16 16h5v4h-5z', 'M12 8v4', 'M5.5 16v-4h13v4'],
+  decisions: ['M9 4h6l-1 6h-4z', 'M6 14h12v3H6z', 'M5 20h14', 'M10 10v4', 'M14 10v4'],
+  risks: ['M12 4 2.5 20h19z', 'M12 10v5', 'M12 17.6v.2'],
+  playtests: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M10 8.5v7l6-3.5z'],
+  handoff: ['M4 8h13', 'M14 5l3 3-3 3', 'M20 16H7', 'M10 13l-3 3 3 3'],
+  talk: ['M4 5h16v11h-9l-5 4v-4H4z', 'M8 9h8', 'M8 12h5'],
+  search: ['M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14z', 'M20 20l-3.6-3.6'],
+  side: ['M4 5h16v14H4z', 'M9 5v14'],
+  chev: ['M9 6l6 6-6 6'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  x: ['M6 6l12 12', 'M18 6 6 18'],
+  log: ['M5 6h14', 'M5 12h14', 'M5 18h9'],
+  info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 11v6', 'M12 7.6v.2'],
+  copy: ['M9 9h10v11H9z', 'M5 15V4h10'],
+};
+function icon(name) {
+  const s = document.createElementNS(SVGNS, 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true');
+  for (const d of ICONS[name] || []) { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); s.append(p); }
+  return s;
+}
+
+const pad2 = n => String(n).padStart(2, '0');
+function today() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+const nowISO = () => new Date().toISOString();
+function fmtDay(s) {
+  s = str(s); if (!s) return '';
+  if (s.length > 10) { const d = new Date(s); if (!isNaN(d)) return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  return m ? (+m[2]) + '月' + (+m[3]) + '日' : s;
+}
+function fmtStamp(s) {
+  s = str(s); if (s.length <= 10) return fmtDay(s);
+  const d = new Date(s); if (isNaN(d)) return s;
+  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function fmtSec(n) { n = Math.round(+n || 0); return n < 60 ? n + ' 秒' : Math.floor(n / 60) + ' 分 ' + (n % 60) + ' 秒'; }
+const str = v => (v == null ? '' : String(v));
+const arr = v => (Array.isArray(v) ? v : []);
+const objs = v => arr(v).filter(x => x && typeof x === 'object' && !Array.isArray(x));   // 只留对象，别的丢掉
+const num = v => (typeof v === 'number' && isFinite(v) ? v : 0);
+const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const https = u => (typeof u === 'string' && u.startsWith('https://') ? u : null);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lines = s => str(s).split('\n').map(x => x.trim()).filter(Boolean);
+
+const ST = { backlog: '稍后', todo: '待派活', doing: '进行中', review: '待你验收', blocked: '卡住了', done: '完成', parked: '暂停' };
+const ST_COLS = ['backlog', 'todo', 'doing', 'review', 'done'];
+const URG = { now: '现在', soon: '近期', later: '不急' };
+
+// ---------- 10_store ----------
+// 数据层：全部读写 GitHub。任务卡和决策卡 = 各项目仓库的 Issue；岗位 = studio/roster.json；路由 = studio/routing.md；
+// 项目 = studio/projects.json；阶段 = 项目仓库的 docs/milestones.md；已定的决策 = decisions/log.md。
+// 面板自己不存数据：令牌只存在这个浏览器里，其余每次从 GitHub 现读。
+const STUDIO = 'morningcity-h/game-studio-os';
+const TOKEN_KEY = 'studio.gh.token';
+const MONTH0 = today().slice(0, 8) + '01';
+const WEEK0 = new Date(Date.now() - 7 * 864e5).toISOString();
+
+// 模型来源：决定能用哪些 harness、怎么计费。规则是 2026-12-18 查的。
+const BILL = {
+  'claude-sub': { name: 'Claude 订阅', harness: ['claude'], unit: '订阅额度', note: '在 GitHub 上跑要一个订阅令牌（你在电脑上运行 claude setup-token 生成，存进仓库 Secrets 的 CLAUDE_CODE_OAUTH_TOKEN）。用量计入订阅，余量在 Claude 应用里看。' },
+  'claude-api': { name: 'Claude 按量 API', harness: ['claude', 'opencode'], unit: '按 token 付费', note: '用你自己建的 ANTHROPIC_API_KEY。注意：每月 API 额度不覆盖 GitHub Action 发起的运行。' },
+  'openai-api': { name: 'OpenAI 按量 API', harness: ['codex', 'opencode'], unit: '按 token 付费', note: '用你自己建的 OPENAI_API_KEY，存进仓库 Secrets。' },
+  'chatgpt-sub': { name: 'ChatGPT 订阅', harness: ['codex'], unit: '订阅额度', note: '订阅只能在 Codex 应用、CLI 和合作工具里用，所以是手动接卡：到 Codex 里说一句。' },
+  'other-api': { name: '其他按量 API', harness: ['opencode'], unit: '按 token 付费', note: 'DeepSeek 等。key 由你自己建。国内几家的编码套餐只限它们支持的工具，不适合无人值守。' },
+};
+const HARN = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode' };
+const WF = { claude: 'agent-claude.yml', codex: 'agent-codex.yml' };   // 有 GitHub 工作流的 harness：加 run: 标签就能叫起来
+
+const S = {
+  proj: 'all', projects: [], roles: [], routing: [], tasks: [], decisions: [], feed: [], runs: [], ops: [],
+  stages: {}, files: {}, me: '', at: '', err: '', busy: 0, ready: false, missing: [],
+};
+const token = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
+
+// —— GitHub ——
+async function api(method, path, body, raw) {
+  const t = token(); if (!t) throw new Error('还没连接 GitHub');
+  const r = await fetch(path.startsWith('http') ? path : 'https://api.github.com' + path, {
+    method, cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
+    headers: { authorization: 'Bearer ' + t, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' } });
+  if (r.status === 204 || (raw && r.status === 404)) return null;
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    const msg = r.status === 401 ? '令牌无效或过期了，请重新连接 GitHub' : r.status === 403 || r.status === 404 ? '令牌没有这个仓库的权限（' + path.split('?')[0] + '）' : (j && j.message) || ('HTTP ' + r.status);
+    const e = new Error(msg); e.status = r.status; throw e;
+  }
+  return j;
+}
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+const b64e = s => { const b = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < b.length; i += 0x8000) o += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(o); };
+async function getFile(repo, path, ref) {
+  const j = await api('GET', '/repos/' + repo + '/contents/' + encodeURI(path) + (ref ? '?ref=' + encodeURIComponent(ref) : ''), null, true);
+  if (!j || Array.isArray(j)) return j ? { list: j } : null;
+  return { text: b64d(j.content || ''), sha: j.sha };
+}
+async function putFile(repo, path, text, msg) {
+  const old = await getFile(repo, path).catch(() => null);
+  return api('PUT', '/repos/' + repo + '/contents/' + encodeURI(path), { message: msg, content: b64e(text), sha: old && old.sha || undefined });
+}
+async function pages(path, max) {
+  let out = [];
+  for (let p = 1; p <= (max || 5); p++) {
+    const j = await api('GET', path + (path.includes('?') ? '&' : '?') + 'per_page=100&page=' + p);
+    out = out.concat(j); if (j.length < 100) break;
+  }
+  return out;
+}
+
+// —— 解析：Issue 正文的段落、交接、标记 ——
+const labelsOf = x => arr(x.labels).map(l => (typeof l === 'string' ? l : l.name));
+const lab = (L, pre) => { const x = L.find(l => l.startsWith(pre)); return x ? x.slice(pre.length) : ''; };
+function sections(body, raw) {
+  const out = { _: [] }; let cur = '_';
+  for (const ln of str(body).replace(/\r/g, '').split('\n')) {
+    const m = /^##\s+(.+?)\s*$/.exec(ln);
+    if (m) { cur = m[1]; out[cur] = []; } else out[cur].push(ln);
+  }
+  for (const k in out) out[k] = raw ? out[k].join('\n').trim() : out[k].join('\n').replace(/<!--[\s\S]*?-->/g, '').replace(/^_迁自.*_$/m, '').trim();
+  return out;
+}
+const META_RE = /<!--\s*studio-(\w+)\s+([\s\S]*?)-->/;
+function marker(text) { const m = META_RE.exec(str(text)); if (!m) return null; try { return Object.assign({ kind: m[1] }, JSON.parse(m[2])); } catch (e) { return { kind: m[1] }; } }
+const PARENT_RE = /上级[:：]\s*#(\d+)/;
+const HAND_KEYS = { 做了什么: 'did', 证据: 'proof', 缺口: 'gap', 没做完: 'gap', 风险: 'risk', 不同意与风险: 'risk', '要 HH 做什么': 'you', 要你做什么: 'you', 下一步: 'next' };
+function parseHand(text) {
+  const i = str(text).indexOf('### 交接'); if (i < 0) return null;
+  const hd = { did: [], proof: [], gap: [], risk: [], you: [], next: [] }; let cur = null;
+  for (const ln of str(text).slice(i).split('\n').slice(1)) {
+    if (/^#{1,3}\s/.test(ln)) break;
+    const m = /^\s*[-*]\s*([^：:]{1,12})[：:]\s*(.*)$/.exec(ln);
+    if (m && HAND_KEYS[m[1].trim()]) { cur = HAND_KEYS[m[1].trim()]; if (m[2].trim() && !/^（.*）$/.test(m[2].trim())) hd[cur].push(m[2].trim()); }
+    else if (cur && /^\s+[-*]\s+/.test(ln)) hd[cur].push(ln.replace(/^\s+[-*]\s+/, '').trim());
+    else if (cur && ln.trim() && !/^\s*[-*]/.test(ln)) hd[cur].push(ln.trim());
+  }
+  return hd;
+}
+const firstLine = s => str(s).replace(META_RE, '').replace(/[*_`>#]/g, '').trim().split('\n').find(x => x.trim()) || '';
+
+// 评论是谁写的：你、某个岗位、或者某个执行者
+function whoOf(c, t) {
+  const login = c.user && c.user.login || '';
+  if (S.me && login === S.me) { const m = marker(c.body); return m && m.kind === 'dispatch' ? 'you' : 'you'; }
+  if (/claude/i.test(login)) return t && t.role && t.role !== 'you' ? t.role : '@Claude';
+  if (/codex|openai/i.test(login)) return t && t.role && t.role !== 'you' ? t.role : '@Codex';
+  if (login === 'github-actions[bot]') { const m = marker(c.body); return m && m.role ? m.role : '@工作流'; }
+  return '@' + login;
+}
+
+function toTask(p, iss, cs) {
+  const L = labelsOf(iss), sec = sections(iss.body), meta = marker(iss.body) || {};
+  const st = iss.state === 'closed' ? 'done' : lab(L, 'status:') || 'backlog';
+  const who = lab(L, 'who:'); let role = lab(L, 'role:');
+  if (!role && who === 'hh') role = 'you';
+  const t = {
+    id: p.id + '-' + iss.number, proj: p.id, no: iss.number, code: '#' + iss.number, legacy: meta.legacy || '',
+    title: str(iss.title), st: ST[st] ? st : 'backlog', dept: lab(L, 'dept:') || 'prod', pri: +(L.find(l => /^P\d$/.test(l)) || 'P1').slice(1),
+    ms: iss.milestone ? str(iss.milestone.title).split(' ')[0].toLowerCase() : '', role, withYou: who === 'hh' && role !== 'you' && !!role,
+    sent: L.some(l => l.startsWith('run:')) || st === 'doing', needs: L.includes('needs:hh'), ap: lab(L, 'ap:'), run: lab(L, 'run:'),
+    up: '', subs: [], wait: '', ord: num(meta.ord) || iss.number * 10, why: sec['为什么'] || sec['目标'] || '',
+    dod: str(sec['验收标准']).split('\n').map(x => x.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/, '').trim()).filter(x => x && !/^（原卡没写/.test(x)),
+    deps: (str(sec['依赖']).match(/#\d+/g) || []).map(x => +x.slice(1)), body: str(iss.body), url: iss.html_url, ua: str(iss.updated_at), log: [], hand: null, prs: [], by: '',
+  };
+  const pm = PARENT_RE.exec(t.body); if (pm) t.up = p.id + '-' + pm[1];
+  for (const c of arr(cs)) {
+    const m = marker(c.body);
+    if (m && m.kind === 'run') continue;
+    if (m && m.kind === 'dispatch') t.by = m.by || 'you';
+    const hd = parseHand(c.body); if (hd) t.hand = hd;
+    t.log.push({ at: c.created_at, by: whoOf(c, t), x: str(c.body).replace(META_RE, '').trim() });
+  }
+  return t;
+}
+function toDecision(p, iss, cs) {
+  const L = labelsOf(iss), sec = sections(iss.body), meta = marker(iss.body) || {};
+  const m = /^(D\d+)\s+(.*)$/.exec(str(iss.title));
+  const opts = [];
+  for (const ln of str(sec['选项']).split('\n')) { const o = /^\s*[-*]\s*\*\*(\w+)\*\*[：:]\s*(.*)$/.exec(ln); if (o) opts.push({ k: o[1], t: o[2] }); }
+  const rec = (/推荐[：:]\s*\*\*(\w+)\*\*/.exec(str(sec['选项'])) || [])[1] || meta.rec || '';
+  const closing = arr(cs).slice().reverse().find(c => /^\*\*决定/.test(str(c.body).trim()));
+  return {
+    id: p.id + '-d' + iss.number, proj: p.id, no: iss.number, issue: iss.number, code: m ? m[1] : '#' + iss.number, title: m ? m[2] : str(iss.title),
+    st: iss.state === 'closed' ? 'decided' : L.includes('dec:default') ? 'default' : 'pending', urg: lab(L, 'urg:') || 'soon', dept: lab(L, 'dept:'),
+    ask: sec['要定什么'] || '', opts, rec, why: sec['依据'] || '', url: iss.html_url,
+    pick: closing ? firstLine(closing.body.replace(/^\*\*决定[：:]?\*\*[：:]?\s*/, '')) : '', at: closing ? closing.created_at : str(iss.closed_at),
+  };
+}
+// decisions/log.md 里迁过来的旧决策（已定），只读
+function parseLog(p, text) {
+  const out = [];
+  for (const part of str(text).split(/\n(?=## )/)) {
+    const m = /^## (D\d+)\s+(.+)/.exec(part); if (!m) continue;
+    const g = k => (new RegExp('- ' + k + '[：:]\\s*(.+)').exec(part) || [])[1] || '';
+    out.push({ id: p.id + '-log-' + m[1], proj: p.id, code: m[1], no: +m[1].slice(1), title: m[2].replace(/（已并入其他决策）$/, ''), st: 'decided', pick: g('定了'), at: g('时间'), legacy: true, opts: [] });
+  }
+  return out;
+}
+function parseStages(text) {
+  const out = [];
+  for (const part of str(text).split(/\n(?=## )/)) {
+    const m = /^## (M\d+)\s+(.+?)（(.+?)）/.exec(part); if (!m) continue;
+    const gates = [];
+    for (const ln of part.split('\n')) { const g = /^- (✅|⬜|❌)\s*\S*\s*\[(\w+)\]\s*(.+?)(?:\s+——\s+(.*))?$/.exec(ln); if (g) gates.push({ st: g[1] === '✅' ? 'pass' : g[1] === '❌' ? 'fail' : 'open', k: g[2], t: g[3], note: g[4] || '' }); }
+    out.push({ code: m[1], id: m[1].toLowerCase(), name: m[2], now: m[3] === '进行中', q: (/要回答[：:]\s*(.+)/.exec(part) || [])[1] || '', gates });
+  }
+  return out;
+}
+function parseRouting(text) {
+  const out = [];
+  for (const ln of str(text).split('\n')) {
+    const c = ln.split('|').map(x => x.trim()); if (c.length < 5 || /^-+$/.test(c[1]) || c[1] === '哪类卡') continue;
+    const r = S.roles.find(x => x.name === c[2]);
+    out.push({ id: 'r' + out.length, what: c[1], to: r ? r.id : '', toName: c[2], note: c[3] });
+  }
+  return out;
+}
+const fromRoster = x => ({ id: x.id, name: x.name, dept: x.dept, boss: x.reports_to === 'hh' || !x.reports_to ? 'you' : x.reports_to, manages: !!x.manages, job: x.job, skill: x.skill,
+  bill: BILL[x.billing] ? x.billing : 'claude-sub', hk: x.harness, harness: HARN[x.harness] || x.harness, model: x.model, pickup: x.pickup === 'action' && WF[x.harness] ? 'auto' : 'manual',
+  can: arr(x.can), cannot: arr(x.cannot), off: !!x.off, trial: !!x.trial, evals: x.evals || '还没评测', week: { runs: 0, usd: 0 } });
+const toRoster = r => Object.assign({}, (S.files.roster && arr(S.files.roster.roles).find(x => x.id === r.id)) || {}, {
+  id: r.id, name: r.name, dept: r.dept, reports_to: r.boss === 'you' ? 'hh' : r.boss, manages: isMgr(r.id) || undefined, job: r.job, skill: r.skill,
+  harness: r.hk, model: r.model, billing: r.bill, pickup: r.pickup === 'auto' && WF[r.hk] ? 'action' : 'manual', can: r.can, cannot: r.cannot, off: r.off || undefined, trial: r.trial || undefined, evals: r.evals });
+
+// —— 读：工作室文件，再逐个项目读 Issue、评论、PR ——
+async function loadAll() {
+  if (!token()) { S.ready = false; paint(); return; }
+  S.busy++; S.err = ''; paint();
+  try {
+    if (!S.me) S.me = (await api('GET', '/user')).login;
+    const [pj, ro, rt] = await Promise.all([getFile(STUDIO, 'studio/projects.json'), getFile(STUDIO, 'studio/roster.json'), getFile(STUDIO, 'studio/routing.md')]);
+    S.missing = [!pj && 'studio/projects.json', !ro && 'studio/roster.json', !rt && 'studio/routing.md'].filter(Boolean);
+    S.files.projects = pj ? JSON.parse(pj.text) : { projects: [{ id: 'qx', name: '群雄逐鹿', mark: '鹿', kind: '游戏', repo: 'morningcity-h/qunxiong-zhulu', sub: '' }, { id: 'os', name: 'Studio OS', mark: '台', kind: '平台', repo: STUDIO, sub: '' }] };
+    S.files.roster = ro ? JSON.parse(ro.text) : { roles: [] };
+    S.files.routing = rt ? rt.text : '';
+    S.projects = objs(S.files.projects.projects).map(p => Object.assign({ code: '#', mark: Array.from(str(p.name))[0] || '项' }, p));
+    S.roles = objs(S.files.roster.roles).map(fromRoster);
+    S.routing = parseRouting(S.files.routing);
+    const tasks = [], decs = [], feed = [], runs = [];
+    await Promise.all(S.projects.map(async p => {
+      const since = new Date(Date.now() - 45 * 864e5).toISOString();
+      const [iss, cs, prs, msf, logf] = await Promise.all([pages('/repos/' + p.repo + '/issues?state=all', 5), pages('/repos/' + p.repo + '/issues/comments?sort=created&direction=desc&since=' + since, 4),
+        pages('/repos/' + p.repo + '/pulls?state=all&sort=updated&direction=desc', 1), getFile(p.repo, 'docs/milestones.md').catch(() => null), getFile(p.repo, 'decisions/log.md').catch(() => null)]);
+      const byIssue = {};
+      for (const c of cs.slice().reverse()) {
+        const n = +str(c.issue_url).split('/').pop(); (byIssue[n] = byIssue[n] || []).push(c);
+        const m = marker(c.body); if (m && m.kind === 'run') runs.push(Object.assign({ proj: p.id, task: p.id + '-' + n }, m));
+      }
+      if (U.full[p.id]) for (const n in U.full[p.id]) byIssue[n] = U.full[p.id][n];
+      p.stages = msf ? parseStages(msf.text) : []; p.stage = p.stages.find(x => x.now) || null; p.prs = prs;
+      for (const x of iss) {
+        if (x.pull_request) continue;
+        const L = labelsOf(x);
+        if (L.includes('type:decision')) decs.push(toDecision(p, x, byIssue[x.number]));
+        else tasks.push(toTask(p, x, byIssue[x.number]));
+      }
+      if (logf) decs.push(...parseLog(p, logf.text));
+      // PR 归到任务卡：正文写了 Closes #n，或者分支名以 issue-n 结尾
+      for (const pr of prs) {
+        const ns = new Set([...(str(pr.body).match(/(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi) || []).map(s => +s.split('#')[1])]);
+        const bm = /issue-(\d+)$/.exec(str(pr.head && pr.head.ref)); if (bm) ns.add(+bm[1]);
+        pr._tasks = [...ns].map(n => p.id + '-' + n);
+      }
+      for (const c of cs.slice(0, 40)) {
+        const n = +str(c.issue_url).split('/').pop(), m = marker(c.body);
+        if (m && m.kind === 'nokey') continue;
+        feed.push({ at: c.created_at, proj: p.id, task: p.id + '-' + n, login: c.user && c.user.login, body: c.body, kind: m && m.kind });
+      }
+    }));
+    for (const t of tasks) {
+      t.prs = S.projects.find(p => p.id === t.proj).prs.filter(pr => arr(pr._tasks).includes(t.id));
+      if (t.up) { const up = tasks.find(x => x.id === t.up); if (up) up.subs.push(t.id); else t.up = ''; }
+    }
+    S.tasks = tasks; S.runs = runs;
+    S.decisions = decs.concat(approvals(tasks));
+    S.feed = feed.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(f => { const t = taskById(f.task) || decByIssue(f.task); return { at: f.at, proj: f.proj, task: t && t.st != null && !t.opts ? f.task : '', by: whoOf({ user: { login: f.login }, body: f.body }, t), x: (t ? (t.code + ' ') : '') + firstLine(f.body).slice(0, 80) }; });
+    for (const r of S.roles) { const rs = runs.filter(x => x.role === r.id && x.at >= WEEK0); r.week = { runs: rs.length, usd: rs.reduce((m, x) => m + num(x.cost), 0) }; }
+    S.at = nowISO(); S.ready = true;
+  } catch (e) { S.err = e.message || String(e); }
+  S.busy--; paint();
+}
+const decByIssue = id => S.decisions.find(d => d.proj + '-' + d.issue === id) || null;
+// 待批事项：卡上标了 ap: 并等 HH 的任务卡；还有没对上任务卡的开着的 PR（等你决定合不合并）
+function approvals(tasks) {
+  const AP = { AP1: 'AP1 立项', AP2: 'AP2 支出', AP3: 'AP3 对外', AP4: 'AP4 方向', AP5: 'AP5 不可逆' };
+  const out = tasks.filter(t => t.ap && t.needs && t.st !== 'done').map(t => ({ id: t.id + '-ap', proj: t.proj, code: t.code, title: t.title, st: 'pending', urg: 'now', dept: t.dept, ap: AP[t.ap] || t.ap, task: t.id,
+    ask: firstLine((t.log.slice().reverse().find(l => l.by !== 'you') || {}).x || t.why), why: '', opts: [] }));
+  for (const p of S.projects) for (const pr of arr(p.prs)) {
+    if (pr.state !== 'open' || pr.draft || arr(pr._tasks).some(id => tasks.find(t => t.id === id && t.st !== 'done'))) continue;
+    out.push({ id: p.id + '-pr' + pr.number, proj: p.id, code: 'PR ' + pr.number, title: pr.title, st: 'pending', urg: 'soon', ap: '合并 PR', pr: pr.number, url: pr.html_url,
+      ask: firstLine(pr.body).slice(0, 200) || '这个 PR 没有对上任务卡。', why: '分支 ' + str(pr.head && pr.head.ref) + ' → ' + str(pr.base && pr.base.ref) + '。批准就是合并进 ' + str(pr.base && pr.base.ref) + '。', opts: [] });
+  }
+  return out;
+}
+// 打开一张卡时，把它的评论读全（列表只带最近 45 天的）
+async function loadIssueFull(t) {
+  const p = projOf(t.proj); if (!p) return;
+  try {
+    const cs = await pages('/repos/' + p.repo + '/issues/' + t.no + '/comments', 3);
+    U.full[p.id] = U.full[p.id] || {}; U.full[p.id][t.no] = cs;
+    Object.assign(t, toTask(p, { number: t.no, title: t.title, body: t.body, state: t.st === 'done' ? 'closed' : 'open', labels: labelsFor(t), milestone: null, updated_at: t.ua, html_url: t.url }, cs), { subs: t.subs, prs: t.prs, ms: t.ms, ord: t.ord });
+    paint();
+  } catch (e) { /* 读不全就先用列表里的 */ }
+}
+const labelsFor = t => [t.st !== 'done' ? 'status:' + t.st : '', t.role && t.role !== 'you' ? 'role:' + t.role : '', t.role === 'you' || t.withYou ? 'who:hh' : '', 'dept:' + t.dept, 'P' + t.pri, t.needs ? 'needs:hh' : '', t.ap ? 'ap:' + t.ap : '', t.run ? 'run:' + t.run : '', 'type:task'].filter(Boolean);
+
+// —— 取数的小工具（页面只通过它们读编制）——
+const DEPT_IDS = ['prod', 'design', 'art', 'eng', 'ux', 'audio', 'qa', 'pub', 'biz'];
+const DEPTS = [['prod', '制作'], ['design', '策划'], ['art', '美术'], ['eng', '程序'], ['ux', '交互与界面'], ['audio', '音频'], ['qa', '测试与数据'], ['pub', '发行与市场'], ['biz', '商务与合规']].map(([id, name]) => ({ id, name }));
+const deptOf = id => DEPTS.find(d => d.id === id) || { id: 'none', name: '未分岗' };
+const dcol = id => 'var(--c-' + (DEPT_IDS.includes(id) ? id : 'none') + ')';
+const projOf = id => S.projects.find(p => p.id === id) || null;
+const roleOf = id => S.roles.find(r => r.id === id) || null;
+const roleName = id => (id === 'you' ? '你' : str(id).startsWith('@') ? str(id).slice(1) : (roleOf(id) || { name: '未指派' }).name);
+const bossId = r => (r && r.boss && r.boss !== 'you' && r.boss !== r.id && roleOf(r.boss) ? r.boss : 'you');
+const kidsOf = id => S.roles.filter(r => bossId(r) === id);
+const isMgr = id => S.roles.some(r => bossId(r) === id);
+function chainUp(id) { const out = []; let r = roleOf(id); while (r && !out.includes(r.id)) { out.push(r.id); r = roleOf(bossId(r)); } out.push('you'); return out; }
+function under(id) { const out = [id]; for (let i = 0; i < out.length; i++) for (const k of kidsOf(out[i])) if (!out.includes(k.id)) out.push(k.id); return out; }
+function rolesInOrder() {
+  const out = [], seen = new Set();
+  const walk = (id, depth) => { for (const r of kidsOf(id)) { if (seen.has(r.id)) continue; seen.add(r.id); out.push([r, depth]); walk(r.id, depth + 1); } };
+  walk('you', 0); for (const r of S.roles) if (!seen.has(r.id)) out.push([r, 0]);
+  return out;
+}
+// 一张卡该经谁派：执行岗位的上级；还没指派岗位时，找一个直接向你汇报的主管
+function mgrFor(t) {
+  if (t.role === 'you') return null;
+  const r = roleOf(t.role);
+  if (r) { if (isMgr(r.id)) return null; const b = roleOf(bossId(r)); return b && !b.off ? b : null; }
+  return S.roles.find(x => !x.off && bossId(x) === 'you' && isMgr(x.id)) || null;
+}
+const holder = t => t.role || '';
+const inProj = x => S.proj === 'all' || x.proj === S.proj;
+const allProj = () => S.proj === 'all';
+const taskById = id => S.tasks.find(t => t.id === id) || null;
+const decById = id => S.decisions.find(d => d.id === id) || null;
+const taskNo = (proj, no) => S.tasks.find(t => t.proj === proj && t.no === no) || null;
+const blockedBy = t => arr(t.deps).map(n => taskNo(t.proj, n)).filter(d => d && d.st !== 'done');
+const waitsYou = d => d.st === 'pending' && d.urg !== 'later';
+const stageOf = p => (p && p.stage) || null;
+const cardRef = t => projOf(t.proj).repo + '#' + t.no;
+const waitsHH = t => t.st === 'review' || (t.st === 'blocked' && t.needs && !t.ap);
+function waitCount(projId) {
+  const hit = x => projId === 'all' || x.proj === projId;
+  return S.tasks.filter(t => hit(t) && waitsHH(t)).length + S.decisions.filter(d => hit(d) && waitsYou(d)).length;
+}
+
+// —— 写：每一步都是一次公开的 GitHub 操作，做完重读一遍 ——
+async function op(what, gh, fn) {
+  S.busy++; paint();
+  try { await fn(); S.ops.unshift({ at: nowISO(), what, gh }); toast(what + '：已写进 GitHub'); }
+  catch (e) { S.ops.unshift({ at: nowISO(), what: what + '（失败）', gh: e.message }); toast(what + ' 没成功：' + e.message, 1, null, 8000); }
+  S.busy--; await loadAll();
+}
+const repoOf = x => projOf(x.proj).repo;
+const issuePath = x => '/repos/' + repoOf(x) + '/issues/' + (x.issue || x.no);
+async function setLabels(t, fn) {
+  const cur = labelsOf(await api('GET', issuePath(t)));
+  await api('PUT', issuePath(t) + '/labels', { labels: [...new Set(fn(cur))] });
+}
+const without = (L, ...pre) => L.filter(l => !pre.some(p => l === p || (p.endsWith(':') && l.startsWith(p))));
+const comment = (t, body) => api('POST', issuePath(t) + '/comments', { body });
+
+function dispatchLabels(t, r, extra) {
+  return L => without(L, 'status:', 'run:', 'role:', 'needs:hh').concat(['status:todo', 'role:' + r.id], r.pickup === 'auto' && WF[r.hk] && !r.off ? ['run:' + r.hk] : [], extra || []);
+}
+function dispatchNote(t, r, say, extra) {
+  const auto = r.pickup === 'auto' && WF[r.hk];
+  const man = (S.files.roster.harnesses && S.files.roster.harnesses[r.hk] || {}).manual || ('在 ' + r.harness + ' 里打开这个仓库，说：接任务卡 #编号');
+  return '<!-- studio-dispatch ' + JSON.stringify({ by: 'you', to: r.id, harness: r.hk }) + ' -->\n**派活**：交给「' + r.name + '」（' + r.harness + ' · ' + r.model + '），汇报线：' + chainUp(r.id).map(roleName).join(' → ').replace(/你$/, 'HH') + '。\n' +
+    (extra ? '\n' + extra + '\n' : '') + (say ? '\n> ' + say.replace(/\n/g, '\n> ') + '\n' : '') +
+    (auto ? '' : '\n这个岗位要手动接卡：' + man.replace('#编号', '#' + t.no));
+}
+function dispatchTask(id, say) {
+  const t = taskById(id); if (!t) return;
+  if (!t.role) return toast('先给这张卡指派一个岗位。', 1);
+  if (t.role === 'you') return op('你接了 ' + t.code, '把 ' + cardRef(t) + ' 改成进行中', () => setLabels(t, L => without(L, 'status:', 'run:').concat('status:doing', 'who:hh')));
+  const r = roleOf(t.role);
+  if (!r || r.off) return toast('这个岗位停用了，先启用它，或者换一个岗位。', 1);
+  op('派活 ' + t.code + '，给「' + r.name + '」', '在 ' + cardRef(t) + ' 写派活评论，加标签 role:' + r.id + (r.pickup === 'auto' ? '、run:' + r.hk : ''), async () => {
+    await comment(t, dispatchNote(t, r, say)); await setLabels(t, dispatchLabels(t, r));
+  });
+}
+// 交给主管：主管接卡后自己决定拆不拆、派给谁，做完汇总向你汇报
+function handToMgr(id, say) {
+  const t = taskById(id); if (!t) return;
+  const m = mgrFor(t); if (!m) return dispatchTask(id, say);
+  const pick = roleOf(t.role);
+  op('把 ' + t.code + ' 交给「' + m.name + '」', '在 ' + cardRef(t) + ' 写派活评论，加标签 role:' + m.id + '、run:' + m.hk, async () => {
+    await comment(t, dispatchNote(t, m, say, '请按路由规则拆卡或直接派给合适的岗位' + (pick ? '（HH 预选的执行岗位是「' + pick.name + '」）' : '') + '，做完汇总向 HH 汇报。'));
+    await setLabels(t, dispatchLabels(t, m));
+  });
+}
+function acceptTask(id, say) {
+  const t = taskById(id); if (!t) return;
+  const open = t.prs.filter(pr => pr.state === 'open');
+  op('验收通过 ' + t.code, open.length ? '合并 ' + open.map(pr => 'PR ' + pr.number).join('、') + '，任务卡随之关闭' : '关闭 ' + cardRef(t), async () => {
+    for (const pr of open) await api('PUT', '/repos/' + repoOf(t) + '/pulls/' + pr.number + '/merge', { merge_method: 'squash' });
+    await comment(t, '**验收通过**' + (say ? '：' + say : '') + (open.length ? '（已合并 ' + open.map(pr => '#' + pr.number).join('、') + '）' : ''));
+    await setLabels(t, L => without(L, 'needs:hh', 'run:', 'status:'));
+    await api('PATCH', issuePath(t), { state: 'closed', state_reason: 'completed' });
+  });
+}
+function rejectTask(id, why) {
+  const t = taskById(id); if (!t) return;
+  const r = roleOf(t.role);
+  op('退回 ' + t.code, '在 ' + cardRef(t) + ' 写退回理由' + (r && r.pickup === 'auto' ? '，并叫「' + r.name + '」接着改' : ''), async () => {
+    await comment(t, '**退回重做**：' + why + (t.prs.some(pr => pr.state === 'open') ? '\n\n请在原来的分支和 PR 上接着改。' : ''));
+    await setLabels(t, L => (r && !r.off ? dispatchLabels(t, r)(L) : without(L, 'status:', 'needs:hh').concat('status:todo')));
+  });
+}
+function pauseTask(id) {
+  const t = taskById(id); if (!t) return;
+  const back = t.st === 'parked';
+  op((back ? '恢复 ' : '暂停 ') + t.code, '把 ' + cardRef(t) + ' 的状态改成' + (back ? '稍后' : '暂停'), () => setLabels(t, L => without(L, 'status:', 'run:').concat(back ? 'status:backlog' : 'status:parked')));
+}
+function composeBody(old, why, dod) {
+  const sec = sections(old, true), keep = Object.keys(sec).filter(k => k !== '_' && k !== '为什么' && k !== '目标' && k !== '验收标准');
+  const done = new Set(str(sec['验收标准']).split('\n').filter(x => /\[[xX]\]/.test(x)).map(x => x.replace(/^\s*[-*]\s*\[[xX]\]\s*/, '').trim()));
+  return [sec._, why ? '## 为什么\n' + why : '', '## 验收标准\n' + (dod.length ? dod.map(x => '- [' + (done.has(x) ? 'x' : ' ') + '] ' + x).join('\n') : '- [ ] '), ...keep.map(k => '## ' + k + '\n' + sec[k])].filter(Boolean).join('\n\n');
+}
+function newTask(f, done) {
+  const p = projOf(f.proj); if (!p) return;
+  const role = f.role === 'auto' ? routeGuess(f.dept) : f.role;
+  op('新建任务卡「' + f.title.trim() + '」', '在 ' + p.repo + ' 新建一个 Issue', async () => {
+    const ms = p.stage && p.prs ? await api('GET', '/repos/' + p.repo + '/milestones?state=open').then(l => (l.find(m => str(m.title).startsWith(p.stage.code)) || {}).number).catch(() => undefined) : undefined;
+    const iss = await api('POST', '/repos/' + p.repo + '/issues', { title: f.title.trim(), body: composeBody(f.say.trim() ? '_' + f.say.trim() + '_' : '', f.why.trim(), lines(f.dod)), milestone: ms,
+      labels: ['type:task', 'status:todo', 'dept:' + f.dept, 'P' + f.pri].concat(role === 'you' ? ['who:hh'] : role ? ['role:' + role] : []) });
+    if (done) done(p.id + '-' + iss.number);
+  });
+}
+function saveTask(t, f, ch) {
+  op('改任务卡 ' + t.code + (ch.length ? '：' + ch.join('、') : '，加了一句话'), '改 ' + cardRef(t), async () => {
+    if (ch.some(x => x === '标题' || x === '目标' || x === '验收标准')) await api('PATCH', issuePath(t), { title: f.title.trim(), body: composeBody(t.body, f.why.trim(), lines(f.dod)) });
+    if (ch.includes('执行岗位') || ch.includes('分量')) await setLabels(t, L => without(L, 'role:', 'who:hh', 'P0', 'P1', 'P2', 'run:').concat('P' + f.pri, f.role === 'you' ? 'who:hh' : f.role ? 'role:' + f.role : []).flat());
+    if (f.say.trim()) await comment(t, f.say.trim());
+  });
+}
+function nextNo(proj) { return S.tasks.filter(t => t.proj === proj).reduce((m, t) => Math.max(m, t.no), 0) + 1; }
+// 按路由规则猜一个默认岗位：按部门套；正式的路由由主管岗位读 routing.md
+function routeGuess(dept) { const pick = id => (roleOf(id) && !roleOf(id).off ? id : ''); return dept === 'qa' ? pick('sim') : dept === 'pub' ? pick('copy') || pick('lead') : DEPT_IDS.includes(dept) ? pick('lead') : ''; }
+
+// —— 决策与待批 ——
+function writeDecision(d, pick, note) {
+  const o = d.opts.find(x => x.k === pick), text = o ? pick + '：' + o.t : note;
+  op('定了 ' + d.code + '「' + d.title + '」', '在 ' + repoOf(d) + '#' + d.issue + ' 写下决定并关闭，在 decisions/log.md 记一条', async () => {
+    await comment(d, '**决定：' + text + '**' + (o && note ? '\n\n' + note : ''));
+    await setLabels(d, L => without(L, 'needs:hh'));
+    await api('PATCH', issuePath(d), { state: 'closed', state_reason: 'completed' });
+    const f = await getFile(repoOf(d), 'decisions/log.md').catch(() => null);
+    await putFile(repoOf(d), 'decisions/log.md', (f ? f.text.replace(/\s*$/, '\n') : '# 决策日志\n') + '\n## ' + d.code + ' ' + d.title + '\n\n- 定了：' + text + '\n- 时间：' + today() + '\n- 决策卡：#' + d.issue + (o && note ? '\n- 备注：' + note : '') + '\n', '决策日志：' + d.code + ' ' + d.title);
+  });
+}
+function reopenDecision(d) {
+  op('改主意：' + d.code, '重新打开 ' + repoOf(d) + '#' + d.issue, async () => {
+    await api('PATCH', issuePath(d), { state: 'open' }); await setLabels(d, L => without(L, 'dec:').concat('dec:pending', 'needs:hh'));
+    await comment(d, '改主意：标回待定。decisions/log.md 里原来那条保留，重新定了会再记一条。');
+  });
+}
+function approveItem(d, ok, note) {
+  if (d.pr) return op((ok ? '合并 ' : '先不合并 ') + d.code, ok ? '合并 ' + repoOf(d) + ' 的 PR ' + d.pr : '在 PR ' + d.pr + ' 上写理由', async () => {
+    if (ok) await api('PUT', '/repos/' + repoOf(d) + '/pulls/' + d.pr + '/merge', { merge_method: 'merge' });
+    if (note || !ok) await api('POST', '/repos/' + repoOf(d) + '/issues/' + d.pr + '/comments', { body: (ok ? '**合并**' : '**先不合并**') + (note ? '：' + note : '') });
+  });
+  const t = taskById(d.task); if (!t) return;
+  const r = roleOf(t.role);
+  op((ok ? '批准 ' : '不批 ') + t.code, ok ? '在 ' + cardRef(t) + ' 写批准，叫执行者接着做' : '在 ' + cardRef(t) + ' 写不批的理由，卡改成暂停', async () => {
+    await comment(t, (ok ? '**批准**（' + d.ap + '）' : '**不批**（' + d.ap + '）') + (note ? '：' + note : '') + (ok ? '\n\n可以按上面写的做了。' : ''));
+    await setLabels(t, L => (ok && r && !r.off ? dispatchLabels(t, r)(without(L, 'ap:')) : without(L, 'status:', 'needs:hh', 'run:', 'ap:').concat(ok ? 'status:todo' : 'status:parked')));
+  });
+}
+
+// —— 编制：改了就提交 studio/roster.json，并同步到各项目的 .studio/ ——
+function saveRoster(what) {
+  const doc = Object.assign({}, S.files.roster, { roles: S.roles.map(toRoster) });
+  const text = JSON.stringify(doc, null, 2) + '\n';
+  op(what, '提交 studio/roster.json，并同步到各项目的 .studio/roster.json', async () => {
+    await putFile(STUDIO, 'studio/roster.json', text, '岗位：' + what);
+    for (const p of S.projects) if (p.repo !== STUDIO) await putFile(p.repo, '.studio/roster.json', text, '同步岗位：' + what).catch(e => toast(p.name + ' 没同步上：' + e.message, 1));
+  });
+}
+function saveRouting(what) {
+  const head = str(S.files.routing).split('\n').filter(l => !/^\|/.test(l)).join('\n').replace(/\s*$/, '');
+  const text = head + '\n\n| 哪类卡 | 默认岗位 | 说明 |\n|---|---|---|\n' + S.routing.map(x => '| ' + [x.what, x.to ? roleName(x.to) : '（不派）', x.note].map(s => str(s).replace(/\|/g, '／').replace(/\n/g, ' ')).join(' | ') + ' |').join('\n') + '\n';
+  op(what, '提交 studio/routing.md，并同步到各项目', async () => {
+    await putFile(STUDIO, 'studio/routing.md', text, '路由规则：' + what);
+    for (const p of S.projects) if (p.repo !== STUDIO) await putFile(p.repo, '.studio/routing.md', text, '同步路由规则').catch(() => null);
+  });
+}
+function saveProjects(what) {
+  const doc = Object.assign({}, S.files.projects, { projects: S.projects.map(p => { const o = {}; for (const k of ['id', 'name', 'mark', 'kind', 'repo', 'code', 'sub', 'play']) if (p[k] != null) o[k] = p[k]; return o; }) });
+  op(what, '提交 studio/projects.json', () => putFile(STUDIO, 'studio/projects.json', JSON.stringify(doc, null, 2) + '\n', '项目：' + what));
+}
+// 新项目的仓库：把工作流、规矩副本、模板放进去。仓库要先由你自己建好
+async function initRepo(p) {
+  const T = 'templates/project/';
+  const tree = await api('GET', '/repos/' + STUDIO + '/git/trees/HEAD?recursive=1');
+  const files = tree.tree.filter(x => x.type === 'blob' && (x.path.startsWith(T) || /^studio\/(roster\.json|routing\.md)$/.test(x.path) || x.path.startsWith('skills/') || x.path === 'AGENTS.md'));
+  for (const x of files) {
+    const f = await getFile(STUDIO, x.path);
+    const to = x.path.startsWith(T) ? x.path.slice(T.length) : '.studio/' + x.path.replace(/^studio\//, '');
+    await putFile(p.repo, to, f.text, '接入 Game Studio OS：' + to);
+  }
+  if (!(await getFile(p.repo, 'project.yaml').catch(() => null))) await putFile(p.repo, 'project.yaml', 'id: ' + p.id + '\nname: ' + p.name + '\nstudio: ' + STUDIO + '\ncommands:\n  build: ""\n  test: ""\n  simulate: ""\n  perf: ""\n', '接入 Game Studio OS：project.yaml');
+  if (!(await getFile(p.repo, 'AGENTS.md').catch(() => null))) await putFile(p.repo, 'AGENTS.md', '# ' + p.name + '：项目规矩\n\n先读 `.studio/AGENTS.md`（工作室规矩），再读这份。命令见 `project.yaml`。\n', '接入 Game Studio OS：AGENTS.md');
+}
+
+// —— 试玩：把某个分支的 head.html 和 src/*.js 拼成一页，在新窗口里打开 ——
+async function playBuild(projId, ref) {
+  const p = projOf(projId), cfg = p && p.play; if (!cfg) return toast('这个项目没有配置试玩。', 1);
+  const w = window.open('', '_blank'); if (w) w.document.write('<p style="font:16px sans-serif;padding:2em">正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…</p>');
+  try {
+    const [head, dir] = await Promise.all([getFile(p.repo, cfg.dir + '/' + cfg.head, ref), getFile(p.repo, cfg.dir + '/' + cfg.src, ref)]);
+    const names = arr(dir && dir.list).filter(x => x.type === 'file' && x.name.endsWith('.js')).map(x => x.name).sort();
+    const srcs = await Promise.all(names.map(n => getFile(p.repo, cfg.dir + '/' + cfg.src + '/' + n, ref)));
+    const html = head.text + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n</body></html>';
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    if (w) w.location.href = url; else location.href = url;
+  } catch (e) { if (w) w.close(); toast('试玩没打开：' + e.message, 1, null, 8000); }
+}
+function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 存不了就只在这一次用 */ } S.me = ''; S.ready = false; S.tasks = []; S.decisions = []; loadAll(); }
+
+// ---------- 20_ui ----------
+// 重画、提示、小零件、右边的详情栏。搬自《群雄逐鹿》管理台的 20_ui，去掉了连数据库的部分。
+const U = {
+  view: 'overview', composing: false, sizing: false, dirty: false, jump: '',
+  draft: {},                      // 页面里没提交的输入，重画时放回去
+  tasks: { role: '', open: {} },  // 任务页：按岗位筛选、哪些折叠段是展开的
+  roster: { sel: 'lead' }, home: { more: false },
+  sheet: null, sheetDirty: false, sheetWarned: false, back: null,
+  open: '', sheetRef: null, sheetSig: '', refreshing: false, full: {}, logAll: '',   // 右边详情栏里打开的是哪一条，以及它打开时的样子
+};
+
+let raf = 0;
+function paint() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = 0;
+    if (U.composing || U.sizing) { U.dirty = true; return; }
+    render();
+  });
+}
+document.addEventListener('compositionstart', () => { U.composing = true; });
+document.addEventListener('compositionend', () => { U.composing = false; if (U.dirty) { U.dirty = false; paint(); } });
+
+// act（可选）：{ label, on }，在提示里放一个按钮；ms 是停多久
+function toast(msg, bad, act, ms) {
+  const t = h('div.toast' + (bad ? '.bad' : '') + (act ? '.act' : ''), h('span', msg), act && btn(act.label, () => { t.remove(); act.on(); }, 'sm'));
+  $('#toasts').append(t);
+  setTimeout(() => t.remove(), ms || (act ? 12000 : bad ? 5200 : 2600));
+}
+
+// 小零件
+const pill = (txt, cls) => h('span.pill' + (cls ? '.' + cls : ''), txt);
+const stamp = (ch, sm) => h('span.stamp' + (sm ? '.sm' : ''), { 'aria-hidden': 'true' }, ch);
+function sec(label, cnt, more, cls) {
+  return h('div.sec' + (cls ? '.' + cls : ''), label, cnt != null && h('span.cnt', String(cnt)), more);
+}
+const moreLink = (view, txt) => h('a.more', { href: '#' + view }, txt || '全部');
+function btn(label, on, cls, attrs) {
+  return h('button.btn' + (cls ? '.' + cls.split(' ').join('.') : ''), Object.assign({ type: 'button', onclick: on }, attrs), label);
+}
+// 岗位的小标：颜色跟部门走；「你」用朱砂
+function rchip(roleId, withYou) {
+  if (roleId === 'you') return pill('你', 'seal');
+  const r = roleOf(roleId);
+  if (!r) return pill('未指派', 'mute');
+  return [h('span.dchip', { style: { '--c': dcol(r.dept) }, title: r.harness + ' · ' + r.model }, r.name), withYou ? pill('和你一起', 'seal') : null];
+}
+const pchip = projId => { const p = projOf(projId); return p ? h('span.pchip', p.name) : null; };
+// 汇报线：这个岗位 → 它的上级 → … → 你
+function chainLine(roleId) {
+  const ids = chainUp(roleId), out = [];
+  ids.forEach((id, i) => { if (i) out.push(h('i.arr', { 'aria-hidden': 'true' }, '→')); out.push(h('span', rchip(id))); });
+  return h('span.chain', { 'aria-label': '汇报线：' + ids.map(roleName).join('，再到') }, out);
+}
+// then（可选）：换页之后再做的事，比如打开某张任务卡。换页会先关掉右边的详情，所以要等换完再开。
+function go(view, jump, then) {
+  U.jump = jump || '';
+  if (U.view === view && (location.hash === '#' + view || (!location.hash && view === 'overview'))) { paint(); if (then) then(); }
+  else { U.then = then || null; location.hash = view; }
+}
+function pickProj(id) { if (S.proj === id) return; S.proj = id; if (U.sheet) closeSheet(true); savePrefs(); paint(); }
+
+// 页面内输入：值记在 U.draft，重画不丢
+function darea(id, ph, rows) {
+  return h('textarea.inp', { id, rows: rows || 2, placeholder: ph || '', value: U.draft[id] || '', oninput: e => { U.draft[id] = e.target.value; } });
+}
+
+// 抽屉
+// ref（可选）说明打开的是哪一条：{ key, get, reopen }。窗口宽的时候详情停在右边、页面还能点，
+// 所以这一条在别处被改了（比如在列表里点了「通过」），而右边又没有没保存的改动，就照新的重画一遍。
+function openSheet(build, ref) {
+  const again = U.refreshing;
+  if (!again && U.sheet && U.sheetDirty && !U.sheetWarned) { U.sheetWarned = true; toast('右边这一条还没保存。再点一次就放弃改动。', 1); return; }
+  const sh = $('#sheet'), body0 = again && sh.querySelector('.body'), top0 = body0 ? body0.scrollTop : 0;
+  if (!again) U.back = document.activeElement;
+  U.sheet = build; U.sheetDirty = false; U.sheetWarned = false;
+  U.sheetRef = ref || null; U.sheetSig = ref ? JSON.stringify(ref.get() || null) : ''; U.open = ref ? ref.key : '';
+  sh.replaceChildren(...build());
+  sh.oninput = () => { U.sheetDirty = true; };
+  $('#sheetwrap').hidden = false; dockSync();
+  if (again) { const b = sh.querySelector('.body'); if (b) b.scrollTop = top0; return; }
+  const first = sh.querySelector('[data-first]') || sh.querySelector('header button');
+  if (first) first.focus();
+  paint();
+}
+function closeSheet(force) {
+  if (!U.sheet) return;
+  if (!force && U.sheetDirty && !U.sheetWarned) { U.sheetWarned = true; toast('还没保存。再关一次就放弃改动。', 1); return; }
+  $('#sheetwrap').hidden = true; $('#sheet').replaceChildren(); U.sheet = null; U.sheetRef = null; U.sheetSig = ''; U.open = ''; dockSync();
+  if (U.back && document.contains(U.back)) U.back.focus();
+  paint();
+}
+// 每次重画页面后核对一次右边的详情
+function sheetSync() {
+  const r = U.sheetRef;
+  if (!U.sheet || !r) return;
+  const cur = r.get();
+  if (!cur) { closeSheet(true); return; }
+  if (U.sheetDirty || JSON.stringify(cur) === U.sheetSig) return;
+  U.refreshing = true;
+  try { r.reopen(); } finally { U.refreshing = false; }
+}
+function sheetHead(title, code) {
+  return h('header', code && h('span.code', code), h('h2#sheett', title), btn(icon('x'), () => closeSheet(), 'ghost sm', { 'aria-label': '关闭' }));
+}
+function fld(label, control, hint) { return h('label.fld', h('span', label), control, hint && h('em', hint)); }
+function fin(f, key, attrs) {
+  return h('input.inp', Object.assign({ type: 'text', value: f[key] || '', autocomplete: 'off', oninput: e => { f[key] = e.target.value; } }, attrs));
+}
+function farea(f, key, rows, ph) {
+  return h('textarea.inp', { rows: rows || 3, placeholder: ph || '', value: f[key] || '', oninput: e => { f[key] = e.target.value; } });
+}
+function fsel(f, key, opts, onchange) {
+  const s = h('select.inp', { onchange: e => { f[key] = e.target.value; U.sheetDirty = true; if (onchange) onchange(); } });
+  for (const [v, t] of opts) s.append(h('option', { value: v }, t));
+  s.value = f[key];
+  return s;
+}
+function fseg(f, key, opts) {
+  const box = h('div.seg', { role: 'group' });
+  for (const [v, t] of opts) {
+    box.append(h('button', {
+      type: 'button', 'aria-pressed': String(f[key] === v),
+      onclick: e => { f[key] = v; U.sheetDirty = true; for (const b of box.children) b.setAttribute('aria-pressed', String(b === e.currentTarget)); },
+    }, t));
+  }
+  return box;
+}
+// 一行可以复制的话
+function copyLine(text) {
+  return h('div.copyln', h('span', text), btn([icon('copy'), '复制'], () => {
+    try { navigator.clipboard.writeText(text).then(() => toast('已复制。'), () => toast('没复制上，请手动选中这句话。', 1)); } catch (e) { toast('没复制上，请手动选中这句话。', 1); }
+  }, 'sm'));
+}
+
+// ---------- 25_shell ----------
+// 外壳和通用交互：记住的尺寸、左栏、分栏、页签、停靠在右边的详情栏、快速跳转。搬自《群雄逐鹿》管理台的 25_shell。
+// —— 这台机器上的几个界面偏好。只是方便，读不到或存不了都不碍事 ——
+const PREF_KEY = 'studio.ui.v1';
+const P = { rail: 232, railMin: false, sheet: 520, split: {}, tab: {} };
+try {
+  const o = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+  if (o && typeof o === 'object') {
+    if (num(o.rail)) P.rail = num(o.rail);
+    P.railMin = !!o.railMin;
+    if (num(o.sheet)) P.sheet = num(o.sheet);
+    if (o.split && typeof o.split === 'object') for (const k in o.split) if (num(o.split[k])) P.split[k] = num(o.split[k]);
+    if (o.tab && typeof o.tab === 'object') for (const k in o.tab) P.tab[k] = str(o.tab[k]);
+    if (o.proj === 'all' || projOf(o.proj)) S.proj = o.proj;
+  }
+} catch (e) { /* 用默认的 */ }
+let prefT = 0;
+function savePrefs() { clearTimeout(prefT); prefT = setTimeout(() => { try { localStorage.setItem(PREF_KEY, JSON.stringify(Object.assign({ proj: S.proj }, P))); } catch (e) { /* 存不了就算了 */ } }, 150); }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const RAIL_MIN = 168, RAIL_MAX = 380, RAIL_ICON = 56, SHEET_MIN = 380, SHEET_MAX = 780, DOCK_AT = 1320;
+
+// 横向拖动改尺寸：拖的时候不重画页面，松手再画。指针交给拖的那条边（setPointerCapture），
+// 这样拖出页面范围也收得到松手；再加几道保险，免得「正在拖」的状态卡住、页面不再重画
+function dragX(handle, start, move) {
+  handle.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const x0 = e.clientX, v0 = start();
+    let done = false;
+    U.sizing = true; document.body.classList.add('resizing');
+    try { handle.setPointerCapture(e.pointerId); } catch (err) { /* 不支持就靠下面的保险 */ }
+    const mv = ev => { if (!done) move(v0, ev.clientX - x0); };
+    const up = () => {
+      if (done) return;
+      done = true;
+      handle.removeEventListener('pointermove', mv);
+      for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) handle.removeEventListener(k, up);
+      window.removeEventListener('blur', up);
+      document.body.classList.remove('resizing'); U.sizing = false; U.dirty = false; savePrefs(); paint();
+    };
+    handle.addEventListener('pointermove', mv);
+    for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) handle.addEventListener(k, up);
+    window.addEventListener('blur', up);
+  });
+}
+
+// —— 左栏：拖宽、收成一列图标 ——
+function applyShell() {
+  const app = $('#app');
+  app.style.setProperty('--rail-w', (P.railMin ? RAIL_ICON : clamp(P.rail, RAIL_MIN, RAIL_MAX)) + 'px');
+  app.classList.toggle('rail-min', !!P.railMin);
+  document.documentElement.style.setProperty('--sheet-w', clamp(P.sheet, SHEET_MIN, SHEET_MAX) + 'px');
+  const t = $('#railtog'); if (t) { const s = P.railMin ? '展开左栏' : '收起左栏'; t.setAttribute('aria-label', s); t.title = s; }
+}
+const wide = () => window.innerWidth >= DOCK_AT;
+// 窗口够宽时，详情不盖住页面，而是停靠在右边，和列表并排
+function dockSync() {
+  const on = !!U.sheet && wide();
+  document.body.classList.toggle('docked', on);
+  const sh = $('#sheet'); if (sh) sh.setAttribute('aria-modal', on ? 'false' : 'true');
+}
+function initShell() {
+  applyShell();
+  let keep = P.rail;   // 拖到收起时，记住收起前的宽度，展开时还原
+  dragX($('#railgrip'), () => { keep = P.rail; return P.railMin ? RAIL_ICON : P.rail; }, (v0, dx) => {
+    const w = v0 + dx;
+    if (w < 120) { P.railMin = true; P.rail = keep; } else { P.railMin = false; P.rail = Math.round(clamp(w, RAIL_MIN, RAIL_MAX)); }
+    applyShell();
+  });
+  const flip = () => { P.railMin = !P.railMin; applyShell(); savePrefs(); };
+  $('#railgrip').addEventListener('dblclick', flip);
+  $('#railtog').addEventListener('click', flip);
+  dragX($('#sheetgrip'), () => P.sheet, (v0, dx) => { P.sheet = Math.round(clamp(v0 - dx, SHEET_MIN, SHEET_MAX)); applyShell(); });
+  window.addEventListener('resize', dockSync);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+  });
+}
+
+// —— 两栏：右边那栏定宽、可以拖，左边占剩下的。地方窄的时候上下叠 ——
+// o.side：'hide' 地方窄时右栏不显示；'first' 地方窄时右栏排到上面。o.nodock：右边停着详情栏时右栏让位
+function split(id, a, b, o) {
+  o = o || {};
+  const def = o.def || 420, min = o.min || 280, max = o.max || 760;
+  const pb = h('div.pane.pb', { data: { sc: 'pb-' + id }, style: { width: clamp(num(P.split[id]) || def, min, max) + 'px' } }, b);
+  const grip = h('div.grip', { role: 'separator', 'aria-orientation': 'vertical', title: '拖动调整宽度，双击还原' });
+  dragX(grip, () => pb.getBoundingClientRect().width, (v0, dx) => { const w = clamp(v0 - dx, min, max); pb.style.width = w + 'px'; P.split[id] = Math.round(w); });
+  grip.addEventListener('dblclick', () => { delete P.split[id]; savePrefs(); paint(); });
+  return h('div.split' + (o.side ? '.s-' + o.side : '') + (o.nodock ? '.s-nodock' : ''), h('div.pane.pa', { data: { sc: 'pa-' + id } }, a), grip, pb);
+}
+
+// —— 页签：同一块地方放几样东西，点哪个看哪个，记住上次看的 ——
+function tabs(id, items, extra) {
+  items = items.filter(Boolean);
+  const cur = items.some(x => x.k === P.tab[id]) ? P.tab[id] : items[0].k, it = items.find(x => x.k === cur);
+  return h('div.tabs',
+    h('div.tabbar', { role: 'tablist' },
+      items.map(x => h('button.tab' + (x.k === cur ? '.on' : ''), { type: 'button', role: 'tab', 'aria-selected': x.k === cur ? 'true' : 'false', data: { tab: x.k },
+        onclick: () => { P.tab[id] = x.k; savePrefs(); paint(); } }, x.label, x.cnt ? h('span.cnt', String(x.cnt)) : null)),
+      extra || null),
+    h('div.tabbody', { role: 'tabpanel', data: { sc: 'tab-' + id + '-' + cur } }, it.body()));
+}
+
+// —— 左栏底部：台账连没连上、什么时候读的。点它重读 ——
+function paintRail() {
+  const foot = $('#foot'); if (!foot) return;
+  const st = !token() ? ['bad', '没连接 GitHub', '点这里连接'] : S.busy ? ['wait', '正在读写 GitHub…', ''] : S.err ? ['bad', '出错了', S.err] : ['', '台账 · GitHub', (S.me ? S.me + ' · ' : '') + (S.at ? fmtStamp(S.at).split(' ')[1] + ' 读的，点它重读' : '')];
+  foot.replaceChildren(h('button.dstat' + (st[0] ? '.' + st[0] : ''), { type: 'button', title: st[2], onclick: () => (token() ? loadAll() : openConnect()) },
+    h('i'), h('span.t', h('b', st[1]), h('small', st[2]))));
+  const c = $('#conn'); if (c) { c.className = !token() || S.err ? 'bad' : S.busy ? 'busy' : 'live'; $('#connt').textContent = !token() ? '未连接' : S.busy ? '同步中' : S.err ? '出错' : '已连接'; }
+}
+
+// —— 右上角：查找、刷新、操作记录 ——
+function paintQuick() {
+  const q = $('#quick'); if (!q) return;
+  q.replaceChildren(
+    h('button.qbtn', { type: 'button', title: '找任务、决策、岗位，或者跳到别的页', onclick: openPalette }, icon('search'), h('span', '查找'), h('kbd', 'Ctrl K')),
+    h('button.qbtn', { type: 'button', title: '从 GitHub 重读一遍', onclick: () => loadAll(), disabled: !!S.busy }, h('span', '刷新')),
+    h('button.qbtn', { type: 'button', title: '面板怎么用、派活之后发生什么', onclick: openAbout }, h('span', '怎么用')),
+    h('button.qbtn', { type: 'button', id: 'qops', title: '这次打开面板后你做过的操作，各写进了 GitHub 的哪里', onclick: openOps }, icon('log'), h('span', '操作记录' + (S.ops.length ? ' ' + S.ops.length : ''))));
+}
+function closePalette() { const p = $('#palwrap'); if (p) p.remove(); }
+function openPalette() {
+  if ($('#palwrap')) return;
+  let sel = 0, list = [];
+  const inp = h('input', { type: 'text', placeholder: '找任务、决策、岗位，或者跳到别的页…', 'aria-label': '查找' });
+  const res = h('div.res', { role: 'listbox' });
+  const find = () => {
+    const q = inp.value.trim().toLowerCase().replace(/\s|　/g, ''), out = [];
+    for (const k in VIEWS) out.push({ c: '', t: VIEWS[k].label, s: '页面', run: () => go(k) });
+    out.push({ c: '', t: '工作室（全部项目）', s: '项目', run: () => pickProj('all') });
+    for (const p of S.projects) out.push({ c: '', t: p.name, s: '项目', run: () => pickProj(p.id) });
+    const head = out.length;
+    for (const r of S.roles) out.push({ c: '', t: r.name + '　' + r.harness + ' · ' + r.model, s: '岗位', run: () => { U.roster.sel = r.id; P.tab.roster = 'list'; go('roster'); } });
+    for (const t of S.tasks) out.push({ c: t.code.toLowerCase(), t: t.code + '　' + t.title, s: projOf(t.proj).name + ' · ' + ST[t.st], run: () => { if (!inProj(t)) pickProj(t.proj); go('tasks', '', () => openTask(t.id)); } });
+    for (const d of S.decisions) out.push({ c: d.code.toLowerCase(), t: d.code + '　' + d.title, s: projOf(d.proj).name + ' · ' + (d.st === 'decided' ? '已定' : d.st === 'default' ? '按建议在走' : '等你定'),
+      run: () => { if (!inProj(d)) pickProj(d.proj); P.tab.decisions = d.st === 'decided' ? 'done' : d.st === 'default' ? 'default' : 'pending'; go('decisions', 'dc-' + d.id); } });
+    if (!q) return out.slice(0, head);
+    // 编号一模一样的排最前，其次是编号以它开头的，再是名字里有它的
+    const rank = x => (x.c === q ? 0 : x.c && x.c.startsWith(q) ? 1 : x.t.toLowerCase().replace(/\s|　/g, '').includes(q) ? 2 : 9);
+    return out.map((x, i) => [rank(x), i, x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map(a => a[2]);
+  };
+  const draw = () => {
+    list = find(); sel = clamp(sel, 0, Math.max(0, list.length - 1));
+    res.replaceChildren(...(list.length ? list.map((x, i) => h('button.it' + (i === sel ? '.on' : ''), { type: 'button', role: 'option', onclick: () => pick(i) }, h('span', x.t), h('small', x.s))) : [h('div.empty', '没找到。')]));
+    const on = res.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+  };
+  const pick = i => { const x = list[i]; closePalette(); if (x) x.run(); };
+  inp.addEventListener('input', () => { sel = 0; draw(); });
+  inp.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel++; draw(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel--; draw(); }
+    else if (e.key === 'Enter') { e.preventDefault(); pick(sel); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePalette(); }
+  });
+  const wrap = h('div#palwrap', { onclick: e => { if (e.target === wrap) closePalette(); } },
+    h('div#pal', { role: 'dialog', 'aria-label': '查找' }, inp, res, h('div.hintrow', '↑ ↓ 选，Enter 打开，Esc 关')));
+  document.body.append(wrap); draw(); inp.focus();
+}
+
+// ---------- 30_views ----------
+// 总览、任务、任务卡详情
+
+// —— 总览：回答三个问题。哪些事等你、谁在做什么、花了多少 ——
+const kv = (label, value) => h('div.kv', h('small', label), h('b', value));
+function viewOverview() {
+  const p = allProj() ? null : projOf(S.proj), ms = stageOf(p);
+  const ts = S.tasks.filter(inProj), ds = S.decisions.filter(inProj);
+  const rev = ts.filter(waitsHH), pend = ds.filter(waitsYou);
+  const doing = ts.filter(t => t.st === 'doing'), todo = ts.filter(t => t.st === 'todo');
+  const mine = ts.filter(t => t.role === 'you' && (t.st === 'todo' || t.st === 'doing'));
+  const doneM = ts.filter(t => t.st === 'done' && t.ua >= MONTH0);
+
+  const hero = h('div.hero',
+    h('div.hd', h('h2', p ? p.name : '工作室'), h('span.who', p ? p.kind + ' · ' + p.repo : S.projects.length + ' 个项目 · ' + S.roles.filter(r => !r.off).length + ' 个岗位在岗')),
+    h('div.now', kv('等你', (rev.length + pend.length) + ' 件'), kv('进行中', doing.length + ' 张'), kv('待派活', todo.length + ' 张'), kv(MONTH0.slice(5, 7).replace(/^0/, '') + ' 月完成', doneM.length + ' 张')),
+    p && ms ? h('div.goal', pill(ms.code + ' ' + ms.name, 'mute'), h('span.small', ms.q), p.play ? btn('试玩主分支', () => playBuild(p.id, ''), 'pri sm') : null)
+      : p ? h('div.goal', h('span', p.sub), p.play ? btn('试玩主分支', () => playBuild(p.id, ''), 'pri sm') : null)
+        : h('div.goal', h('span', '这一栏看全部项目，以及跨项目的岗位、规矩和花费。点左边的项目，只看那一个。')));
+
+  // 一、等你拍板
+  const waitRows = pend.map(d => h('button.rowi', { type: 'button', onclick: () => { P.tab.decisions = 'pending'; go('decisions', 'dc-' + d.id); } },
+    h('span.code', d.code), h('span.tt', h('b', d.title), h('span', d.ap ? d.ap + '，等你批' : '等你定')), allProj() ? pchip(d.proj) : null, pill(d.ap ? '待批' : '决策', 'seal')))
+    .concat(rev.map(t => h('button.rowi', { type: 'button', onclick: () => openTask(t.id) },
+      h('span.code', t.code), h('span.tt', h('b', t.title), h('span', t.st === 'blocked' ? roleName(t.role) + '卡住了，等你回话' : isMgr(t.role) ? roleName(t.role) + '汇报，等你验收' : roleName(t.role) + '交回，等你验收')), allProj() ? pchip(t.proj) : null, pill(t.st === 'blocked' ? '卡住' : '验收', 'seal'))));
+  const cap = 6, shown = U.home.more ? waitRows : waitRows.slice(0, cap);
+  const c1 = h('div.stack',
+    h('div.card', sec('等你拍板', waitRows.length, null, 'seal'),
+      waitRows.length ? h('div.rows', shown) : h('div.empty', '现在没有等你的事。'),
+      waitRows.length > cap ? h('div', { style: { marginTop: '6px' } }, btn(U.home.more ? '收起' : '其余 ' + (waitRows.length - cap) + ' 件', () => { U.home.more = !U.home.more; paint(); }, 'ghost sm')) : null),
+    mine.length ? h('div.card', sec('要你亲手做的', mine.length), h('div.rows', mine.map(t => h('button.rowi', { type: 'button', onclick: () => openTask(t.id) },
+      h('span.code', t.code), h('span.tt', h('b', t.title)), allProj() ? pchip(t.proj) : null)))) : null);
+
+  // 二、谁在做什么
+  const roleRow = ([r, depth]) => {
+    const own = ts.filter(t => holder(t) === r.id), d = own.filter(t => t.st === 'doing'), q = own.filter(t => t.st === 'todo' && t.sent);
+    const st = r.off ? '停用' : d.length ? '在做 ' + d[0].code + (d.length > 1 ? ' 等 ' + d.length + ' 张' : '') : q.length ? (r.pickup === 'manual' ? '等你去 ' + r.harness + ' 说一句' : '已派活，等它接') : '空闲';
+    return h('button.rowi.rolerow', { type: 'button', style: depth ? { paddingLeft: (8 + depth * 22) + 'px' } : null, onclick: () => { U.roster.sel = r.id; P.tab.roster = 'list'; go('roster'); } },
+      h('i.rdot8' + (r.off ? '' : d.length ? '.on' : q.length ? '.wait' : '')),
+      h('span.tt', h('b', r.name, isMgr(r.id) ? [' ', pill('主管', 'mute')] : null, r.trial && !r.off ? [' ', pill('试用', 'warn')] : null), h('span', r.harness + ' · ' + r.model)), h('span.st', st));
+  };
+  const feed = S.feed.filter(inProj).slice(0, 4);
+  const c2 = h('div.stack',
+    h('div.card', sec('谁在做什么', null, moreLink('roster', '组织图')), h('div.rows', rolesInOrder().map(roleRow))),
+    h('div.card', sec('最近动静'), feed.length ? h('div.rows.feed', feed.map(f => h(f.task ? 'button.rowi' : 'div.rowi', f.task ? { type: 'button', onclick: () => openTask(f.task) } : { style: { cursor: 'default' } },
+      h('span.code', fmtDay(f.at)), h('span.tt', h('b', roleName(f.by) + ' ' + f.x)), allProj() ? pchip(f.proj) : null))) : h('div.empty', '这个项目最近没有动静。')));
+
+  // 三、花了多少；再加这一关还差什么，或者各项目的情况
+  const wk = S.runs.filter(x => inProj(x) && x.at >= WEEK0);
+  const spend = h('div.card', sec('本周花了多少', wk.length + ' 次运行'), wk.length ? h('div.spend', Object.keys(BILL).map(k => {
+    const rs = wk.filter(x => (roleOf(x.role) || {}).bill === k || (!roleOf(x.role) && k === (x.harness === 'codex' ? 'openai-api' : 'claude-sub'))); if (!rs.length) return null;
+    const usd = rs.reduce((m, x) => m + num(x.cost), 0), mins = Math.round(rs.reduce((m, x) => m + num(x.ms), 0) / 60000), bad = rs.filter(x => !x.ok).length;
+    return h('div', h('div.ln', h('b', BILL[k].name), h('span.v', rs.length + ' 次' + (usd ? ' · $' + usd.toFixed(2) : ''))),
+      h('small', '共 ' + mins + ' 分钟' + (bad ? '，' + bad + ' 次失败' : '') + (k.endsWith('-sub') ? '。订阅下的金额是按 API 价折算的估值，余量在官方应用里看' : '。按量付费')));
+  })) : h('div.empty', '这一周还没有执行者在 GitHub 上跑过。'), h('div.hr'), h('p.small.muted', '只记录，不设上限（你 12 月 12 日定的）。数字来自每次运行后工作流留在卡上的记账评论。'));
+  const gates = ms ? objs(ms.gates) : [], open = gates.filter(g => g.st !== 'pass');
+  const third = ms ? h('div.card', sec('这一关还差什么', null, h('span.more', '过了 ' + (gates.length - open.length) + ' / ' + gates.length)),
+    h('div', open.slice(0, 4).map(g => h('div.gline', h('i'), h('div', h('b', { style: { fontWeight: 500 } }, g.t), h('small', g.k === 'tech' ? '机器验证' : '你来判断'))))),
+    open.length > 4 ? h('p.small.muted', { style: { marginTop: '6px' } }, '另有 ' + (open.length - 4) + ' 道没过。') : null)
+    : p ? (() => { const next = ts.filter(t => t.st === 'backlog').slice(0, 4); return next.length ? h('div.card', sec('稍后要做的', ts.filter(t => t.st === 'backlog').length, moreLink('tasks', '任务')), h('div.rows', next.map(t => h('button.rowi', { type: 'button', onclick: () => openTask(t.id) }, h('span.code', t.code), h('span.tt', h('b', t.title)), rchip(t.role))))) : null; })()
+      : h('div.card', sec('各项目', S.projects.length), h('div.rows', S.projects.map(pp => {
+        const m = stageOf(pp), n = waitCount(pp.id), dn = S.tasks.filter(t => t.proj === pp.id && t.st === 'doing').length;
+        return h('button.rowi', { type: 'button', onclick: () => pickProj(pp.id) }, h('span.pchip', pp.mark),
+          h('span.tt', h('b', pp.name), h('span', (m ? m.code + ' ' + m.name : pp.kind) + ' · 进行中 ' + dn + ' 张')), n ? pill('等你 ' + n, 'seal') : pill('没有等你的', 'mute'));
+      })));
+  const c3 = h('div.stack', spend, third);
+  return [hero, h('div.grid3', { data: { sc: 'home' } }, c1, c2, c3)];
+}
+
+// —— 任务：一张从上往下的清单。红色只标等你的事，先后只看上下位置 ——
+function trow(t, o) {
+  o = o || {};
+  const waits = blockedBy(t).map(b => b.code);
+  const row = h('div.trow' + (t.st === 'parked' || t.st === 'done' ? '.dim' : '') + (U.open === 'task:' + t.id ? '.sel' : ''), {
+    role: 'button', tabindex: '0', data: { id: t.id },
+    onclick: e => { if (!e.target.closest('button')) openTask(t.id); },
+    onkeydown: e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openTask(t.id); } },
+  },
+    h('span.tn', o.mark == null ? '' : o.mark),
+    h('span.tm', h('span.code', t.code), h('b', t.title), t.legacy ? h('span.twait', '原 ' + t.legacy) : null, t.up && taskById(t.up) ? h('span.twait', taskById(t.up).code + ' 的子卡') : null,
+      t.st === 'blocked' && t.ap ? h('span.twait', '待批 ' + t.ap) : null, waits.length ? h('span.twait', '等 ' + waits.join('、')) : null),
+    h('span.tmeta', allProj() ? pchip(t.proj) : null, rchip(holder(t), t.withYou), h('span.tp', 'P' + t.pri), o.acts || null));
+  return row;
+}
+function viewTasks() {
+  const base = S.tasks.filter(inProj), by = U.tasks.role;
+  const hit = t => !by || (by === 'none' ? !holder(t) : holder(t) === by);
+  const ts = base.filter(hit);
+  const nowStage = t => { const st = stageOf(projOf(t.proj)); return !st || !t.ms || t.ms === st.id; };
+  const blk = ts.filter(t => t.st === 'blocked');
+  const rev = ts.filter(t => t.st === 'review'), doing = ts.filter(t => t.st === 'doing'), todo = ts.filter(t => t.st === 'todo');
+  const later = ts.filter(t => t.st === 'backlog' && nowStage(t)), future = ts.filter(t => t.st === 'backlog' && !nowStage(t));
+  const done = ts.filter(t => t.st === 'done'), parked = ts.filter(t => t.st === 'parked');
+  const tsec = (cls, title, list, sub, rowOf) => h('section.tsec' + (cls ? '.' + cls : ''),
+    h('header', h('h3', title), h('span.cnt', String(list.length)), sub ? h('span.sub', sub) : null),
+    h('div.tbody', list.length ? list.map(rowOf || (t => trow(t))) : h('div.empty', '没有。')));
+  const fold = (k, title, list) => (list.length ? h('div',
+    h('button.tfold', { type: 'button', 'aria-expanded': String(!!U.tasks.open[k]), onclick: () => { U.tasks.open[k] = !U.tasks.open[k]; paint(); } },
+      h('span.tw', U.tasks.open[k] ? '▾' : '▸'), title, h('span.cnt', { style: { fontWeight: 400, fontSize: '13px', color: 'var(--ink3)' } }, String(list.length))),
+    U.tasks.open[k] ? h('div.tgroup', list.map(t => trow(t))) : null) : null);
+  const sendAct = t => {
+    const r = roleOf(t.role), m = mgrFor(t);
+    if (t.sent) return pill('已派活，等它接', 'warn');
+    if (t.by && r && r.pickup === 'manual') return pill('等你去 ' + r.harness + ' 说一句', 'warn');
+    if (t.role === 'you') return h('span.tacts', btn('我来做', () => dispatchTask(t.id), 'pri sm'));
+    return h('span.tacts', m ? btn('交给' + m.name, () => handToMgr(t.id), 'pri sm') : btn('派活', () => dispatchTask(t.id), 'pri sm'));
+  };
+  const list = h('div.tlist',
+    tsec('now', '等你验收', rev, '执行者交回了，你看过点通过或退回', t => trow(t, { mark: stamp('验', 1), acts: h('span.tacts', btn('通过', () => acceptTask(t.id), 'seal sm'), btn('退回', () => { openTask(t.id); toast('在最下面写一句退回的原因，再点退回。'); }, 'sm')) })),
+    blk.length ? tsec('now', '卡住了', blk, '执行者停下来了：等你回话、批准，或者运行失败', t => trow(t, { mark: stamp('停', 1) })) : null,
+    tsec('', '进行中', doing, '执行者在 GitHub 上或各自的应用里干活'),
+    tsec('', '待派活', todo, '点“交给主管”或“派活”，执行者才开始', t => trow(t, { acts: sendAct(t) })),
+    tsec('', '稍后', later, allProj() || S.proj === 'qx' ? '当前阶段还没排进来的' : ''),
+    h('div', { style: { marginTop: '22px' } }, fold('future', '后面的阶段', future), fold('done', '已完成', done), fold('parked', '暂停', parked)));
+
+  // 右边一栏：进度，和按岗位筛选
+  const cnt = st => base.filter(t => t.st === st).length;
+  const seg = ['done', 'review', 'blocked', 'doing', 'todo', 'backlog'].filter(cnt);
+  const openN = f => base.filter(t => t.st !== 'done' && t.st !== 'parked' && f(t)).length;
+  const pick = (k, label, n, extra) => h('button.rowi.pick', { type: 'button', 'aria-pressed': String(by === k), onclick: () => { U.tasks.role = k; paint(); } }, h('span.tt', h('b', label, extra || null)), h('span.cnt', String(n)));
+  const side = h('div.bside',
+    sec(allProj() ? '全部项目' : projOf(S.proj).name, base.length + ' 张'),
+    h('div.bar5', seg.map(st => h('i.s-' + st, { style: { flex: String(cnt(st)) }, title: ST[st] + ' ' + cnt(st) }))),
+    h('div.legend', seg.map(st => h('span', h('i.s-' + st), ST[st] + ' ' + cnt(st)))),
+    h('div', { style: { marginTop: '20px' } }, sec('按岗位看', null, h('span.more', '没做完的'))),
+    h('div.rows', pick('', '全部', openN(() => true)), S.roles.map(r => pick(r.id, r.name, openN(t => holder(t) === r.id), h('span.muted.small', { style: { fontWeight: 400 } }, '　' + r.harness))), pick('you', '你', openN(t => t.role === 'you')), pick('none', '未指派', openN(t => !holder(t)))),
+    h('p.thint', { style: { marginTop: '14px' } }, '红色只标等你的事。先后只看上下位置。每张卡的执行岗位可以点开改。'),
+    !allProj() && projOf(S.proj) && projOf(S.proj).play ? h('div', { style: { marginTop: '14px' } }, btn('试玩主分支', () => playBuild(S.proj, ''), 'sm')) : null);
+  return [split('tasks', list, side, { def: 300, min: 240, max: 420, side: 'hide', nodock: true })];
+}
+
+// —— 任务卡详情：看、改、新建。正式版里它就是一张 GitHub Issue ——
+// 交接里的 [文字](链接) 显示成可点的链接，其余原样
+function mdLinks(t) {
+  const out = []; let last = 0; const re = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g; let m;
+  while ((m = re.exec(t))) { out.push(t.slice(last, m.index), h('a', { href: m[2], target: '_blank', rel: 'noopener' }, m[1])); last = re.lastIndex; }
+  out.push(t.slice(last)); return out;
+}
+function handBlock(hd) {
+  const row = (label, list, cls) => (arr(list).length ? h('div.bsec' + (cls ? '.' + cls : ''), h('b', label), h('ul.dot', list.map(x => h('li', ...mdLinks(x))))) : null);
+  return h('div.hand', row('做了什么', hd.did), row('证据', hd.proof), row('没做完', hd.gap), row('不同意与风险', hd.risk, 'risk'), row('要你做', hd.you, 'you'), row('下一步', hd.next));
+}
+function openTask(id, preset) {
+  const isNew = !id;
+  const t0 = isNew ? Object.assign({ proj: allProj() ? (S.projects[0] || {}).id : S.proj, title: '', st: 'todo', dept: 'design', pri: 1, role: 'auto', why: '', dod: [], log: [], deps: [], prs: [] }, preset) : taskById(id);
+  if (!t0) return;
+  if (!isNew && !(U.full[t0.proj] && U.full[t0.proj][t0.no])) loadIssueFull(t0);
+  const f = { proj: t0.proj, title: str(t0.title), role: t0.role || '', dept: t0.dept, pri: String(num(t0.pri)), why: str(t0.why), dod: arr(t0.dod).join('\n'), say: '' };
+  function save() {
+    const title = f.title.trim();
+    if (!title) return toast('先写一句任务是什么。', 1);
+    if (isNew) { closeSheet(true); return newTask(f, nid => { U.then = () => openTask(nid); }); }
+    const t = taskById(id); if (!t) return closeSheet(true);
+    const ch = [], dod = lines(f.dod), say = f.say.trim();
+    if (title !== t.title) ch.push('标题');
+    if (f.role !== (t.role || '')) ch.push('执行岗位');
+    if (+f.pri !== t.pri) ch.push('分量');
+    if (f.why.trim() !== str(t.why)) ch.push('目标');
+    if (JSON.stringify(dod) !== JSON.stringify(t.dod)) ch.push('验收标准');
+    closeSheet(true);
+    if (!ch.length && !say) return;
+    saveTask(t, f, ch);
+  }
+  const act = fn => () => { const say = f.say.trim(); closeSheet(true); fn(say); };
+  const sendCheck = () => { if (f.role !== (t0.role || '')) { toast('你改了执行岗位，先保存再派活。', 1); return false; } return true; };
+
+  openSheet(() => {
+    const t = isNew ? t0 : taskById(id) || t0, r = roleOf(t.role), hr = isNew ? null : roleOf(holder(t)), p = projOf(t.proj) || {}, blk = isNew ? [] : blockedBy(t);
+    const roleOpts = (isNew ? [['auto', '按路由规则（默认）']] : []).concat([['', '未指派']], S.roles.filter(x => !x.off || x.id === t.role).map(x => [x.id, x.name + '（' + x.harness + '）']), [['you', '你自己']]);
+    const body = h('div.body',
+      isNew ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name])))
+        : h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
+          pill(ST[t.st], t.st === 'review' ? 'sealf' : t.st === 'doing' ? 'warn' : t.st === 'done' ? 'ok' : 'mute'), pchip(t.proj),
+          h('span.dchip', { style: { '--c': dcol(t.dept) } }, deptOf(t.dept).name), t.legacy ? pill('原 ' + t.legacy, 'mute') : null, t.ap ? pill('待批 ' + t.ap, 'seal') : null, t.st === 'todo' && t.sent ? pill('已派活，等接卡', 'warn') : null,
+          h('a.linkish', { href: t.url, target: '_blank', rel: 'noopener' }, '在 GitHub 打开')),
+      !isNew && t.prs.length ? h('div.fld', h('span', 'PR'), h('div.rows', t.prs.map(pr => h('div.rowi', { style: { cursor: 'default' } }, h('span.code', '#' + pr.number), h('span.tt', h('b', pr.title), h('span', str(pr.head && pr.head.ref))),
+        pill(pr.merged_at ? '已合并' : pr.state === 'open' ? '开着' : '已关', pr.state === 'open' ? 'warn' : 'mute'),
+        p.play && pr.state === 'open' ? btn('试玩这个分支', () => playBuild(t.proj, pr.head.ref), 'sm') : null, h('a.linkish', { href: pr.html_url, target: '_blank', rel: 'noopener' }, '看改动'))))) : null,
+      hr ? h('div.chainrow', h('small', '汇报线'), chainLine(hr.id), t.up && taskById(t.up) ? h('button.linkish', { type: 'button', onclick: () => openTask(t.up) }, '父卡 ' + taskById(t.up).code) : null) : null,
+      !isNew && arr(t.subs).length ? h('div.fld', h('span', '子卡'), h('div.rows', arr(t.subs).map(taskById).filter(Boolean).map(x => h('button.rowi', { type: 'button', onclick: () => openTask(x.id) },
+        h('span.code', x.code), h('span.tt', h('b', x.title)), rchip(x.role), pill(ST[x.st], x.st === 'done' ? 'ok' : 'warn'))))) : null,
+      fld('任务', h('input.inp', { type: 'text', value: f.title, 'data-first': isNew, placeholder: '一句话说清要做成什么', oninput: e => { f.title = e.target.value; } })),
+      h('div.frow', fld('执行岗位', fsel(f, 'role', roleOpts), hr && !r ? '现在在「' + hr.name + '」手里，由它拆卡和派活。' : ''), fld('分量', fseg(f, 'pri', [['0', 'P0 必须'], ['1', 'P1 应该'], ['2', 'P2 可砍']]))),
+      isNew ? fld('部门', fsel(f, 'dept', DEPTS.map(d => [d.id, d.name])), '按路由规则时，看部门猜一个岗位；你可以直接指定。') : null,
+      blk.length ? h('div', pill('在等：' + blk.map(b => b.code + ' ' + b.title).join('；'), 'warn')) : null,
+      !isNew && t.st === 'todo' && t.by && r && r.pickup === 'manual' ? h('div.hint', h('b', '这个岗位要手动接卡。'), '到 ' + r.harness + ' 里打开这个仓库，说这一句：', copyLine('接任务卡 ' + p.repo + '#' + t.no)) : null,
+      fld('目标', farea(f, 'why', 3, '为什么做这件事')),
+      fld('验收标准', farea(f, 'dod', 4, '做到什么算完'), '一行一条。执行者交回时逐条对照。'),
+      !isNew ? h('div.fld', h('span', '交接'), t.hand ? handBlock(t.hand)
+        : h('div.hint', t.legacy ? '这张卡以前的记录在正文的“原管理台记录”里（点“在 GitHub 打开”看全文）。' : '', '执行者交回时按模板写在卡上：做了什么、证据、缺口、要你做什么、下一步。')) : null,
+      !isNew && t.log.length ? h('div.fld', h('span', '记录'), h('div.log', t.log.slice().reverse().slice(0, U.logAll === t.id ? 200 : 8).map(l => h('div', h('small', fmtStamp(l.at) + ' ' + roleName(l.by)), h('span', l.x.length > 900 ? l.x.slice(0, 900) + '…' : l.x)))),
+        t.log.length > 8 && U.logAll !== t.id ? btn('其余 ' + (t.log.length - 8) + ' 条', () => { U.logAll = t.id; paint(); }, 'ghost sm') : null) : null,
+      !isNew && r ? h('div.hint', h('b', '过程不在面板里。'), r.name + '用 ' + r.harness + (r.pickup === 'auto' ? ' 在 GitHub Actions 上干活，每次运行的日志链接在记录里。' : '。') + '面板只显示任务卡、PR 和交接。') : null,
+      fld(isNew ? '备注' : '加一句', farea(f, 'say', 2, isNew ? '可不写' : t.st === 'review' ? '验收意见，或退回的原因' : '写给执行者的话，会成为任务卡上的一条评论')));
+    const foot = isNew ? h('footer', btn('开卡', save, 'pri'), h('span.small.muted', '开了卡先在“待派活”，点派活才开始。'))
+      : h('footer',
+        t.st === 'review' || t.st === 'blocked' ? btn(t.prs.some(pr => pr.state === 'open') ? '验收通过并合并' : '验收通过', act(say => acceptTask(id, say)), 'seal') : null,
+        t.st === 'review' || t.st === 'blocked' ? btn(t.st === 'blocked' ? '回话并重派' : '退回', () => { const say = f.say.trim(); if (!say) return toast('先在“加一句”里写退回的原因。', 1); closeSheet(true); rejectTask(id, say); }) : null,
+        t.st !== 'done' && t.st !== 'review' && t.st !== 'blocked' && mgrFor(t) ? btn('交给' + mgrFor(t).name, () => { if (!sendCheck()) return; const say = f.say.trim(); closeSheet(true); handToMgr(id, say); }, 'seal') : null,
+        t.st !== 'done' && t.st !== 'review' && t.st !== 'blocked' && t.role ? btn(t.role === 'you' ? '我来做' : mgrFor(t) ? '直接派给' + roleName(t.role) : (t.sent ? '再派一次' : '派活'), () => { if (!sendCheck()) return; const say = f.say.trim(); closeSheet(true); dispatchTask(id, say); }, mgrFor(t) ? '' : 'seal') : null,
+        btn('保存', save, 'pri'), h('span.sp'),
+        t.st !== 'done' ? btn(t.st === 'parked' ? '恢复' : '暂停', act(() => pauseTask(id)), 'ghost sm') : null);
+    return [sheetHead(isNew ? '新任务卡' : t.title, isNew ? '' : t.code), body, foot];
+  }, isNew ? null : { key: 'task:' + id, get: () => taskById(id), reopen: () => openTask(id) });
+}
+
+// ---------- 31_views ----------
+// 岗位（组织图、路由规则、怎么加新模型）、决策、小样说明、操作记录、新项目
+
+// —— 岗位：花名册里的一行，不是常驻的智能体。每个岗位有一个上级；有下属的岗位是主管 ——
+function roleTile(r, on) {
+  return h('button.dtile' + (r.off ? '.off' : '') + (on ? '.on' : ''), { type: 'button', style: { '--c': dcol(r.dept) }, 'aria-pressed': String(!!on), data: { role: r.id }, onclick: () => { U.roster.sel = r.id; paint(); } },
+    h('b', r.name, h('small', deptOf(r.dept).name)), h('span.job', r.job),
+    h('span.ft', isMgr(r.id) ? pill('主管', 'mute') : null, r.off ? pill('停用', 'mute') : r.trial ? pill('试用', 'warn') : null, h('span.hm', h('span', r.harness), h('i', ' · '), h('span', r.model))));
+}
+// 组织图：你在最上面，往下一层一层连线。窄的地方改成缩进的清单
+function orgTree(sel) {
+  const node = r => { const kids = kidsOf(r.id); return h('li', roleTile(r, sel && r.id === sel.id), kids.length ? h('ul', kids.map(node)) : null); };
+  return h('div.orgw', h('div.orgt', h('ul', h('li',
+    h('div.obox.you', h('b', '你 · 负责人'), h('small', '定方向、优先级、预算，批所有花钱、对外和不可逆的事')),
+    h('ul', kidsOf('you').map(node))))));
+}
+function roleCard(r) {
+  const own = S.tasks.filter(t => inProj(t) && holder(t) === r.id), n = st => own.filter(t => t.st === st).length;
+  const b = BILL[r.bill], w = r.week || {};
+  return h('div.rcard', { style: { '--c': dcol(r.dept) } },
+    h('h3', r.name, h('span.dchip', { style: { '--c': dcol(r.dept) } }, deptOf(r.dept).name), isMgr(r.id) ? pill('主管', 'mute') : null, r.off ? pill('停用', 'mute') : r.trial ? pill('试用中', 'warn') : pill('在岗', 'ok')),
+    h('div.chainrow', h('small', '汇报线'), chainLine(r.id), kidsOf(r.id).length ? h('span.small.muted', '手下：' + kidsOf(r.id).map(x => x.name).join('、')) : null),
+    h('div.four',
+      h('div', h('b', '这是谁'), h('p', r.job), h('small', '职责写在 ', h('code', r.skill))),
+      h('div', h('b', '怎么跑'), h('p', r.harness + ' · ' + r.model), h('small', b.name + '：' + b.unit),
+        h('small', r.pickup === 'manual' ? '手动接卡：派活后要你到 ' + r.harness + ' 里说一句' : '自动接卡：任务卡加上 run:' + r.hk + ' 标签，GitHub 工作流就叫起它（仓库里要先配好密钥）')),
+      h('div', h('b', '能做什么'), h('div.can', arr(r.can).map(x => h('span', x)), arr(r.cannot).map(x => h('span.no', x)))),
+      h('div', h('b', '花了多少'), h('p', '本周 ' + num(w.runs) + ' 次运行' + (w.usd ? '，约 $' + w.usd.toFixed(2) : '')),
+        h('small', '评测：' + r.evals), h('small', '手上：在做 ' + n('doing') + '，等你验收 ' + n('review') + '，待派 ' + n('todo')))),
+    h('div.hint', b.note),
+    h('div.ft', btn('改这个岗位', () => openRole(r.id), 'pri sm'), btn('看它的任务', () => { U.tasks.role = r.id; go('tasks'); }, 'sm'), h('span', { style: { flex: '1' } }), btn(r.off ? '启用' : '停用', () => toggleRole(r.id), 'ghost sm')));
+}
+// 右栏下半：这个岗位手上的任务，免得右边空着
+function roleTasks(r) {
+  const order = { doing: 0, todo: 1, review: 2 }, cap = 7;
+  const own = S.tasks.filter(t => inProj(t) && holder(t) === r.id && order[t.st] != null).sort((a, b) => order[a.st] - order[b.st] || a.ord - b.ord);
+  return h('div.card', { style: { marginTop: '14px' } },
+    sec('它手上的任务', own.length, own.length > cap ? h('a.more', { href: '#tasks', onclick: () => { U.tasks.role = r.id; } }, '全部') : null),
+    own.length ? h('div.rows', own.slice(0, cap).map(t => h('button.rowi', { type: 'button', onclick: () => openTask(t.id) },
+      h('span.code', t.code), h('span.tt', h('b', t.title)), allProj() ? pchip(t.proj) : null, pill(ST[t.st], t.st === 'review' ? 'seal' : t.st === 'doing' ? 'warn' : 'mute'))))
+      : h('div.empty', '现在手上没有任务。'));
+}
+function toggleRole(id) {
+  const r = roleOf(id); if (!r) return;
+  r.off = !r.off;
+  saveRoster((r.off ? '停用' : '启用') + '岗位「' + r.name + '」');
+}
+function viewRoster() {
+  const sel = roleOf(U.roster.sel) || S.roles[0];
+  const deep = S.roles.some(r => chainUp(r.id).length > 3);
+  const org = () => h('div.org',
+    h('div.band', { style: { marginTop: '0' } }, sec('组织图', S.roles.length + ' 个岗位', h('span.more', h('a.linkish', { href: 'https://github.com/' + STUDIO + '/blob/main/studio/roster.json', target: '_blank', rel: 'noopener' }, 'studio/roster.json')))),
+    orgTree(sel),
+    h('div.orgnote',
+      h('p', '有下属的岗位是主管：你把卡交给它，它拆成子卡派给下属；子卡全部交回后，工作流叫醒它汇总，向你汇报。汇报线在“改这个岗位”里改。审查直接向你汇报，免得不同意见在转述里丢掉。'),
+      h('p', deep ? h('b.warnt', '现在的编制超过了一层。') : null, '定下来的是先做一层。每多一层，转述会丢细节，运行次数也更多；要不要加层，等试跑的数字出来再定。'),
+      h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' } },
+        btn([icon('plus'), '新增岗位'], () => openRole(null), 'sm'))));
+  return [tabs('roster', [
+    { k: 'list', label: '组织图', cnt: S.roles.length, body: () => split('roster', org(), h('div', { id: 'deptside' }, sel ? [roleCard(sel), roleTasks(sel)] : null), { def: 500, min: 380, max: 700 }) },
+    { k: 'route', label: '路由规则', cnt: S.routing.length, body: routingView },
+    { k: 'add', label: '怎么加一个新模型', body: addModelView },
+  ])];
+}
+
+function routingView() {
+  return h('div',
+    h('p.ink2', { style: { marginBottom: '12px' } }, '路由规则是一份文字，存在 ', h('code', 'studio/routing.md'), '。主管岗位照着它派活，对不上的留给你指派。改它是改文字，不是改程序；模型升级后，同一份规则会执行得更好。'),
+    h('div.card', { style: { padding: '4px 10px' } }, h('div.scroll-x', h('table.rt',
+      h('thead', h('tr', h('th', ''), h('th', '哪类任务'), h('th', '给谁'), h('th', '说明'))),
+      h('tbody', S.routing.map((x, i) => {
+        const tr = h('tr.pickable', { tabindex: '0', onclick: () => openRule(x.id), onkeydown: e => { if (e.key === 'Enter' && e.target === tr) openRule(x.id); } },
+          h('td.n', String(i + 1)), h('td', x.what), h('td', { style: { whiteSpace: 'nowrap' } }, x.to ? rchip(x.to) : pill('等你指派', 'seal')), h('td.ink2', x.note));
+        return tr;
+      }))))),
+    h('div', { style: { marginTop: '12px' } }, btn([icon('plus'), '加一条规则'], () => openRule(null), 'sm')));
+}
+function openRule(id) {
+  const isNew = !id, x0 = isNew ? { what: '', to: '', note: '' } : S.routing.find(x => x.id === id);
+  if (!x0) return;
+  const f = { what: x0.what, to: x0.to, note: x0.note };
+  const save = () => {
+    if (!f.what.trim()) return toast('先写这条规则管哪类任务。', 1);
+    if (isNew) S.routing.splice(Math.max(0, S.routing.length - 1), 0, { id: 'r' + Date.now().toString(36), what: f.what.trim(), to: f.to, note: f.note.trim() });
+    else Object.assign(x0, { what: f.what.trim(), to: f.to, note: f.note.trim() });
+    closeSheet(true);
+    saveRouting(isNew ? '加了一条路由规则' : '改了路由规则');
+  };
+  const del = () => { S.routing = S.routing.filter(x => x.id !== id); closeSheet(true); saveRouting('删了一条路由规则'); };
+  openSheet(() => [sheetHead(isNew ? '新规则' : '改规则'), h('div.body',
+    fld('哪类任务', farea(f, 'what', 2, '例如：要跑 40 局以上机器人对局的验证')),
+    fld('给谁', fsel(f, 'to', [['', '等你指派']].concat(S.roles.map(r => [r.id, r.name + '（' + r.harness + '）'])))),
+    fld('说明', farea(f, 'note', 2, '例如：只出数，不改规则')),
+    h('div.hint', '规则写给执行者看，用平常的话就行。对不上任何一条的任务留在“待派活”。')),
+  h('footer', btn('保存', save, 'pri'), h('span.sp'), !isNew ? btn('删掉这条', del, 'ghost sm') : null)]);
+}
+
+const SOURCES = [
+  ['Claude，订阅', 'Claude Code 和 Claude 应用；官方的定时与事件任务', '订阅额度', '能，官方云端任务（研究预览）', '只能经官方客户端使用'],
+  ['Claude，每月 API 额度', '你自己的 API key 跑 claude -p、Agent SDK，或 OpenCode、Pi', '额度内不另收费；用完即停，除非另外充值', '能', 'Claude Code GitHub Action 发起的运行不走这笔额度'],
+  ['GPT，ChatGPT 订阅', 'Codex 应用、CLI、云端；2026-09-29 起也可在 OpenCode、Pi 等 16 个合作工具里用订阅登录', '订阅额度，可按应用设每周上限', '能，Codex 云端任务', '带到合作工具的额度仅限 Plus 和 Pro；自建面板不在合作工具之列'],
+  ['DeepSeek', '没有订阅，只有按量 API。官方有 Anthropic 兼容接口，未改动的 Claude Code 设几个环境变量就能用；OpenCode 也能接', '按 token 付费', '能', '工具调用稳不稳，要先用小评测集验证'],
+  ['GLM、Kimi、MiniMax、通义的编码套餐', '订阅制，只能在套餐支持的编码工具里用', '按 5 小时和每周计配额', '不适合：配额用尽会让任务中途停下', '只限支持的工具，不能当通用 API'],
+];
+function addModelView() {
+  const steps = [
+    ['你自己开通', '建 API key 存进项目仓库的 Settings → Secrets and variables → Actions，或者在对应的工具里登录订阅。密钥不经过任何对话，也不存在面板里。', 1],
+    ['在这里加岗位', '新增一个岗位，或者给现有岗位换模型，并选好 harness。保存就是改 studio/roster.json 里的一行，并同步到各项目。'],
+    ['先试一张小卡', '派一张小卡给它，看交接写得清不清楚、自检过没过。个别模型和 harness 的组合会差 8 到 14 个百分点，这一步不能省。'],
+    ['再分活', '通过后，在路由规则里给它分配任务类型。'],
+  ];
+  const demo = { name: '文案二号', dept: 'pub', job: '商店页文案和本地化初稿。', skill: 'skills/copy.md', bill: 'other-api', hk: 'opencode', model: 'deepseek-v4-pro', pickup: 'manual' };
+  return h('div',
+    sec('加一个新模型分四步'),
+    h('div.flow.steps', steps.map(([t, d, you]) => h('div.st' + (you ? '.you' : ''), h('b', t), h('span', d)))),
+    h('div', { style: { margin: '14px 0 26px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' } },
+      btn('加一个 DeepSeek 岗位（预填好）', () => openRole(null, demo), 'pri sm'), h('span.small.muted', '表单会按模型来源只列出能用的 harness。')),
+    sec('各类模型怎么接，各有什么限制'),
+    h('div.card', { style: { padding: '4px 10px' } }, h('div.scroll-x', h('table.rt', { style: { minWidth: '820px' } },
+      h('thead', h('tr', ['模型来源', '怎么接', '怎么计费', '无人值守', '限制'].map(x => h('th', x)))),
+      h('tbody', SOURCES.map(row => h('tr', row.map((x, i) => h('td' + (i ? '.ink2' : ''), i ? x : h('b', { style: { fontWeight: 500 } }, x))))))))),
+    h('p.small.muted', { style: { marginTop: '12px' } }, '在面板里直接用 Claude 或 ChatGPT 的订阅、直接和模型对话，做不到，这是两家的规则。每多接一家，代码和设计文档就多发往一家的服务器；这是你的选择，不是技术限制。'));
+}
+
+function openRole(id, preset) {
+  const isNew = !id;
+  const top = S.roles.find(x => !x.off && bossId(x) === 'you' && isMgr(x.id));   // 新岗位默认挂在主管下面
+  const r0 = isNew ? Object.assign({ name: '', dept: 'eng', job: '', skill: 'skills/', bill: 'claude-sub', hk: 'claude', model: '', pickup: 'auto', boss: top ? top.id : 'you' }, preset) : roleOf(id);
+  if (!r0) return;
+  const keys = ['name', 'dept', 'job', 'skill', 'bill', 'hk', 'model', 'pickup', 'boss'], f = {};
+  for (const k of keys) f[k] = str(r0[k]);
+  f.boss = isNew ? (roleOf(f.boss) ? f.boss : 'you') : bossId(r0);
+  const NAMES = { name: '名称', dept: '部门', job: '职责', skill: '技能文件', bill: '模型来源', hk: 'harness', model: '模型', pickup: '接卡方式', boss: '向谁汇报' };
+  // 上级不能选自己，也不能选自己手下的岗位，免得绕成圈
+  const below = isNew ? [] : under(id), bossOpts = [['you', '你（直接向你汇报）']].concat(S.roles.filter(x => !below.includes(x.id)).map(x => [x.id, x.name + '（' + x.harness + '）']));
+  const hBox = h('div'), note = h('div.hint'), bossNote = h('em');
+  const drawBoss = () => {
+    const b = roleOf(f.boss), layers = b ? chainUp(b.id).length : 1;   // 这个岗位到你之间隔了几个主管
+    bossNote.textContent = !b ? '直接向你汇报：它交回的结果直接到你这里。' : layers > 2 ? '这样它和你之间隔了 ' + (layers - 1) + ' 层主管。定下来的是先做一层：每多一层，转述会丢细节，运行次数也更多。' : '它的卡由「' + b.name + '」派，交回的结果先由「' + b.name + '」核对，再汇总向你汇报。';
+    bossNote.className = layers > 2 ? 'warnt' : '';
+  };
+  drawBoss();
+  const drawHarness = () => {
+    const b = BILL[f.bill], list = b.harness.slice();
+    if (!list.includes(f.hk)) f.hk = list[0];
+    hBox.replaceChildren(fsel(f, 'hk', list.map(x => [x, HARN[x] + (WF[x] ? '' : '（只能手动接卡）')])));
+    note.replaceChildren(h('b', b.name + '：'), b.unit + '。' + b.note + ' 密钥和登录由你自己在那一家完成，面板不经手。');
+  };
+  drawHarness();
+  const save = () => {
+    if (!f.name.trim()) return toast('先给岗位起个名字。', 1);
+    if (!f.model.trim()) return toast('写上用哪个模型。', 1);
+    if (f.pickup === 'auto' && !WF[f.hk]) f.pickup = 'manual';
+    if (isNew) {
+      let rid = f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'role' + (S.roles.length + 1);
+      while (roleOf(rid)) rid += '2';
+      S.roles.push({ id: rid, name: f.name.trim(), dept: f.dept, boss: f.boss, job: f.job.trim() || '还没写职责。', skill: f.skill.trim() || 'skills/' + rid + '.md', bill: f.bill, hk: f.hk, harness: HARN[f.hk], model: f.model.trim(), pickup: f.pickup,
+        can: ['改文件，开分支和 PR'], cannot: ['合并进 main', '花钱、对外发布', '给别的岗位派活'], week: { runs: 0 }, evals: '还没评测', trial: true });
+      U.roster.sel = rid; P.tab.roster = 'list'; closeSheet(true);
+      return saveRoster('新增岗位「' + f.name.trim() + '」');
+    }
+    const r = roleOf(id), ch = keys.filter(k => (k === 'boss' ? f.boss !== bossId(r) : f[k].trim() !== str(r[k])));
+    closeSheet(true);
+    if (!ch.length) return;
+    const rerun = ch.some(k => k === 'bill' || k === 'hk' || k === 'model');
+    for (const k of ch) r[k] = f[k].trim();
+    r.harness = HARN[r.hk] || r.hk;
+    if (rerun) { r.evals = '换了模型或 harness，要重新试'; r.trial = true; }
+    saveRoster('改岗位「' + r.name + '」：' + ch.map(k => NAMES[k]).join('、'));
+  };
+  openSheet(() => [sheetHead(isNew ? '新增岗位' : '改岗位：' + r0.name), h('div.body',
+    h('div.frow', fld('名称', fin(f, 'name', { 'data-first': isNew, placeholder: '例如：文案' })), fld('部门', fsel(f, 'dept', DEPTS.map(d => [d.id, d.name])), '只用来分组和配色')),
+    h('label.fld', h('span', '向谁汇报'), fsel(f, 'boss', bossOpts, drawBoss), bossNote),
+    fld('职责', farea(f, 'job', 2, '一句话：这个岗位管什么'), '完整的职责写在技能文件里，改职责就是改那份文字。'),
+    fld('技能文件', fin(f, 'skill', { placeholder: 'skills/xxx.md' })),
+    fld('模型来源', fsel(f, 'bill', Object.keys(BILL).map(k => [k, BILL[k].name]), drawHarness)),
+    h('div.frow', fld('harness', hBox, '只列出这个来源能用的'), fld('模型', fin(f, 'model', { placeholder: '例如：deepseek-v4-pro' }))),
+    note,
+    fld('接卡方式', fseg(f, 'pickup', [['auto', '自动接卡'], ['manual', '手动接卡']]), '自动接卡：Claude Code 和 Codex 有 GitHub 工作流，派活即开工（要先配密钥）。其他 harness 只能手动接卡。'),
+    isNew ? h('div.hint', '新岗位先是“试用”。职责的完整说明写在技能文件里（studio 仓库的 skills/），没有就先只靠这里的一句话。') : null),
+  h('footer', btn(isNew ? '加进编制' : '保存', save, 'pri'))]);
+}
+
+// —— 决策：要你定的事，和触及 AP1 到 AP5 的待批事项 ——
+const dpickOf = d => U.draft['dp-' + d.id] || (d.st === 'default' ? str(d.rec) : '');
+function decideIt(d) {
+  const opts = objs(d.opts), pick = dpickOf(d), note = str(U.draft['dn-' + d.id]).trim();
+  if (opts.length && !pick) return toast('先选一个。', 1);
+  if (!opts.length && !note) return toast('写一句你的决定。', 1);
+  delete U.draft['dp-' + d.id]; delete U.draft['dn-' + d.id];
+  writeDecision(d, pick, note);
+}
+function approveIt(d, ok) {
+  const note = str(U.draft['dn-' + d.id]).trim();
+  if (!ok && !note) return toast('退回要写一句理由。', 1);
+  delete U.draft['dn-' + d.id];
+  approveItem(d, ok, note);
+}
+const undecide = d => reopenDecision(d);
+function dcard(d) {
+  const opts = objs(d.opts), pick = dpickOf(d), isAp = !!d.ap;
+  return h('div.card.dcard', { id: 'dc-' + d.id },
+    h('div.hd', h('span.code', d.code), isAp ? pill(d.ap, 'seal') : null, allProj() ? pchip(d.proj) : null,
+      d.dept ? h('span.dchip', { style: { '--c': dcol(d.dept) } }, deptOf(d.dept).name) : null, d.st === 'pending' && URG[d.urg] ? pill(URG[d.urg], d.urg === 'later' ? 'mute' : '') : null),
+    h('h3.t', d.title), d.ask ? h('p.ask', d.ask) : null,
+    opts.length ? h('div.opts', opts.map(o => h('button.opt', { type: 'button', 'aria-pressed': String(pick === o.k), onclick: () => { U.draft['dp-' + d.id] = o.k; paint(); } },
+      h('span.k', o.k), h('span', o.t, d.rec === o.k ? h('span.rec', '建议') : null)))) : null,
+    d.why ? h('div.why', d.why) : null,
+    darea('dn-' + d.id, isAp ? '补充，或者退回的理由' : '补充（可不写）', 1),
+    h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
+      isAp ? [btn(d.pr ? '合并' : '批准', () => approveIt(d, true), 'seal'), btn(d.pr ? '先不合并' : '不批', () => approveIt(d, false))] : btn(d.st === 'default' ? '就按这个定' : '定了', () => decideIt(d), 'seal'),
+      d.task ? btn('看任务卡', () => openTask(d.task), 'ghost sm') : null,
+      d.url || d.task ? h('a.linkish', { href: d.url || (taskById(d.task) || {}).url, target: '_blank', rel: 'noopener' }, '在 GitHub 打开') : null));
+}
+function viewDecisions() {
+  const ds = S.decisions.filter(inProj);
+  const pend = ds.filter(d => d.st === 'pending'), soon = pend.filter(waitsYou), later = pend.filter(d => !waitsYou(d));
+  const def = ds.filter(d => d.st === 'default');
+  const done = ds.filter(d => d.st === 'decided').sort((a, b) => (str(b.at) > str(a.at) ? 1 : str(b.at) < str(a.at) ? -1 : b.no - a.no));
+  return [tabs('decisions', [
+    { k: 'pending', label: '等你定', cnt: soon.length, body: () => h('div',
+      soon.length ? h('div.dlist', soon.map(dcard)) : h('div.empty', '现在没有等你定的事。'),
+      later.length ? [h('div', { style: { margin: '24px 0 10px' } }, sec('不急的', later.length)), h('div.dlist', later.map(dcard))] : null) },
+    { k: 'default', label: '按建议在走', cnt: def.length, body: () => h('div',
+      h('p.ink2', { style: { marginBottom: '12px' } }, '这些你还没表态，执行者先按建议做。不同意就改选。'),
+      def.length ? h('div.dlist', def.map(dcard)) : h('div.empty', '没有。')) },
+    { k: 'done', label: '已定', cnt: done.length, body: () => (done.length ? h('div.card', h('div.dlog', done.map(d => h('div.it', { id: 'dc-' + d.id },
+      h('small.muted', fmtDay(d.at)), stamp('定', 1),
+      h('div', h('b', d.code + '　' + d.title), allProj() ? [' ', pchip(d.proj)] : null, h('p', str(d.pick)),
+        d.legacy ? null : h('div', { style: { marginTop: '2px' } }, btn('改主意', () => undecide(d), 'ghost sm', { style: { marginLeft: '-9px' } }))))))) : h('div.empty', '还没有定过的事。')) },
+  ])];
+}
+
+// —— 使用说明、连接 GitHub、操作记录、新项目 ——
+function openAbout() {
+  const ul = list => h('ul.dot', list.map(x => h('li', x)));
+  openSheet(() => [sheetHead('怎么用'), h('div.body.abt',
+    h('p', '面板是 GitHub 上那份台账的界面：任务卡和决策卡是各项目仓库的 Issue，岗位是 studio/roster.json。面板自己不存任何数据，删掉它什么都不丢；在 GitHub 自带的界面里做同样的事，效果一样。'),
+    h('div', h('h4', '日常怎么做'), ul([
+      '总览看三件事：哪些事等你、谁在做什么、这周花了多少。',
+      '任务页开卡、派活。“交给制作人”：它拆卡、派给下属，子卡做完后汇总向你汇报。“直接派给”：一个岗位做到底，更省。',
+      '执行者交回后卡会出现在“等你验收”。点开看交接和 PR，可以先“试玩这个分支”，再“验收通过并合并”或写理由“退回”。',
+      '决策页是要你拍板的事：选一项点“定了”，会写进 decisions/log.md。花钱、对外、改方向、不可逆的待批事项和没对上任务卡的 PR 也在这里。'])),
+    h('div', h('h4', '派活之后发生什么'), ul([
+      '面板在卡上写一条派活评论，加上 role: 和 run: 标签。',
+      'run:claude 或 run:codex 标签会触发仓库里的 GitHub 工作流，叫起对应的执行者：它读卡、开分支干活、开 PR、写交接，再把卡交回给你。',
+      '仓库里还没配密钥时，卡上会留言说明，标签留着；配好后再点一次派活即可。也可以在 Claude Code 或 Codex 里打开仓库，说“接任务卡 #编号”。',
+      '每次运行结束，工作流在卡上记一笔用时和花费，总览的“本周花了多少”就是数这些。'])),
+    h('div', h('h4', '面板做不到的事'), ul([
+      '在面板里用 Claude 或 ChatGPT 的订阅，或者直接和模型对话。这是两家的规则；想看过程或插话，去运行日志或各家应用里。',
+      '显示各家订阅还剩多少额度。',
+      '代你保存密钥：GitHub 令牌只存在这个浏览器里，模型的密钥只存在仓库的 Secrets 里。']))),
+  h('footer', btn('知道了', () => closeSheet(true), 'pri'), btn('连接 GitHub', () => { closeSheet(true); openConnect(); }))]);
+}
+function openConnect() {
+  const f = { tok: '' };
+  const save = () => { const v = f.tok.trim(); if (!/^(github_pat_|ghp_|gho_)/.test(v)) return toast('这不像 GitHub 令牌：应该以 github_pat_ 开头。', 1); closeSheet(true); setToken(v); };
+  openSheet(() => [sheetHead('连接 GitHub'), h('div.body.abt',
+    h('p', '面板用一把你自己建的 GitHub 访问令牌直接读写台账。令牌只存在这个浏览器里，不经过任何对话，也不发给 GitHub 以外的地方。每台设备、每个浏览器要各连一次。'),
+    h('div', h('h4', '建令牌（约两分钟）'), h('ol.how',
+      h('li', '打开 ', h('a.linkish', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'GitHub → 新建 fine-grained 令牌'), '。'),
+      h('li', '名字随意，例如“总控面板”；有效期建议 90 天。'),
+      h('li', 'Repository access 选 Only select repositories，勾上 ' + S.projects.map(p => p.repo.split('/')[1]).concat(S.projects.length ? [] : ['game-studio-os', 'qunxiong-zhulu']).join('、') + '。'),
+      h('li', 'Permissions 里把这五项设为 Read and write：Contents、Issues、Pull requests、Actions、Workflows。'),
+      h('li', '点 Generate，复制以 github_pat_ 开头的那串，贴到下面。'))),
+    fld('令牌', fin(f, 'tok', { type: 'password', autocomplete: 'off', placeholder: 'github_pat_…', style: { fontFamily: 'ui-monospace,monospace' }, 'data-first': true })),
+    token() ? h('div.hint', '这个浏览器已经连着' + (S.me ? ' ' + S.me : '') + '。贴一把新的就是换令牌。') : null),
+  h('footer', btn('连接', save, 'pri'), h('span.sp'), token() ? btn('断开并删掉令牌', () => { closeSheet(true); setToken(''); }, 'ghost sm') : null)]);
+}
+function openOps() {
+  openSheet(() => [sheetHead('操作记录'), h('div.body',
+    h('p.ink2', '这次打开面板后，你做过的每一步写进了 GitHub 的哪里。完整的历史在各仓库的 Issue 和提交记录里。'),
+    S.ops.length ? h('div.ops', S.ops.map(o => h('div.it', h('small', fmtStamp(o.at).split(' ')[1] || ''), h('div', h('b', o.what), h('p', o.gh)))))
+      : h('div.empty', '这次打开后还没做过操作。'))],
+  { key: 'ops', get: () => ({ n: S.ops.length }), reopen: openOps });
+}
+function openProject() {
+  const f = { name: '', kind: '游戏', repo: '' };
+  const save = () => {
+    const name = f.name.trim(), repo = f.repo.trim(); if (!name) return toast('先给项目起个名字。', 1);
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return toast('仓库写成 用户名/仓库名，例如 morningcity-h/new-game。', 1);
+    let id = 'p' + (S.projects.length + 1); while (projOf(id)) id += 'x';
+    S.projects.push({ id, name, mark: Array.from(name)[0], kind: f.kind, repo, sub: '' });
+    closeSheet(true); S.proj = id; savePrefs();
+    op('新建项目「' + name + '」', '在 studio/projects.json 加一行，把工作流、规矩副本和 project.yaml 放进 ' + repo, async () => {
+      const doc = Object.assign({}, S.files.projects, { projects: S.projects.map(p => ({ id: p.id, name: p.name, mark: p.mark, kind: p.kind, repo: p.repo, code: p.code, sub: p.sub, play: p.play })) });
+      await putFile(STUDIO, 'studio/projects.json', JSON.stringify(doc, null, 2) + '\n', '项目：新建「' + name + '」');
+      await initRepo(S.projects.find(p => p.id === id));
+    });
+  };
+  openSheet(() => [sheetHead('新项目'), h('div.body',
+    fld('名称', fin(f, 'name', { 'data-first': true, placeholder: '例如：下一款小体量游戏' })),
+    fld('类型', fseg(f, 'kind', [['游戏', '游戏'], ['平台', '平台'], ['其他', '其他']])),
+    fld('仓库', fin(f, 'repo', { placeholder: 'morningcity-h/仓库名' }), '先在 GitHub 上自己建好这个仓库（建议私有），并把它加进面板令牌的仓库列表。'),
+    h('div.hint', '建项目会往这个仓库放进：派活和汇报的工作流、工作室规矩的副本、一份待填的 project.yaml 和 AGENTS.md。之后要在这个仓库的 Secrets 里配执行者的密钥。')),
+  h('footer', btn('建项目', save, 'pri'))]);
+}
+
+// ---------- 90_main ----------
+// 页面清单、左栏的项目分区、重画、导航、启动
+const VIEWS = {
+  overview: { label: '总览', icon: 'home', render: viewOverview, fill: true, sub: () => '哪些事等你、谁在做什么、花了多少' },
+  tasks: { label: '任务', icon: 'board', render: viewTasks, fill: true, sub: () => '等你的在最上面，往下是进行中、待派活、稍后',
+    tool: () => btn([icon('plus'), '新任务卡'], () => openTask(null), 'pri sm'), badge: () => S.tasks.filter(t => inProj(t) && waitsHH(t)).length },
+  roster: { label: '岗位', icon: 'team', render: viewRoster, fill: true, sub: () => '组织图、路由规则、怎么加新模型', tool: () => btn([icon('plus'), '新增岗位'], () => openRole(null), 'pri sm') },
+  decisions: { label: '决策', icon: 'decisions', render: viewDecisions, fill: true, sub: () => '要你定的事，和花钱、对外、不可逆的待批事项', badge: () => S.decisions.filter(d => inProj(d) && waitsYou(d)).length },
+};
+// 第一版不做的三页：结构和《群雄逐鹿》管理台相同，以后按项目打开
+const LATER = [['路线图', 'roadmap'], ['风险', 'risks'], ['试玩记录', 'playtests']];
+
+function buildNav() {
+  const nav = $('#nav');
+  for (const k in VIEWS) nav.append(h('a', { href: '#' + k, title: VIEWS[k].label, data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label)));
+  for (const [label, ic] of LATER) {
+    const say = () => toast('第一版先不做“' + label + '”这一页（你 12 月 18 日定的四页）。阶段和关口在总览里，全文在项目仓库的 docs/milestones.md。', 0, null, 4200);
+    nav.append(h('a.later', { role: 'button', tabindex: '0', title: label + '：第一版不做',
+      onclick: say, onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(); } } }, icon(ic), h('span', label), h('span.tag', '之后')));
+  }
+  $('#railtog').append(icon('side'));
+}
+function paintNav() {
+  for (const a of $('#nav').children) {
+    const k = a.dataset.v, v = VIEWS[k]; if (!v) continue;
+    if (k === U.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    const n = v.badge ? v.badge() : 0;
+    let b = a.querySelector('.n');
+    if (n) { if (!b) { b = h('span.n'); a.append(b); } b.textContent = String(n); } else if (b) b.remove();
+  }
+}
+// 左栏上半：项目分区。「工作室」看全部项目，以及跨项目的岗位和规矩
+function paintProjects() {
+  const item = (id, mark, name, n) => h('button.pj', { type: 'button', 'aria-pressed': String(S.proj === id), title: name + (n ? '：' + n + ' 件事等你' : ''), onclick: () => pickProj(id) },
+    h('span.pjm', mark), h('span.pjn', name), n ? h('span.n', String(n)) : null);
+  $('#projs').replaceChildren(item('all', '坊', '工作室', 0), ...S.projects.map(p => item(p.id, p.mark, p.name, waitCount(p.id))),
+    h('button.pj.add', { type: 'button', title: '新项目', onclick: openProject }, h('span.pjm', '+'), h('span.pjn', '新项目')));
+}
+function paintBanner() {
+  const el = $('#banner');
+  const msg = !token() ? ['', '还没连接 GitHub。连上之后，这里显示的就是各仓库里真实的任务卡和决策。', btn('连接 GitHub', openConnect, 'sm')]
+    : S.err ? ['bad', '读 GitHub 出错：' + S.err, btn('重试', () => loadAll(), 'sm')]
+      : S.missing.length ? ['', '工作室文件还没合并进 main（' + S.missing.join('、') + '），岗位和路由暂时是空的。到决策页合并那个 PR 即可。', null]
+        : null;
+  el.hidden = !msg || !!U.bannerOff; if (!msg) return;
+  el.className = 'banner' + (msg[0] ? ' ' + msg[0] : '');
+  el.replaceChildren(h('span', msg[1]), msg[2], btn(icon('x'), () => { U.bannerOff = true; el.hidden = true; }, 'sm x', { 'aria-label': '收起这条说明', title: '收起' }));
+}
+
+let lastView = '';
+function render() {
+  paintBanner(); paintNav(); paintProjects(); paintRail(); paintQuick();
+  const v = VIEWS[U.view], view = $('#view'), p = allProj() ? null : projOf(S.proj);
+  $('#vt').textContent = v.label;
+  $('#vsub').textContent = (p ? p.name : '工作室') + ' · ' + (v.sub ? v.sub() : '');
+  $('#tools').replaceChildren(...(v.tool ? [v.tool()] : []));
+
+  // 重画前记下焦点和滚动位置
+  const ae = document.activeElement;
+  const keep = ae && ae.id && view.contains(ae) ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
+  const same = lastView === U.view, top = view.scrollTop, sc = {};
+  if (same) view.querySelectorAll('[data-sc]').forEach(n => { sc[n.dataset.sc] = [n.scrollTop, n.scrollLeft]; });
+
+  let out;
+  try { out = v.render(); }
+  catch (e) { out = h('div.card', h('h3.t', '这一页没画出来'), h('p.ink2', { style: { marginTop: '6px' } }, '把下面这行原样告诉 Claude：'), h('pre.raw', U.view + ' · ' + String((e && e.message) || e))); }
+  view.className = v.fill ? 'fill' : '';
+  view.replaceChildren(); add(view, Array.isArray(out) ? out : [out]);
+
+  if (same) {
+    view.scrollTop = top;
+    view.querySelectorAll('[data-sc]').forEach(n => { const q = sc[n.dataset.sc]; if (q) { n.scrollTop = q[0]; n.scrollLeft = q[1]; } });
+  } else view.scrollTop = 0;
+  sheetSync();
+  lastView = U.view;
+  if (keep) {
+    const n = document.getElementById(keep.id);
+    if (n) { n.focus({ preventScroll: true }); try { if (keep.s != null) n.setSelectionRange(keep.s, keep.e); } catch (e) { /* 这种输入框不支持 */ } }
+  }
+  if (U.jump) {
+    const n = document.getElementById(U.jump); U.jump = '';
+    if (n) { n.scrollIntoView({ block: 'center' }); n.style.outline = '2px solid var(--seal)'; n.style.outlineOffset = '3px'; setTimeout(() => { n.style.outline = ''; n.style.outlineOffset = ''; }, 1600); }
+  }
+}
+
+function route() {
+  const k = location.hash.replace(/^#/, '');
+  U.view = VIEWS[k] ? k : 'overview';
+  if (U.sheet) closeSheet(true);
+  paint();
+  const then = U.then; U.then = null; if (then) then();
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; if ($('#palwrap')) closePalette(); else if (U.sheet) closeSheet(); });
+$('#scrim').addEventListener('click', () => closeSheet());
+window.__desk = { S, U, P };
+$('#conn').addEventListener('click', openConnect);
+$('#conn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openConnect(); } });
+buildNav(); initShell(); route(); loadAll();
+// 开着的时候每两分钟重读一次；切回这个页面时也重读。正在填表时不打断
+setInterval(() => { if (!document.hidden && token() && !S.busy && !U.sheetDirty) loadAll(); }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && !S.busy && S.at && Date.now() - Date.parse(S.at) > 30000 && !U.sheetDirty) loadAll(); });
+
+
+</script>
+</body>
+</html>
