@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)">
+<!-- 装到手机主屏幕（或电脑）上当应用用：名字、图标、打开时不带浏览器的外框。图标由 tools/icons.cjs 画，和 manifest.webmanifest 一起跟着 index.html 发布 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="工作室总控">
+<meta name="application-name" content="工作室总控">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>工作室总控 · Game Studio OS</title>
 <style>
 /* 设计：一张干净的运营台。灰白底、白卡片、一种强调色（靛蓝）只给“该点的”和“正在选的”；
@@ -29,6 +41,8 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior:none}
 body{background:var(--bg);color:var(--tx);font:14px/1.55 var(--f);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3,h4,p,ul,ol{margin:0}
@@ -306,7 +320,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .hand .risk b{color:var(--warn)} .hand .you b{color:var(--bad)}
 
 /* —— 提示、查找 —— */
-#toasts{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#toasts{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{pointer-events:auto;background:#1f2430;color:#f4f5f7;border-radius:10px;padding:9px 14px;box-shadow:var(--sh2);font-size:13.5px;display:flex;gap:10px;align-items:center;max-width:min(560px,92vw)}
 .toast.bad{background:var(--bad);color:#fff}
 #palwrap{position:fixed;inset:0;z-index:50;background:rgba(15,18,25,.3);display:flex;justify-content:center;padding-top:12vh}
@@ -374,6 +388,14 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
   .doc table{width:max-content;min-width:100%;max-width:860px}   /* 窄屏上表格不硬挤，左右滑着看 */
 }
 
+/* —— 在面板里试玩（装成应用后开不了新窗口） —— */
+#playwrap{position:fixed;inset:0;z-index:70;background:var(--panel);display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#playwrap > header{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);flex:none;color:var(--tx2)}
+#playwrap > header b{flex:1;min-width:0;font-size:13px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playbody{flex:1;min-height:0;display:flex;background:#fff}
+.playbody iframe{flex:1;border:0;width:100%;height:100%;display:block}
+.playtip{margin:auto;padding:2em;color:#333;text-align:center}
+
 /* —— 手机 —— */
 @media (max-width:1100px){ .grid2{grid-template-columns:minmax(0,1fr)} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .grid3{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:820px){
@@ -382,7 +404,8 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
   #app.menu-open #side{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:45;box-shadow:var(--sh2)}
   #menu{display:inline-flex}
   #top{padding:10px 14px;gap:8px}
-  #vt{font-size:16px}
+  #vt{font-size:16px;white-space:nowrap}
+  #tools .btn{font-size:0;gap:0;padding:0 8px;height:34px}   /* 顶栏放不下字，只留图标 */
   #quick .qbtn span,#quick .qbtn kbd{display:none}
   #quick .qbtn{padding:0 9px}
   #banner{margin:10px 14px 0}
@@ -394,7 +417,8 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
   #tabbar a .n{position:absolute;top:0;left:calc(50% + 6px);height:17px;min-width:17px;font-size:10.5px;padding:0 4px}
   .cmp-bar{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
   .cmp-bar .fld{min-width:0}
-  .cmp-bar .fld.wide{grid-column:1 / -1}
+  .cmp-bar .fld.wide,.cmp-bar .fld.widem{grid-column:1 / -1}   /* widem：只在手机上占一整行（“在哪跑”的选项名字长） */
+  .cmp-text{min-height:124px}   /* 字大了一号，提示语要四行 */
   .cmp-go{grid-column:1 / -1;margin-left:0;align-items:stretch}
   .cmp-go .btn{width:100%}
   .kpi b{font-size:20px}
@@ -407,6 +431,12 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
   .trow .tt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .trow .side .chip:not(.run){display:none}
   .tbar .inp{max-width:none}
+  input,select,textarea,.inp,.cmp-text{font-size:16px}   /* 小于 16px，iPhone 一点输入框就把整页放大 */
+  #top{padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
+  #view{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+  #sheet > footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #sheet > header{padding-top:calc(12px + env(safe-area-inset-top))}
+  #app.menu-open #side{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom));padding-left:calc(12px + env(safe-area-inset-left))}
 }
 @media (max-width:420px){ .grid3{grid-template-columns:minmax(0,1fr)} }
 </style>
@@ -715,7 +745,11 @@ const I18N_EN = {
   '卡住': 'Blocked', '验收': 'Review', '各家状态 ›': 'Vendor status ›',
   '现在没有模型在干活。上面写一句话就能派。': 'No model is working right now. Write one sentence above to dispatch.', '现在没有等你的事。': 'Nothing is waiting on you right now.',
   '收起': 'Collapse', '其余': 'Other', '最近交回': 'Recently handed back', '更多': 'More', '还没有交回的活。': 'Nothing has been handed back yet.',
-  '接入与设置 ›': 'Setup ›', '过了': 'Passed', '机器验证': 'Machine-checked', '你来判断': 'Your call', '试玩主分支': 'Play the main branch',
+  '接入与设置 ›': 'Setup ›', '过了': 'Passed', '机器验证': 'Machine-checked', '你来判断': 'Your call', '试玩主分支': 'Play the main branch', '关闭试玩': 'Close game',
+  '装到手机上': 'Install on a phone',
+  'iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。': 'iPhone: open the web version in Safari, tap the Share button (a square with an upward arrow), choose Add to Home Screen, then Add. Android: open it in Chrome and choose Add to Home screen or Install app from the menu.',
+  '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。': 'The installed app and the browser keep separate storage: connect GitHub once inside the app the first time you open it, with one token per device.',
+  '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。点“试玩”会在面板里盖一层来玩，玩完点“关闭试玩”。': 'The app has no browser reload button; use the refresh button at the top right. Play opens the game in a layer over the panel; tap Close game when you are done.',
   '这件活': 'This job', '折算约 $': 'est. $', '停下': 'Stop',
   '实时过程（本地执行器，每 1.5 秒刷新）': 'Live progress (local runner, refreshed every 1.5 s)',
   '最近几步（卡上的进度评论，约 20 秒更新一次）': 'Latest steps (progress comment on the card, updated about every 20 s)',
@@ -811,10 +845,11 @@ const I18N_EN = {
   '（本地面板还会交给这台电脑上的执行器保存，它接活要用）': '(the local panel also hands it to the runner on this PC, which needs it to pick up jobs)',
   '，不经过任何对话。': 'and never passes through any conversation.',
   '建令牌（约两分钟）': 'Create a token (about two minutes)', 'GitHub → 新建 fine-grained 令牌': 'GitHub → new fine-grained token',
-  '名字随意，例如“总控面板”；有效期建议 90 天。': 'Any name works, for example "Studio console". 90 days is a sensible expiry.',
+  '。名字、有效期（90 天）和要用的五项权限已经替你填好。': '. The name, the expiry (90 days) and the five permissions it needs are already filled in.',
   'Repository access 选 Only select repositories，勾上 game-studio-os': 'Under Repository access choose Only select repositories and tick game-studio-os',
-  'Permissions 里把这五项设为 Read and write：Contents、Issues、Pull requests、Actions、Workflows。': 'Under Permissions set these five to Read and write: Contents, Issues, Pull requests, Actions, Workflows.',
-  '点 Generate，复制以 github_pat_ 开头的那串，贴到下面。': 'Click Generate, copy the string that starts with github_pat_ and paste it below.',
+  'Permissions 里应该已经列着这五项，都是 Read and write：Contents、Issues、Pull requests、Actions、Workflows。缺哪项就自己加上。': 'Permissions should already list these five, all Read and write: Contents, Issues, Pull requests, Actions, Workflows. Add any that is missing.',
+  '点 Generate token，复制以 github_pat_ 开头的那串，贴到下面。它只显示这一次。': 'Tap Generate token, copy the string that starts with github_pat_ and paste it below. It is shown only this once.',
+  '每台设备各建一把，哪台不用了就到 GitHub 上删哪把。手机上装到主屏幕的应用和浏览器各存各的：在应用里用，就在应用里贴。': 'Create one token per device and delete it on GitHub when that device is no longer used. On a phone, the Home Screen app and the browser keep separate storage: if you use the app, paste the token in the app.',
   '令牌': 'Token', '这个浏览器已经连着': 'This browser is already connected as', '。贴一把新的就是换令牌。': '. Pasting a new token replaces it.',
   '连接': 'Connect', '断开并删掉令牌': 'Disconnect and delete the token',
   '先给项目起个名字。': 'Give the project a name first.', '仓库写成 用户名/仓库名，例如 morningcity-h/new-game。': 'Write the repository as owner/name, for example morningcity-h/new-game.',
@@ -837,7 +872,7 @@ const I18N_EN = {
   '这个仓库里还没有文档。': 'This repository has no documents yet.', '没有文件名里带这几个字的文档。': 'No document has that in its file name.', '仓库里没有这一篇：': 'The repository has no such document:',
 };
 // 只写进 GitHub 或只用来解析、不会显示在界面上的字，不用翻（tools/i18n.cjs 核对时跳过）
-const I18N_SKIP = ['月', '日', '要 HH 做什么', '### 交接', '@工作流', '群雄逐鹿', '鹿', '项', '--> **派活**：交给', '这一家要手动接卡：在它的应用里打开这个仓库，说“接任务卡 #',
+const I18N_SKIP = ['工作室总控面板（', '手机', '）：读写任务卡、决策卡和岗位表', '月', '日', '要 HH 做什么', '### 交接', '@工作流', '群雄逐鹿', '鹿', '项', '--> **派活**：交给', '这一家要手动接卡：在它的应用里打开这个仓库，说“接任务卡 #',
   '## 要做什么', '## 验收标准 - [ ] 按上面的要求做完，交接里写清证据 _从总控面板的工作台直接派的活。_', '请按路由规则拆卡或直接派给合适的岗位', '（HH 预选的执行岗位是「', '，做完汇总向 HH 汇报。',
   '**验收通过**', '（已合并', '**退回重做**：', '请在原来的分支和 PR 上接着改。', '## 为什么', '## 验收标准', '- [ ] 按上面的要求做完，交接里写清证据',
   '**决定：', '# 决策日志', '- 定了：', '- 时间：', '- 决策卡：#', '- 备注：', '决策日志：', '改主意：标回待定。decisions/log.md 里原来那条保留，重新定了会再记一条。',
@@ -1537,22 +1572,26 @@ async function initRepo(p) {
 }
 
 // —— 试玩：把某个分支的 head.html 和 src/*.js 拼成一页，在新窗口里打开 ——
+// 试玩：从 GitHub 取这个分支的源码，拼成一页。电脑上开在新标签页；
+// 装到主屏幕当应用用时开不了新窗口（iPhone 上 window.open 直接给空），浏览器拦了新窗口也一样：就在面板里盖一层来玩，顶上有“关闭试玩”。
 async function playBuild(projId, ref) {
   const p = projOf(projId), cfg = p && p.play; if (!cfg) return toast('这个项目没有配置试玩。', 1);
-  const w = window.open('', '_blank');
+  const wait = zhEn('正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…', 'Fetching the source of ' + (ref || 'the main branch') + ' from GitHub and assembling one page…');
+  const w = STANDALONE ? null : window.open('', '_blank');
+  let here = null;
   if (w) {   // 等待时的一句话当文本放进去，分支名里带什么符号都不会变成标签
     const tip = w.document.createElement('p'); tip.style.cssText = 'font:16px sans-serif;padding:2em';
-    tip.textContent = zhEn('正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…', 'Fetching the source of ' + (ref || 'the main branch') + ' from GitHub and assembling one page…');
+    tip.textContent = wait;
     w.document.body.append(tip);
-  }
+  } else here = playHere(p.name + (ref ? ' · ' + ref : ''), wait);
   try {
     const [head, dir] = await Promise.all([getFile(p.repo, cfg.dir + '/' + cfg.head, ref), getFile(p.repo, cfg.dir + '/' + cfg.src, ref)]);
     const names = arr(dir && dir.list).filter(x => x.type === 'file' && x.name.endsWith('.js')).map(x => x.name).sort();
     const srcs = await Promise.all(names.map(n => getFile(p.repo, cfg.dir + '/' + cfg.src + '/' + n, ref)));
     const html = head.text + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n</body></html>';
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    if (w) w.location.href = url; else location.href = url;
-  } catch (e) { if (w) w.close(); toast('试玩没打开：' + e.message, 1, null, 8000); }
+    if (w) w.location.href = url; else here.show(url);
+  } catch (e) { if (w) w.close(); else closePlay(); toast('试玩没打开：' + e.message, 1, null, 8000); }
 }
 function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 存不了就只在这一次用 */ } S.me = ''; S.ready = false; S.tasks = []; S.decisions = []; loadAll(); }
 
@@ -1561,6 +1600,13 @@ function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else loc
 // 能直接看每一步的实时过程、停掉正在跑的活、把 GitHub 令牌和 API key 交给执行器保存在这台电脑上。
 // 从 GitHub Pages（手机）打开时，执行器在不在线、在做什么，靠它每分钟写到 GitHub 的心跳卡。
 const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^https?:$/.test(location.protocol);
+const WEB_URL = 'https://morningcity-h.github.io/studio-console/';   // 网页版，手机上装成应用的也是它
+// 本地面板的页面是执行器从网页版取来的那一页，图标文件还在网页版那边：把图标指过去；应用清单不挂，要装成应用就装网页版
+if (LOCAL) for (const l of document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"],link[rel="manifest"]')) { if (l.rel === 'manifest') l.remove(); else l.href = WEB_URL + l.getAttribute('href'); }
+// 装到主屏幕后像应用一样单独打开的（没有浏览器的地址栏和标签页）
+const STANDALONE = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+// 手机：手指操作的小屏幕。建令牌时用来起名，方便以后在 GitHub 上认出是哪台设备的
+const PHONE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) && Math.min(screen.width, screen.height) < 600;
 // 本地面板的地址：在本地面板里就是当前地址；在手机上看，用执行器心跳里报的端口
 const localUrl = () => (LOCAL ? location.origin : 'http://127.0.0.1:' + ((S.runners && S.runners[0] && S.runners[0].port) || 18765));
 const RUN = { base: LOCAL ? '' : null, ok: false, info: null, at: 0, err: '', watching: null, events: {}, after: {}, timer: 0 };
@@ -1813,6 +1859,21 @@ function mdLinks(t) {
   out.push(raw(t.slice(last))); return out;
 }
 
+// —— 在面板里盖一层来试玩（装成应用后开不了新窗口时用，见 10_store 的 playBuild）——
+// 游戏放在一个框里，和开新标签页时一样是面板这个地址下的页面，所以存档也在同一处。
+function closePlay() {
+  const w = $('#playwrap'); if (!w) return;
+  const f = w.querySelector('iframe'); if (f && /^blob:/.test(f.src)) URL.revokeObjectURL(f.src);
+  w.remove();
+}
+function playHere(title, wait) {
+  closePlay();
+  const body = h('div.playbody', h('p.playtip', raw(wait)));
+  document.body.append(h('div#playwrap', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试玩' },
+    h('header', icon('play'), h('b', raw(title)), btn([icon('x'), '关闭试玩'], closePlay, 'sm')), body));
+  return { show(url) { const fr = h('iframe', { src: url, title: '试玩', allow: 'autoplay; fullscreen; gamepad' }); body.replaceChildren(fr); fr.focus(); } };
+}
+
 // ---------- 22_md ----------
 // 把仓库里的 Markdown 文档画出来（资料页用）。只做文档里用得到的那部分：
 // 标题、段落、有序和无序列表（可嵌套、可带勾选框）、表格、引用、代码、分隔线、加粗、斜体、删除线、链接。
@@ -1963,6 +2024,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function applyTheme() {
   const dark = P.theme === 'dark' || (P.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  // 手机状态栏和浏览器顶栏的颜色跟着面板的主题走（面板可以不跟系统，单独设成深色或浅色）
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (bg) for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', bg);
 }
 applyTheme();
 // 界面语言：页面骨架里写死的几个字在这里换，其余的在建节点时换（00_util 的 add 和 h）
@@ -2122,7 +2186,7 @@ function composer() {
     h('div.cmp-box', { onclick: e => { if (e.target !== ta) ta.focus(); } }, h('label', { for: 'cmp-text' }, icon('pen'), '在这里写要做的事'), ta),
     h('div.cmp-bar',
       S.projects.length > 1 ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name]), () => { f.task = ''; redraw(); }, ND)) : null,
-      fld('厂商', vsel), fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), fld('在哪跑', rsel), h('label.fld.wide', h('span', '挂到'), tsel),
+      fld('厂商', vsel), fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), h('label.fld.widem', h('span', '在哪跑'), rsel), h('label.fld.wide', h('span', '挂到'), tsel),
       h('div.cmp-go', btn([icon('send'), '派出去'], send, 'pri lg'), h('small.muted', 'Ctrl + Enter'))),
     !token() ? h('div.cmp-hint', chip('没连 GitHub', 'bad', true), h('span', '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。'), h('button.linkish', { type: 'button', onclick: openConnect }, '连接 GitHub ›'))
     : h('div.cmp-hint', chip(rs.label, rs.tone, true), h('span', pickLine({ vendor: f.vendor, model: f.model, effort: f.effort, route: f.route }) + (bill ? '，计入' + bill : '') + '。' + watch + '。' + (rs.ok ? '' : ' ' + rs.hint)),
@@ -2589,7 +2653,7 @@ function viewSettings() {
       h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, btn(token() ? '换令牌' : '连接 GitHub', openConnect, token() ? 'sm' : 'sm pri'), btn([icon('refresh'), '重读'], () => loadAll(), 'sm ghost'))),
     h('section.card', sec('两个面板'),
       h('div.rows',
-        h('div.row', h('span.main', h('b', '网页版（手机、任何电脑）'), h('small', 'https://morningcity-h.github.io/studio-console/')), LOCAL ? h('a.btn.sm', { href: 'https://morningcity-h.github.io/studio-console/', target: '_blank', rel: 'noopener' }, '打开') : chip('你在这里', 'acc')),
+        h('div.row', h('span.main', h('b', '网页版（手机、任何电脑）'), h('small', WEB_URL)), LOCAL ? h('a.btn.sm', { href: WEB_URL, target: '_blank', rel: 'noopener' }, '打开') : chip('你在这里', 'acc')),
         h('div.row', h('span.main', h('b', '本地版（家里的电脑）'), h('small', localUrl() + ' · 由本地执行器提供，开机自动启动')), LOCAL ? chip('你在这里', 'acc') : chip(R.on ? '电脑在线' : R.unknown ? '不确定' : R.never ? '还没装' : '电脑离线', R.on ? 'ok' : 'mute'))),
       h('p.small.tx2', { style: { marginTop: '8px' } }, '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多三样：实时看每一步、停掉正在跑的活、在这台电脑上保存 API key。')),
     h('section.card', sec('外观'), h('div.frow', fld('主题', fseg(P, 'theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], () => { U.sheetDirty = false; applyTheme(); savePrefs(); paint(); })),
@@ -2605,7 +2669,19 @@ function howTo() {
       '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，本地面板里能实时看每一步。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。',
       '已有的任务卡：点开，在“派给哪一家模型”里选好，点“派出去”。'])),
     h('div', h('b', '看进度'), ul(['工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。', '点“看过程”看最近几步；在本地面板里是完整的实时过程。'])),
+    h('div', h('b', '装到手机上'), ul(['iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。',
+      '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。',
+      '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。点“试玩”会在面板里盖一层来玩，玩完点“关闭试玩”。'])),
     h('div', h('b', '验收'), ul(['交回的活出现在“等你处理”。点开看交接和 PR，可以先试玩这个分支，再“验收通过并合并”，或者写原因“退回重做”。', '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。'])));
+}
+// GitHub 的建令牌页认地址里的参数：名字、说明、有效期和五项权限先替人填好。仓库它不让预选，要自己勾。
+// 名字里带设备和日期：每台设备各建一把，以后在 GitHub 上一眼认得出，丢了哪台就删哪把。
+function patUrl() {
+  const d = new Date();
+  return 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({
+    name: 'studio-console-' + (PHONE ? 'phone' : 'pc') + '-' + pad2(d.getMonth() + 1) + pad2(d.getDate()),
+    description: zhEn('工作室总控面板（' + (PHONE ? '手机' : '电脑') + '）：读写任务卡、决策卡和岗位表', 'Studio console (' + (PHONE ? 'phone' : 'computer') + '): reads and writes task cards, decision cards and the roster'),
+    expires_in: '90', contents: 'write', issues: 'write', pull_requests: 'write', actions: 'write', workflows: 'write' });
 }
 function openConnect() {
   const f = { tok: '' };
@@ -2617,13 +2693,13 @@ function openConnect() {
   openSheet(() => [sheetHead('连接 GitHub'), h('div.body',
     h('p.tx2', '面板用一把你自己建的 GitHub 访问令牌直接读写台账。令牌只存在这个浏览器里' + (LOCAL ? '（本地面板还会交给这台电脑上的执行器保存，它接活要用）' : '') + '，不经过任何对话。'),
     h('div.sblock', h('h4', '建令牌（约两分钟）'), h('ol.steps',
-      h('li', '打开 ', h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'GitHub → 新建 fine-grained 令牌'), '。'),
-      h('li', '名字随意，例如“总控面板”；有效期建议 90 天。'),
+      h('li', '打开 ', h('a', { href: patUrl(), target: '_blank', rel: 'noopener' }, 'GitHub → 新建 fine-grained 令牌'), '。名字、有效期（90 天）和要用的五项权限已经替你填好。'),
       h('li', 'Repository access 选 Only select repositories，勾上 game-studio-os' + S.projects.map(p => '、' + p.repo.split('/')[1]).join('') + '。'),
-      h('li', 'Permissions 里把这五项设为 Read and write：Contents、Issues、Pull requests、Actions、Workflows。'),
-      h('li', '点 Generate，复制以 github_pat_ 开头的那串，贴到下面。'))),
-    fld('令牌', fin(f, 'tok', { type: 'password', autocomplete: 'off', placeholder: 'github_pat_…', style: { fontFamily: 'var(--mono)' }, 'data-first': true })),
-    token() ? h('div.hint', '这个浏览器已经连着' + (S.me ? ' ' + S.me : '') + '。贴一把新的就是换令牌。') : null),
+      h('li', 'Permissions 里应该已经列着这五项，都是 Read and write：Contents、Issues、Pull requests、Actions、Workflows。缺哪项就自己加上。'),
+      h('li', '点 Generate token，复制以 github_pat_ 开头的那串，贴到下面。它只显示这一次。'))),
+    fld('令牌', fin(f, 'tok', { type: 'password', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: 'github_pat_…', style: { fontFamily: 'var(--mono)' }, 'data-first': !PHONE })),   // 手机上不抢着弹键盘，先让人看步骤
+    token() ? h('div.hint', '这个浏览器已经连着' + (S.me ? ' ' + S.me : '') + '。贴一把新的就是换令牌。') : null,
+    h('div.hint', '每台设备各建一把，哪台不用了就到 GitHub 上删哪把。手机上装到主屏幕的应用和浏览器各存各的：在应用里用，就在应用里贴。')),
   h('footer', btn('连接', save, 'pri'), h('span.sp'), localStorage.getItem(TOKEN_KEY) ? btn('断开并删掉令牌', () => { closeSheet(true); setToken(''); }, 'ghost sm danger') : null)]);
 }
 function openProject() {
