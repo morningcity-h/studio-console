@@ -13,10 +13,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="HAMO 总控">
 <meta name="application-name" content="HAMO 总控">
-<link rel="manifest" href="manifest.webmanifest?v=2">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3">
 <title>工作室总控 · HAMO STUDIO</title>
 <style>
 /* 设计：一张干净的运营台。灰白底、白卡片、一种强调色（靛蓝）只给“该点的”和“正在选的”；
@@ -446,10 +446,11 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 <body>
 <div id="app">
   <aside id="side">
-    <!-- 标志：现在挂的是第一轮的“日出”（一个 H，红日从横梁上升起），HH 嫌太日系，没定；新的图文结合方向等他选，选定后换掉这个 svg。
+    <!-- 标志（HH 2026-12-23 选定第三轮的方向 3）：HAMO 四个字母排成两行，HA 取自 Half，MO 取自 Moon；O 画成一轮只亮右半边的月亮，就是“半月”。
+         只用两种颜色：夜色的墨（#15171c）和月光的淡金（#f1e2b3）。字母是等粗的直线，出格的尖角由各自的格子裁平。
          这个 svg 是唯一的原稿：tools/icons.cjs 从这里取图形，画手机图标、浏览器标签图标和电脑桌面快捷方式的图标。改了它要重跑
          node console/tools/icons.cjs，再把上面图标地址后面的 ?v= 加一。class="mk" 那一组是图形本身（画会被裁成圆的那张图标时，把它缩到中间）。 -->
-    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262a33"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><rect width="512" height="512" fill="url(#logo-bg)"/><g class="mk"><rect x="112" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="330" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="178" y="268" width="156" height="58" fill="#f4eddf"/><path d="M200,268 A56,56 0 0 1 312,268 Z" fill="#d8432e"/></g></svg><div><b>HAMO STUDIO</b><small>半月工作室 · 总控</small></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#15171c"/><g class="mk"><g fill="none" stroke="#f1e2b3" stroke-width="33" stroke-miterlimit="8"><svg x="68" y="68" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M16.5,-9V177M151.5,-9V177M0,84H168"/></svg><svg x="276" y="68" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M14.85,208L84,-22L153.15,208"/><path d="M43.68,117.6H124.32" stroke-width="26.4"/></svg><svg x="68" y="276" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M16.5,177V-60L84,110.88L151.5,-60V177"/></svg><svg x="276" y="276" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><circle cx="84" cy="84" r="67.5"/><path d="M84,1A83,83 0 0 1 84,167Z" fill="#f1e2b3" stroke="none"/></svg></g></g></svg><div><b>HAMO STUDIO</b><small>半月工作室 · 总控</small></div></div>
     <div id="projsel"></div>
     <nav id="nav" aria-label="页面"></nav>
     <div id="sidefoot"></div>
