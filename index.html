@@ -1925,7 +1925,7 @@ function vendorSection(v) {
 }
 function viewModels() {
   return h('div.page',
-    h('div.hint.acc', h('b', '规矩：'), '三家的订阅都只能在各家官方工具里用（Claude Code、Codex、Kimi Code），所以面板不直接调模型，而是把活派到 GitHub 云端或你家里的电脑上，由官方工具去做。每月 $200 的 Claude API 额度只覆盖你自己用 API key 跑的 Claude Code，不覆盖 GitHub 上的 Claude 工作流。模型清单在 studio/models.json，2026 年 12 月 21 日核对过。'),
+    h('div.hint.acc', h('b', '规矩：'), '三家的订阅都只能在各家官方工具里用（Claude Code、Codex、Kimi Code），所以面板不直接调模型，而是把活派到 GitHub 云端或你家里的电脑上，由官方工具去做。每月 $200 的 Claude API 额度只覆盖你自己用 API key 跑的 Claude Code，不覆盖 GitHub 上的 Claude 工作流。模型清单在 studio/models.json，2026 年 12 月 22 日核对过。'),
     h('div.grid2', h('div.stack', objs(CAT().vendors).map(vendorSection)), h('div.stack', runnerCard())));
 }
 
