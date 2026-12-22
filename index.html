@@ -322,7 +322,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .hand .risk b{color:var(--warn)} .hand .you b{color:var(--bad)}
 
 /* —— 提示、查找 —— */
-#toasts{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#toasts{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{pointer-events:auto;background:#1f2430;color:#f4f5f7;border-radius:10px;padding:9px 14px;box-shadow:var(--sh2);font-size:13.5px;display:flex;gap:10px;align-items:center;max-width:min(560px,92vw)}
 .toast.bad{background:var(--bad);color:#fff}
 #palwrap{position:fixed;inset:0;z-index:50;background:rgba(15,18,25,.3);display:flex;justify-content:center;padding-top:12vh}
@@ -397,6 +397,19 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .playbody{flex:1;min-height:0;display:flex;background:#fff}
 .playbody iframe{flex:1;border:0;width:100%;height:100%;display:block}
 .playtip{margin:auto;padding:2em;color:#333;text-align:center}
+.recchip{display:none;align-items:center;gap:5px;font-size:12px;color:var(--tx2);white-space:nowrap;flex:none}
+.recchip.on,.recchip.saved,.recchip.fail{display:inline-flex}
+.recchip:not(.on):not(.saved):not(.fail) + .recmark{display:none}
+.recchip i{width:8px;height:8px;border-radius:50%;background:#dc2626;flex:none}
+.recchip.on i{animation:recblink 1.6s ease-in-out infinite}
+.recchip.saved i{background:#16a34a}
+.recchip.fail i{background:#d97706}
+@keyframes recblink{50%{opacity:.25}}
+.recmark.on{color:var(--acc)}
+.recnote{flex:1;min-width:0;height:28px;font-size:16px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--tx)}
+.recask{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx);flex:none;min-width:0}
+@media (max-width:640px){.recchip.on span,.recchip.saved span,.recmark:not(.on) span{display:none}#playwrap > header.asking{flex-wrap:wrap}.recask{flex:1 1 100%;order:9}.recask > span{flex:1;min-width:0}}
+@media (prefers-reduced-motion:reduce){.recchip.on i{animation:none}}
 
 /* —— 手机 —— */
 @media (max-width:1100px){ .grid2{grid-template-columns:minmax(0,1fr)} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .grid3{grid-template-columns:repeat(2,minmax(0,1fr))} }
@@ -759,6 +772,12 @@ const I18N_EN = {
   '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。': 'The app has no browser reload button; use the refresh button at the top right.',
   '试玩在面板里盖一层打开，玩完点“关闭试玩”。游戏那一页是隔离的，读不到你存在这个浏览器里的 GitHub 令牌。': 'Play opens the game in a layer over the panel; click Close game when you are done. The game page is isolated: it cannot read the GitHub token stored in this browser.',
   '在新标签页打开': 'Open in a new tab',
+  '正在记录': 'Recording', '已存到 GitHub': 'Saved to GitHub', '没传上去，先存在这台设备': 'Not uploaded; kept on this device', '标记此刻': 'Mark this moment', '已标记，补一句': 'Marked. Add a note',
+  '给刚才的标记补一句，回车保存': 'Add a note to that mark, Enter to save', '给刚才的标记补一句': 'Add a note to that mark', '这一局记下了。想马上再来一局吗？': 'This run is recorded. Want to play again right away?', '不答': 'Skip',
+  '这一局的记录太大，后面的没有再记。': 'The record of this run got too large; the rest was not recorded.', '上次没传完的一局试玩记录已经补传到 GitHub。': 'A play record left over from last time has now been uploaded to GitHub.',
+  '试玩记录没传上 GitHub，已经存在这台设备上，下次打开面板会再传。原因：': 'The play record did not reach GitHub. It is saved on this device and will be uploaded the next time the panel opens. Reason:',
+  '有一局试玩记录还没传上 GitHub，先留在这台设备上，过一阵再试。原因：': 'One play record has not reached GitHub yet. It stays on this device and will be retried later. Reason:',
+  '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话。': 'Play is recorded automatically: from the start of a run until you close it, every action, what changed afterwards, how the pointer moved and the frame times of each phase are saved to the playtest-data branch of the project repository, one file per run, so there is nothing to copy by hand. Use "Mark this moment" at the top to flag anything that feels off, and add a note if you like.',
   '这件活': 'This job', '折算约 $': 'est. $', '停下': 'Stop',
   '实时过程（本地执行器，每 1.5 秒刷新）': 'Live progress (local runner, refreshed every 1.5 s)',
   '最近几步（卡上的进度评论，约 20 秒更新一次）': 'Latest steps (progress comment on the card, updated about every 20 s)',
@@ -888,7 +907,8 @@ const I18N_SKIP = ['半月工作室 · 总控', '工作室总控面板（', '手
   '**合并**', '**先不合并**', '**批准**（', '**不批**（', '可以按上面写的做了。', '岗位：', '同步岗位：', '| 哪类卡 | 默认岗位 | 说明 | |---|---|---|', '（不派）', '路由规则：', '同步路由规则',
   '项目：', '接入 Game Studio OS：', '接入 Game Studio OS：project.yaml', '：项目规矩 先读 `.studio/AGENTS.md`（工作室规矩），再读这份。命令见 `project.yaml`。', '接入 Game Studio OS：AGENTS.md',
   '正在从 GitHub 取', '主分支', '的源码，拼成一页…', '项目：新建「', '还没写职责。', '改文件，开分支和 PR', '合并进 main', '花钱、对外发布', '给别的岗位派活',
-  '换了模型，要重新试', '想', '做', '说', '错', '完', '先读', '，然后：', '[图：', '写到', '上', '中文'];
+  '换了模型，要重新试', '想', '做', '说', '错', '完', '先读', '，然后：', '[图：', '写到', '上', '中文',
+  '一般', '不想', '试玩记录：', '胜', '败', '（第', '回合）', '中途退出', '试玩记录：开分支', '# 试玩记录（原始数据） 总控面板自动存的，一局一个文件，格式见 game-studio-os 的 console/README.md“试玩记录”。给人读的那一份在 main 的 playtests/。'];
 // 中英文语序差得多、拼片段读起来别扭的几句，整句对
 const I18N_RE = [
   [/^在下面的框里写一句话就能派。面板会(?:在(.+?)开一张新卡|写到 (\S+) 上|开一张新卡)，交给你选的模型去做，做完交回来等你验收。$/,
@@ -1313,7 +1333,7 @@ async function loadAll0() {
     S.feed = feed.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(f => { const t = taskById(f.task) || decByIssue(f.task); return { at: f.at, proj: f.proj, task: t && t.st != null && !t.opts ? f.task : '', by: whoOf({ user: { login: f.login }, body: f.body }, t), x: (t ? (t.code + ' ') : '') + firstLine(f.body).slice(0, 80) }; });
     for (const r of S.roles) { const rs = runs.filter(x => x.role === r.id && x.at >= WEEK0); r.week = { runs: rs.length, usd: rs.reduce((m, x) => m + num(x.cost), 0) }; }
     S.at = nowISO(); S.ready = true; lastLoad = Date.now();
-    playAsk();
+    playAsk(); recResume();
     { const lp = libProj(); if (lp) libLoad(lp); }   // 资料页的目录顺手读一遍（两分钟内读过就不再读），查找里也能搜到文档
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
@@ -1592,10 +1612,14 @@ async function playBuild(projId, ref) {
   const wait = zhEn('正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…', 'Fetching the source of ' + (ref || 'the main branch') + ' from GitHub and assembling one page…');
   const here = playHere(p.name + (ref ? ' · ' + ref : ''), wait, '#play/' + encodeURIComponent(p.id) + (ref ? '/' + encodeURIComponent(ref) : ''));
   try {
-    const [head, dir] = await Promise.all([getFile(p.repo, cfg.dir + '/' + cfg.head, ref), getFile(p.repo, cfg.dir + '/' + cfg.src, ref)]);
+    // 先定住是哪一个提交，源码都按它取：这样记录里写的版本和玩到的版本一定对得上
+    const tip = await api('GET', '/repos/' + p.repo + '/commits?per_page=1' + (ref ? '&sha=' + encodeURIComponent(ref) : '')).catch(() => null);
+    const commit = str(obj(arr(tip)[0]).sha), at = commit || ref;
+    const [head, dir] = await Promise.all([getFile(p.repo, cfg.dir + '/' + cfg.head, at), getFile(p.repo, cfg.dir + '/' + cfg.src, at)]);
     const names = arr(dir && dir.list).filter(x => x.type === 'file' && x.name.endsWith('.js')).map(x => x.name).sort();
-    const srcs = await Promise.all(names.map(n => getFile(p.repo, cfg.dir + '/' + cfg.src + '/' + n, ref)));
-    here.show(head.text + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n</body></html>');
+    const srcs = await Promise.all(names.map(n => getFile(p.repo, cfg.dir + '/' + cfg.src + '/' + n, at)));
+    // 游戏脚本前后各加一段记录器（21_rec）：游戏的源码一个字不动
+    here.show(head.text + REC_PRE + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n' + recPost() + '</body></html>', { proj: p.id, name: p.name, repo: p.repo, ref: ref || '', commit });
   } catch (e) { here.close(); toast('试玩没打开：' + e.message, 1, null, 8000); }
 }
 function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 存不了就只在这一次用 */ } S.me = ''; S.ready = false; S.tasks = []; S.decisions = []; loadAll(); }
@@ -1745,6 +1769,7 @@ document.addEventListener('compositionend', () => { U.composing = false; if (U.d
 // act（可选）：{ label, on }，在提示里放一个按钮；ms 是停多久
 function toast(msg, bad, act, ms) {
   const t = h('div.toast' + (bad ? '.bad' : ''), h('span', msg), act && btn(act.label, () => { t.remove(); act.on(); }, 'sm'));
+  const hd = $('#playwrap > header'); $('#toasts').style.top = hd ? Math.round(hd.getBoundingClientRect().bottom + 8) + 'px' : '';   // 试玩开着时让开它的顶栏（上面有记录状态和终局那一问）
   $('#toasts').append(t);
   setTimeout(() => t.remove(), ms || (act ? 12000 : bad ? 5600 : 2800));
 }
@@ -1868,23 +1893,359 @@ function mdLinks(t) {
 // 游戏放在一个隔离的框里：sandbox 不给 allow-same-origin，浏览器就把它当成另一个来源的页面。它读不到面板的 localStorage
 // （GitHub 令牌在那里）、cookie 和页面内容，不能把面板这一页带走，也调不动本地执行器（执行器只认面板的来源）。
 // 给了它：跑脚本、弹对话框、全屏、出声、手柄、往剪贴板写（“复制数据”要用）。上网取字体这类不受影响。
-// 框里没有 localStorage：游戏要留数据，得发消息给面板、由面板代存（还没做，见 README“试玩”）。
-function closePlay() { const w = $('#playwrap'); if (w) w.remove(); }
+// 框里没有 localStorage：游戏要留数据，得发消息给面板、由面板代存。试玩记录就是这样存的（21_rec）。
+function closePlay() { recClose(); const w = $('#playwrap'); if (w) w.remove(); }
 function playHere(title, wait, link) {
   closePlay();
-  const body = h('div.playbody', h('p.playtip', raw(wait)));
+  const body = h('div.playbody', h('p.playtip', raw(wait))), name = h('b', raw(title));
   const wrap = h('div#playwrap', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试玩' },
-    h('header', icon('play'), h('b', raw(title)),
+    h('header', icon('play'), name, recBar(name),
       STANDALONE ? null : h('a.btn.sm.ghost', { href: link, target: '_blank', rel: 'noopener', title: '在新标签页打开', 'aria-label': '在新标签页打开' }, icon('ext')),
-      btn([icon('x'), '关闭试玩'], closePlay, 'sm')), body);
+      btn([icon('x'), '关闭试玩'], closePlay, 'sm playx')), body);
   document.body.append(wrap);
   return {
-    show(html) {   // sandbox 要在放进内容之前就定好；内容用 srcdoc 直接给，不经过任何地址
+    show(html, meta) {   // sandbox 要在放进内容之前就定好；内容用 srcdoc 直接给，不经过任何地址
       const fr = h('iframe', { title: '试玩', sandbox: 'allow-scripts allow-modals', allow: 'autoplay; fullscreen; gamepad; clipboard-write' });
-      fr.srcdoc = html; body.replaceChildren(fr); fr.focus();
+      fr.srcdoc = html; body.replaceChildren(fr); if (wrap.isConnected) recBegin(fr, meta); fr.focus();
     },
     close() { wrap.remove(); },   // 只关自己这一层：取源码的工夫里人可能已经关掉又开了另一局
   };
+}
+
+// ---------- 21_rec ----------
+// 试玩自动记录（HH 2026-12-22 要的：不想每次手动复制，而且要连过程里的实际操作一起记）。
+// 每次点“试玩”，从开局到关掉自动记下来，存进项目仓库的 playtest-data 分支，一局一个文件。格式写在 README“试玩记录”。
+// 三段：
+//   playRec  记录器。拼试玩页面时把它的源码加在游戏脚本后面，在隔离的框里跑：只往外发消息，面板什么也不发给它；
+//   rec…     面板这一侧。只收自己打开的那个框发来的，按种类和大小检查，当数据存：先存本机（IndexedDB），再传 GitHub；
+//   界面      试玩顶栏的“正在记录”和“标记此刻”，终局后问一句想不想马上再来一局。
+// 游戏一行不用改：它原来的自动留存找的是 window.claude，记录器给它一个只会转发的。
+
+// —— 记录器：这个函数不在面板里运行，面板只取它的源码（playRec.toString()）放进游戏那一页 ——
+// 里面用到的 App、ACT、UI、VER 是群雄逐鹿自己的全局变量；没有它们的游戏只记通用的那几样（指针、点击、帧时间、报错）。
+function playRec() {
+  const T0 = performance.now(), Q = [];
+  let seq = 0, spent = 0, queued = false, total = 0, mv = [], mvT = 0;
+  const now = () => Math.round(performance.now() - T0);
+  const G = { app: typeof App !== 'undefined' ? App : null, act: typeof ACT !== 'undefined' ? ACT : null, ui: typeof UI !== 'undefined' ? UI : null };
+  // 指针走过的路攒着，每出一件事就先把之前那一段交上去：记录里“先是怎么移过来的，然后点了什么”顺序是对的
+  const moves = () => { if (mv.length) { Q.push({ t: mvT, k: 'pm', p: mv }); total++; mv = []; } };
+  const send = () => { queued = false; moves(); if (Q.length) parent.postMessage({ __rec: 1, seq: seq++, batch: Q.splice(0) }, '*'); };
+  // 要紧的事（操作、提示、换阶段）当场就发，关掉试玩时不会丢；不要紧的（later）跟着下一批走，最多等一秒
+  const emit = (k, d, later) => { moves(); Q.push(Object.assign({ t: now(), k }, d)); total++; if (Q.length >= 80) send(); else if (!later && !queued) { queued = true; Promise.resolve().then(send); } };
+  const safe = f => function () { const a = performance.now(); try { return f.apply(this, arguments); } catch (e) { /* 记录器出错不能连累游戏 */ } finally { spent += performance.now() - a; } };
+  setInterval(send, 1000);
+
+  // 局面：每次有输入或换阶段之后，把变了的部分记下来。数不取整，重放要原样的
+  let prev = {}, curM = null;
+  const snap = () => {
+    const o = {}, M = G.app && G.app.M; if (!G.app) return o;
+    if (M) for (const k in M) { const v = M[k]; if (typeof v === 'function' || k === 'runKept') continue; try { o[k] = JSON.stringify(v); } catch (e) { /* 转不成数据的不记 */ } }
+    o._speed = JSON.stringify(G.app.speed);
+    if (G.ui) o._ui = JSON.stringify({ sheet: G.ui.sheet || '', sel: G.ui.sel, bench: G.ui.benchSel || 0, rsv: G.ui.rsvSel || 0, rep: G.ui.repPick === undefined ? -1 : G.ui.repPick, help: !!G.ui.help, codex: !!G.ui.codex });
+    return o;
+  };
+  const diff = () => { const s = snap(), d = {}; let n = 0; for (const k in s) if (s[k] !== prev[k] && s[k] !== undefined) { d[k] = JSON.parse(s[k]); n++; } for (const k in prev) if (!(k in s)) { d[k] = null; n++; } prev = s; return n ? d : undefined; };
+  // 换了一局（App.M 是个新的）：先说一声，再把整个局面从头记一遍，这样每一局的文件自己就是全的
+  const fresh = () => { const M = G.app && G.app.M; if (M && M !== curM) { curM = M; prev = {}; emit('new', { seed: M.seed }); } };
+
+  // 换阶段和帧时间：每个阶段结束时交一次这一段的帧时间（中位数、95 分位、最长），超过 50 毫秒的一帧单记
+  let ph = '', fr = [], lastF = 0, janks = 0, units = 0;
+  const pct = (a, p) => (a.length ? Math.round(a[Math.min(a.length - 1, Math.floor(a.length * p))] * 10) / 10 : 0);
+  const frames = () => { if (!fr.length) return undefined; fr.sort((x, y) => x - y); const f = { n: fr.length, med: pct(fr, 0.5), p95: pct(fr, 0.95), max: pct(fr, 1), units: units || undefined }; fr = []; return f; };
+  const phase = () => {
+    const p = G.app ? String(G.app.phase || '') : ''; if (p === ph) return;
+    fresh(); emit('phase', { to: p, was: ph || undefined, f: frames(), ch: diff() }); ph = p;
+    const S = G.app.S; units = S && S.units ? S.units.length : 0;
+  };
+  const tick = tn => {
+    const a = performance.now();
+    try {
+      if (lastF && !document.hidden) { const dt = tn - lastF; if (dt < 1000) { fr.push(dt); if (dt > 50 && janks < 300) { janks++; emit('jank', { ms: Math.round(dt) }, true); } } }
+      lastF = tn; phase(); if (fr.length >= 18000) emit('fps', { f: frames() }, true);   // 一个阶段待得太久（挂着不动），隔五分钟也交一次
+    } catch (e) { /* 同上 */ }
+    spent += performance.now() - a; requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  // 一、每一个操作：游戏里所有按钮都走 ACT 这张表。记下点的是什么、带的参数、之后局面变了什么。
+  // 一个操作里又调了另一个（in 不为空）的，里面那个只是说明，重放只照最外层的做
+  let depth = 0;
+  if (G.act) for (const k of Object.keys(G.act)) {
+    const f = G.act[k]; if (typeof f !== 'function') continue;
+    G.act[k] = function (d) {
+      let args;
+      try {
+        if (!depth) { phase(); const pre = diff(); if (pre) emit('chg', { ch: pre }); }   // 上一步之后局面自己变了的（不是按钮、不是拖动引起的）
+        if (d && typeof d === 'object') { args = {}; for (const x in d) if (x !== 'a' && x !== 'tip') args[x] = String(d[x]).slice(0, 40); if (!Object.keys(args).length) args = undefined; }
+      } catch (e) { /* 同上 */ }
+      depth++;
+      try { return f.apply(this, arguments); } finally {
+        depth--;
+        try { fresh(); emit('act', { a: k, d: args, in: depth || undefined, ch: diff() }); } catch (e) { /* 同上 */ }
+      }
+    };
+  }
+  // 二、指针：按下、抬起；移动每 80 毫秒取一个点；在哪个按钮、哪条说明上停了多久
+  const hit = e => { const t = e.target; return t && t.closest ? t.closest('[data-a],[data-sid],[data-tip]') : null; };
+  const under = e => {
+    const t = e.target, el = hit(e); if (!el) return t && t.tagName === 'CANVAS' ? 'field' : '';
+    const d = el.dataset; return (d.a ? d.a + (d.w ? ' ' + d.w : '') + (d.i !== undefined ? ' ' + d.i : '') : d.sid ? 'squad ' + d.sid : 'tip ' + (el.id || String(el.className).split(' ')[0])).slice(0, 40);
+  };
+  // 那个按钮、那张牌上当时写着什么（人看到的字）。读记录的人不用去查“B 池第 2 张”是哪张牌
+  const words = e => { const el = hit(e); return (el ? String(el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '') || undefined; };
+  let lastMove = 0, hov = '', hovS, hovT = 0, down = null;
+  addEventListener('pointermove', safe(e => {
+    const t = now(); if (down) down.far = Math.max(down.far, Math.hypot(e.clientX - down.x, e.clientY - down.y));
+    if (t - lastMove < 80) return;
+    if (!mv.length) mvT = t; mv.push(mv.length ? t - lastMove : 0, Math.round(e.clientX), Math.round(e.clientY)); lastMove = t;
+    const u = under(e); if (u !== hov) { if (hov && hov !== 'field' && t - hovT >= 300) emit('hov', { u: hov, s: hovS, ms: t - hovT }, true); hov = u; hovS = words(e); hovT = t; }
+  }), true);
+  addEventListener('pointerdown', safe(e => { const u = under(e); down = { x: e.clientX, y: e.clientY, far: 0, u }; emit('pd', { x: Math.round(e.clientX), y: Math.round(e.clientY), u, s: words(e), pt: e.pointerType === 'mouse' ? undefined : e.pointerType }); }), true);
+  // 拖动是游戏自己在抬手时处理的：等它处理完（这个监听排在它后面），记下局面变了什么；动了却什么都没变，就是拿起又放下
+  const up = k => safe(e => { const d = down; down = null; if (!d || (d.u !== 'field' && d.u.indexOf('squad') !== 0)) return; fresh(); emit(k, { x: Math.round(e.clientX), y: Math.round(e.clientY), far: Math.round(d.far), ch: diff() }); });
+  addEventListener('pointerup', up('drop')); addEventListener('pointercancel', up('undrag'));
+  // 三、点在没有反应的地方
+  addEventListener('click', safe(e => { const t = e.target; if (t && t.closest && !t.closest('[data-a]') && t.tagName !== 'CANVAS') emit('miss', { x: Math.round(e.clientX), y: Math.round(e.clientY), u: under(e) }); }), true);
+  // 四、游戏弹出的每一句提示
+  const box = document.getElementById('toast');
+  if (box) new MutationObserver(safe(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) emit('toast', { s: String(n.textContent).slice(0, 200), red: n.className === 'red' || undefined }); })).observe(box, { childList: true });
+  // 五、键盘、切出去又回来、改窗口大小、报错（游戏脚本自己装载时的报错由前面那一小段先接着）
+  addEventListener('keydown', safe(e => { if (!e.repeat) emit('key', { c: String(e.code).slice(0, 20) }); }), true);
+  document.addEventListener('visibilitychange', safe(() => emit('vis', { v: document.visibilityState })));
+  addEventListener('resize', safe(() => emit('size', { w: innerWidth, h: innerHeight }, true)));
+  addEventListener('error', safe(e => emit('err', { s: String(e.message).slice(0, 200), at: e.lineno })));
+  addEventListener('unhandledrejection', safe(e => emit('err', { s: String(e.reason).slice(0, 200) })));
+  for (const s of window.__recErr || []) emit('err', { s, early: 1 });
+  // 六、游戏原来的自动留存：给它一个假的 claude 数据库，它存的那一份原样交给面板
+  if (!window.claude) window.claude = { use: k => Promise.resolve(k === 'db' ? { collection: n => ({ doc: () => ({ set: rec => { emit('keep', { n: String(n), rec }); return Promise.resolve(); } }) }) } : null) };
+  // 记录器自己花了多少时间，一分钟报一次：它拖不拖慢游戏，看这个数
+  setInterval(safe(() => emit('stat', { spent: Math.round(spent), n: total }, true)), 60000);
+  emit('hello', { ver: typeof VER === 'string' ? VER : undefined, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, touch: navigator.maxTouchPoints || 0, game: G.act && G.app ? 1 : 0 });
+}
+// 加在游戏脚本前后的两段：前一段只接住装载时的报错，后一段是记录器本身
+const REC_PRE = '<script>window.__recErr=[];addEventListener("error",function(e){if(window.__recErr.length<20)window.__recErr.push(String(e.message).slice(0,200)+" @"+e.lineno)});<\/script>\n';
+const recPost = () => '<script>"use strict";(' + playRec.toString() + ')();<\/script>\n';
+
+// —— 面板这一侧 ——
+// 一局最多记 3 MB、一条最多 200 KB，再多就不收：防一个出了毛病的分支把记录灌爆
+const REC_BRANCH = 'playtest-data', REC_MAX = 3e6, REC_LINE = 2e5;
+// 游戏那一页能发来的只有这些种类。面板自己写的（run、mark、ask、end、full）它冒充不了
+const REC_KINDS = new Set(['hello', 'new', 'phase', 'act', 'chg', 'pd', 'drop', 'undrag', 'pm', 'hov', 'miss', 'toast', 'key', 'vis', 'size', 'err', 'keep', 'fps', 'stat', 'jank']);
+const REC = { cur: null, win: null, meta: null, off: null, hello: '', generic: false, ask: null, marks: 0, state: '', busy: false };
+const recSlug = s => str(s).replace(/[^\w.-]+/g, '~').slice(0, 40);
+const recTouch = R => { R.ver++; R.dirty = true; };
+const recNew = meta => ({ id: '', proj: meta.proj, name: meta.name, repo: meta.repo, ref: meta.ref, commit: meta.commit, path: '', lines: [], bytes: 0, ver: 0, sent: 0, sha: '', beat: 0, started: false, done: false, full: false, fin: false, res: null, round: 0 });
+// 开局的那一刻才算一局：定下编号和文件名，写上第一行（面板自己知道的那几样，不从游戏那边听），占住这一局
+function recStart(R, seed) {
+  const d = new Date(), at = d.toISOString(), stamp = at.slice(0, 19).replace(/[-:]/g, '') + 'Z', tail = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+  R.id = stamp + '-' + tail; R.started = true;
+  // 文件名用世界时，免得两台设备时区不同排乱了；第一行里另写着当地时差
+  R.path = 'runs/' + at.slice(0, 4) + '/' + at.slice(5, 7) + '/' + stamp + '-' + recSlug(R.proj) + '-' + (recSlug(R.ref) || 'main') + '-' + tail + '.jsonl';
+  const first = JSON.stringify({ k: 'run', v: 1, id: R.id, proj: R.proj, repo: R.repo, ref: R.ref, commit: R.commit, seed, at, tz: -d.getTimezoneOffset(), where: LOCAL ? 'local' : STANDALONE ? 'app' : 'web', lang: LANG, by: S.me || undefined, ua: navigator.userAgent.slice(0, 160) });
+  R.lines = [first].concat(REC.hello || [], R.lines); R.bytes = R.lines.reduce((n, s) => n + s.length, 0); recTouch(R);
+  // 占住：别的标签页看到本机暂存里有这一局，知道它还在记，不会当成“上次没传完的”拿去传
+  if (navigator.locks) navigator.locks.request('studio-rec:' + R.id, () => new Promise(ok => { if (R.done) ok(); else R.free = ok; })).catch(() => null);
+  recPaint('on');
+}
+// 试玩的框一放进页面就开始收
+function recBegin(fr, meta) { if (!meta || !fr.contentWindow) return; REC.win = fr.contentWindow; REC.meta = meta; REC.off = null; REC.hello = ''; REC.generic = false; REC.cur = recNew(meta); recPaint('on'); }
+// 游戏那一页的钟现在走到哪了：按收到的消息里最早的那个时差推（面板不给它发东西，没法让它自己报）
+const recNow = () => (REC.off == null ? 0 : Math.max(0, Date.now() - REC.off));
+window.addEventListener('message', e => {
+  // 只认自己打开的那个框，而且它必须是隔离的（来源是 null）
+  if (!REC.win || e.source !== REC.win || e.origin !== 'null' || !e.data || e.data.__rec !== 1) return;
+  let batch; try { batch = JSON.parse(JSON.stringify(e.data.batch)); } catch (x) { return; }   // 只留纯数据
+  if (!Array.isArray(batch) || batch.length > 400) return;
+  for (const m of batch) {
+    if (!m || typeof m !== 'object' || Array.isArray(m) || !REC_KINDS.has(m.k) || !Number.isFinite(m.t)) continue;
+    const off = Date.now() - m.t; if (REC.off == null || off < REC.off) REC.off = off;
+    recTake(m);
+  }
+  recStore(REC.cur);
+});
+function recTake(m) {
+  let R = REC.cur; if (!R) return;
+  if (m.k === 'hello') { const s = JSON.stringify(m); if (s.length < 600) REC.hello = s; REC.generic = !m.game; return; }   // 这一页的基本情况，每一局的文件里都抄一份
+  // 开局：游戏说换了一局；认不出的游戏，从第一次按下算起
+  if (m.k === 'new' || (!R.started && REC.generic && (m.k === 'pd' || m.k === 'key'))) {
+    if (R.started) { recEnd('again'); R = REC.cur = recNew(REC.meta); }
+    recStart(R, m.k === 'new' ? str(m.seed).slice(0, 20) : '');
+  }
+  if (!recPush(R, m)) return;
+  // 胜负和回合从局面里认（群雄逐鹿的 over 和 round），只用来写提交说明
+  const ch = obj(m.ch), kept = m.k === 'keep' && m.rec && typeof m.rec === 'object' ? m.rec : null;
+  if (ch.over && typeof ch.over === 'object') R.res = { win: !!ch.over.win };
+  if (Number.isFinite(ch.round)) R.round = ch.round;
+  if (kept) { R.res = { win: !!kept.win }; R.round = +kept.round || R.round; }
+  // 一局打完：游戏交了它自己的那份记录，或者进了终局画面。这时先传一次，再问那一句
+  if ((kept || (m.k === 'phase' && m.to === 'end')) && R.started && !R.fin) { R.fin = true; recSave(R); recAsk(R); }
+}
+function recPush(R, m) {
+  if (R.full) return false;
+  const line = JSON.stringify(m); if (line.length > REC_LINE) return false;
+  if (!R.started && R.lines.length >= 300) R.bytes -= R.lines.splice(0, 100).reduce((n, s) => n + s.length, 0);   // 还没开局（停在标题画面）：只留最近的一段
+  R.bytes += line.length;
+  if (R.bytes > REC_MAX) { R.full = true; R.lines.push(JSON.stringify({ t: m.t, k: 'full' })); recTouch(R); toast('这一局的记录太大，后面的没有再记。', 1); return false; }
+  R.lines.push(line); recTouch(R); return true;
+}
+// 一局收尾：换下一局（again）、关掉试玩（closed）；上次没来得及收尾的由 recResume 补（interrupted）
+function recEnd(why) {
+  const R = REC.cur; REC.cur = null; if (!R || !R.started) return;   // 连局都没开的不存
+  if (why === 'again' && REC.ask && REC.ask.R === R) recAskOff();   // 人已经点了游戏里的“再来一局”，那一句就不用问了
+  R.lines.push(JSON.stringify({ t: recNow(), k: 'end', why })); R.done = true; recTouch(R); if (R.free) R.free();
+  recStore(R, true); recSave(R);
+}
+function recClose() { recAskOff(); recEnd('closed'); REC.win = null; }
+// “标记此刻”：先打上记号，要补一句再补
+function recMark() {
+  const R = REC.cur; if (!R) return null;
+  const mk = { R, m: { t: recNow(), k: 'mark', n: ++REC.marks } }; mk.line = JSON.stringify(mk.m);
+  R.lines.push(mk.line); recTouch(R); recStore(R); return mk;
+}
+function recNote(mk, note) {
+  const i = mk && note ? mk.R.lines.lastIndexOf(mk.line) : -1; if (i < 0) return;
+  mk.m.s = str(note).slice(0, 300); mk.R.lines[i] = mk.line = JSON.stringify(mk.m); recTouch(mk.R); recStore(mk.R, true); if (mk.R.done) recSave(mk.R);
+}
+
+// 本机暂存：玩的时候隔几秒写一次 IndexedDB。断网、关了标签页、手机把应用收走，下次打开面板补传
+let recDbP = null, recTimer = 0;
+function recDb() {
+  return recDbP || (recDbP = new Promise((ok, no) => { let q; try { q = indexedDB.open('studio-rec', 1); } catch (e) { return no(e); }
+    q.onupgradeneeded = () => q.result.createObjectStore('runs', { keyPath: 'id' }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+}
+function recIdb(mode, fn) {
+  return recDb().then(db => new Promise((ok, no) => { const tx = db.transaction('runs', mode), q = fn(tx.objectStore('runs')); tx.oncomplete = () => ok(q && q.result); tx.onerror = tx.onabort = () => no(tx.error); })).catch(() => null);   // 存不了就只在内存里，照样能传
+}
+const recPlain = R => ({ id: R.id, proj: R.proj, name: R.name, repo: R.repo, ref: R.ref, path: R.path, lines: R.lines, ver: R.ver, sent: R.sent, sha: R.sha, started: true, done: R.done, res: R.res, round: R.round, beat: R.beat, tries: R.tries || 0, next: R.next || 0 });
+function recStore(R, now) {
+  if (!R || !R.started || !R.dirty) return;
+  if (!now && Date.now() - R.beat < 3000) { if (!recTimer) recTimer = setTimeout(() => { recTimer = 0; recStore(REC.cur, true); }, 3000); return; }
+  R.dirty = false; R.beat = Date.now(); recIdb('readwrite', s => s.put(recPlain(R)));
+}
+// 面板这一页要被收走了（切到别的应用、关标签页）：把手上这一局马上写一次
+document.addEventListener('visibilitychange', () => { if (document.hidden) recStore(REC.cur, true); });
+window.addEventListener('pagehide', () => recStore(REC.cur, true));
+
+// 传 GitHub：一局一个文件，放在 playtest-data 分支。打完传一次，答了那一句、收尾时把后面那一截补上（同一个文件再提交一次）
+const recSay = R => '试玩记录：' + R.name + (R.ref ? ' ' + R.ref : '') + '，' + (R.res ? (R.res.win ? '胜' : '败') + '（第 ' + R.round + ' 回合）' : R.done ? '中途退出' : '进行中');
+// 提交说明的末一行是这一局的小结（studio-rec 加一段 JSON）。记录页列清单只读提交记录，不用把每个文件取下来
+function recSum(R, bytes) {
+  const s = { v: 1, id: R.id, path: R.path, n: R.lines.length, kb: Math.round(bytes / 1024), acts: 0, marks: 0 };
+  let t0 = null, t1 = 0, fin = null;
+  for (const line of R.lines) {
+    let m; try { m = JSON.parse(line); } catch (e) { continue; }
+    if (m.k === 'run') { Object.assign(s, { proj: m.proj, ref: m.ref || undefined, commit: str(m.commit).slice(0, 7) || undefined, at: m.at, tz: m.tz, where: m.where }); continue; }
+    if (m.k === 'hello') { s.ver = m.ver; if (m.touch) s.touch = 1; continue; }
+    if (Number.isFinite(m.t)) { if (m.k === 'new' && t0 == null) t0 = m.t; if (m.t > t1) t1 = m.t; }
+    if (m.k === 'act' && !m.in) s.acts++;
+    else if (m.k === 'mark') s.marks++;
+    else if (m.k === 'ask') s.ask = m.v;
+    else if (m.k === 'end') s.end = m.why;
+    else if (m.k === 'full') s.full = 1;
+    if (fin == null && (m.k === 'keep' || (m.k === 'phase' && m.to === 'end'))) fin = m.t;
+  }
+  s.ms = t0 == null ? 0 : Math.max(0, (fin == null ? t1 : fin) - t0);   // 时长：开局到终局；没打完的到最后一条
+  if (R.res) s.win = R.res.win ? 1 : 0;
+  if (R.round) s.round = R.round;
+  return s;
+}
+async function recPut(R) {
+  if (R.sent === R.ver) return;
+  const url = '/repos/' + R.repo + '/contents/' + encodeURI(R.path); let ver;
+  const put = () => {
+    ver = R.ver; const content = b64e(R.lines.join('\n') + '\n');
+    return api('PUT', url, { message: recSay(R) + '\n\nstudio-rec ' + JSON.stringify(recSum(R, content.length * 0.75)), content, branch: REC_BRANCH, sha: R.sha || undefined });
+  };
+  let j;
+  try { j = await put(); } catch (e) {
+    if (![404, 409, 422].includes(e.status)) throw e;
+    await recBranch(R.repo);   // 分支还没有就建；文件已经在了（别处传过一版）就拿到它现在的版本再提交
+    // 版本号从目录清单里拿，不去取文件本身：超过 1 MB 的文件这个接口不给内容
+    const dir = await getFile(R.repo, R.path.slice(0, R.path.lastIndexOf('/')), REC_BRANCH);
+    R.sha = str(obj(arr(dir && dir.list).find(x => x && x.path === R.path)).sha);
+    j = await put();
+  }
+  R.sha = str(obj(obj(j).content).sha) || R.sha; R.sent = ver;
+}
+function recSave(R) {
+  if (!R.started) return Promise.resolve(false);
+  // 收了尾的一局，传的时候占住它，免得另一个标签页同时补传同一局
+  const work = () => (R.done && navigator.locks ? navigator.locks.request('studio-rec:' + R.id, () => recPut(R)) : recPut(R));
+  R.up = (R.up || Promise.resolve()).then(work).then(() => {
+    if (R.done && R.sent === R.ver) recIdb('readwrite', s => s.delete(R.id)); else { R.dirty = true; recStore(R, true); }
+    if (R === REC.cur) recPaint('saved');
+    return true;
+  }, e => {
+    if (R === REC.cur) recPaint('fail');
+    if (!R.warned) { R.warned = true; toast('试玩记录没传上 GitHub，已经存在这台设备上，下次打开面板会再传。原因：' + e.message, 1, null, 9000); }
+    return false;
+  });
+  return R.up;
+}
+// 记录单放一个分支，从一个没有上文的提交起头，和代码的历史不相干
+async function recBranch(repo) {
+  if (await api('GET', '/repos/' + repo + '/git/ref/heads/' + REC_BRANCH, null, true)) return;
+  const tree = await api('POST', '/repos/' + repo + '/git/trees', { tree: [{ path: 'README.md', mode: '100644', type: 'blob', content: '# 试玩记录（原始数据）\n\n总控面板自动存的，一局一个文件，格式见 game-studio-os 的 console/README.md“试玩记录”。给人读的那一份在 main 的 playtests/。\n' }] });
+  const c = await api('POST', '/repos/' + repo + '/git/commits', { message: '试玩记录：开分支', tree: tree.sha, parents: [] });
+  await api('POST', '/repos/' + repo + '/git/refs', { ref: 'refs/heads/' + REC_BRANCH, sha: c.sha }).catch(e => { if (e.status !== 422) throw e; });   // 422：别处刚建好
+}
+// 上次没传完的：面板每次读完数据查一遍本机暂存。正在记的、正在传的（被占着）不碰；传不上的隔一阵再试，越隔越久
+async function recResume() {
+  if (REC.busy) return; REC.busy = true;
+  try {
+    for (const P of (await recIdb('readonly', s => s.getAll())) || []) {
+      if (!P || !P.id || (REC.cur && P.id === REC.cur.id) || Date.now() < (P.next || 0)) continue;
+      const go = async () => {
+        const R = await recIdb('readonly', s => s.get(P.id)); if (!R) return;   // 别的标签页刚传完
+        if (!R.done) { let t = 0; try { t = +JSON.parse(R.lines[R.lines.length - 1]).t || 0; } catch (e) { /* 末一行读不出就记 0 */ } R.lines.push(JSON.stringify({ t, k: 'end', why: 'interrupted' })); R.done = true; R.ver++; }
+        try { await recPut(R); await recIdb('readwrite', s => s.delete(R.id)); toast('上次没传完的一局试玩记录已经补传到 GitHub。'); }
+        catch (e) {
+          R.tries = (R.tries || 0) + 1; R.next = Date.now() + Math.min(6 * 3600e3, 60e3 * 2 ** R.tries); R.beat = Date.now(); await recIdb('readwrite', s => s.put(recPlain(R)));
+          if (!REC.warned) { REC.warned = true; toast('有一局试玩记录还没传上 GitHub，先留在这台设备上，过一阵再试。原因：' + e.message, 1, null, 9000); }   // 一次打开只说一回
+        }
+      };
+      if (navigator.locks) await navigator.locks.request('studio-rec:' + P.id, { ifAvailable: true }, l => (l ? go() : null)).catch(() => null);
+      else if (Date.now() - P.beat > 60000) await go().catch(() => null);
+    }
+  } finally { REC.busy = false; }
+}
+
+// —— 界面：顶栏上的记录状态、“标记此刻”、终局一问 ——
+const REC_SAY = { on: '正在记录', saved: '已存到 GitHub', fail: '没传上去，先存在这台设备' };
+function recPaint(st) {
+  const el = $('#recchip'); REC.state = st; if (!el) return;
+  el.className = 'recchip ' + st; el.lastChild.textContent = tr(REC_SAY[st]); el.title = tr(REC_SAY[st]);
+}
+function recBar(name) {
+  const chip = h('span.recchip#recchip', { role: 'status' }, h('i'), h('span')), lab = h('span', '标记此刻');
+  let mk = null, timer = 0;
+  const idle = () => { clearTimeout(timer); mk = null; mark.classList.remove('on'); lab.textContent = tr('标记此刻'); };
+  const play = () => { const f = $('#playwrap iframe'); if (f) f.focus(); };   // 把键盘还给游戏
+  const note = () => {
+    const m = mk; idle(); let fin = false;
+    const back = save => { if (fin) return; fin = true; if (save) recNote(m, inp.value.trim()); inp.replaceWith(name); play(); };
+    const inp = h('input.recnote', { type: 'text', maxlength: '300', placeholder: '给刚才的标记补一句，回车保存', 'aria-label': '给刚才的标记补一句',
+      onkeydown: e => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') back(true); else if (e.key === 'Escape') back(false); }, onblur: () => back(true) });   // 输入法选字时的回车不算
+    name.replaceWith(inp); inp.focus();
+  };
+  // 点一下先打上记号，游戏不停；六秒内再点一下可以补一句话
+  const mark = btn([icon('pen'), lab], () => {
+    if (mk) return note();
+    mk = recMark(); if (!mk) return;
+    mark.classList.add('on'); lab.textContent = tr('已标记，补一句'); timer = setTimeout(idle, 6000); play();
+  }, 'sm ghost recmark', { title: '标记此刻', 'aria-label': '标记此刻' });
+  return [chip, mark];
+}
+// 终局后问一句（M1 的关口“想马上再来一局”）。答案记进打完的那一局
+function recAskOff() { if (!REC.ask) return; REC.ask.box.remove(); REC.ask = null; const head = $('#playwrap > header'); if (head) head.classList.remove('asking'); }
+function recAsk(R) {
+  recAskOff();
+  const head = $('#playwrap > header'); if (!head) return;
+  const done = v => { recAskOff(); if (!v) return; R.lines.push(JSON.stringify({ t: recNow(), k: 'ask', q: 'again', v })); recTouch(R); recStore(R, true); recSave(R); };
+  const box = h('span.recask', h('span', '这一局记下了。想马上再来一局吗？'), btn(zhEn('想', 'Yes'), () => done('yes'), 'sm'), btn(zhEn('一般', 'So-so'), () => done('meh'), 'sm'), btn(zhEn('不想', 'No'), () => done('no'), 'sm'),
+    btn(icon('x'), () => done(''), 'sm ghost', { title: '不答', 'aria-label': '不答' }));
+  REC.ask = { box, R }; head.classList.add('asking'); head.insertBefore(box, $('#recchip'));
 }
 
 // ---------- 22_md ----------
@@ -2685,7 +3046,7 @@ function howTo() {
     h('div', h('b', '装到手机上'), ul(['iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。',
       '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。',
       '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。'])),
-    h('div', h('b', '验收'), ul(['交回的活出现在“等你处理”。点开看交接和 PR，可以先试玩这个分支，再“验收通过并合并”，或者写原因“退回重做”。', '试玩在面板里盖一层打开，玩完点“关闭试玩”。游戏那一页是隔离的，读不到你存在这个浏览器里的 GitHub 令牌。', '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。'])));
+    h('div', h('b', '验收'), ul(['交回的活出现在“等你处理”。点开看交接和 PR，可以先试玩这个分支，再“验收通过并合并”，或者写原因“退回重做”。', '试玩在面板里盖一层打开，玩完点“关闭试玩”。游戏那一页是隔离的，读不到你存在这个浏览器里的 GitHub 令牌。', '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话。', '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。'])));
 }
 // GitHub 的建令牌页认地址里的参数：名字、说明、有效期和五项权限先替人填好。仓库它不让预选，要自己勾。
 // 名字里带设备和日期：每台设备各建一把，以后在 GitHub 上一眼认得出，丢了哪台就删哪把。
