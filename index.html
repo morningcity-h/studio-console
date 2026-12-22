@@ -441,11 +441,12 @@ const $ = (s, r) => (r || document).querySelector(s);
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 // 建节点。字符串一律当文本放进去，数据库里来的东西不会变成标签。
+// 界面语言也在这里换：文字节点和 placeholder、title、aria-label 过一遍 tr()（见 05_i18n），中文模式下原样。
 function add(el, kids) {
   for (const k of kids) {
     if (k == null || k === false || k === '') continue;
     if (Array.isArray(k)) add(el, k);
-    else el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    else el.append(k instanceof Node ? k : document.createTextNode(tr(String(k))));
   }
   return el;
 }
@@ -464,7 +465,7 @@ function h(sel, a, ...kids) {
     else if (k === 'data') { for (const d in v) el.dataset[d] = v[d]; }
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'draggable') el[k] = v;
-    else el.setAttribute(k, v === true ? '' : v);
+    else el.setAttribute(k, v === true ? '' : k === 'placeholder' || k === 'title' || k === 'aria-label' ? tr(v) : v);
   }
   return add(el, kids);
 }
@@ -508,16 +509,19 @@ function icon(name) {
 const pad2 = n => String(n).padStart(2, '0');
 function today() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 const nowISO = () => new Date().toISOString();
+const MON_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmtMD = (m, d) => (LANG === 'en' ? MON_EN[m - 1] + ' ' + d : m + '月' + d + '日');
 function fmtDay(s) {
   s = str(s); if (!s) return '';
-  if (s.length > 10) { const d = new Date(s); if (!isNaN(d)) return (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+  if (s.length > 10) { const d = new Date(s); if (!isNaN(d)) return fmtMD(d.getMonth() + 1, d.getDate()); }
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
-  return m ? (+m[2]) + '月' + (+m[3]) + '日' : s;
+  return m ? fmtMD(+m[2], +m[3]) : s;
 }
+function fmtClock(s) { const d = new Date(str(s)); return isNaN(d) ? '' : pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
 function fmtStamp(s) {
   s = str(s); if (s.length <= 10) return fmtDay(s);
   const d = new Date(s); if (isNaN(d)) return s;
-  return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  return fmtMD(d.getMonth() + 1, d.getDate()) + (LANG === 'en' ? ', ' : ' ') + fmtClock(s);
 }
 function fmtSec(n) { n = Math.round(+n || 0); return n < 60 ? n + ' 秒' : Math.floor(n / 60) + ' 分 ' + (n % 60) + ' 秒'; }
 const str = v => (v == null ? '' : String(v));
@@ -536,8 +540,422 @@ const ST_COLS = ['backlog', 'todo', 'doing', 'review', 'done'];
 const URG = { now: '现在', soon: '近期', later: '不急' };
 
 // ---------- 05_i18n ----------
+// 界面语言：中文是原文，英文在这里对照。源码里照常写中文，不用给每句话起键名。
+// 只在把字放进页面的那一步翻（00_util 的 add 和 h），所以写进 GitHub 的东西（任务卡、评论、提交说明、决策日志）
+// 不受影响，永远是原来的中文写法，执行者和解析都照旧。
+// 一句话怎么翻，按顺序试：
+//   1 整句在词典里；
+//   2 对上下面 I18N_RE 里的某个句式（中英文语序差得多的几句）；
+//   3 能由“词典里的片段 + 数字、英文、标点、项目名和岗位名”拼出来（界面上拼起来的句子，比如“其余 3 条”）；
+//   4 开头到第一个冒号是词典里的（“读 GitHub 出错：……”），只翻这一段，后面照原样。
+// 都不成就原样留着：任务标题、评论、文档这些内容不翻。资料页的文档正文根本不经过这里（22_md 的 raw）。
+// 加了新的界面文字：跑 node tools/i18n.cjs，它会列出词典里还没有的。
 let LANG = 'zh';
-function tr(s) { return s; }
+// 同一个中文词在两处要用不同的英文（“暂停”是状态还是按钮），就在那一处直接写明
+const zhEn = (zh, en) => (LANG === 'en' ? en : zh);
+
+const I18N_EN = {
+  // —— 页面和外壳 ——
+  '工作室总控': 'Studio Console', '菜单': 'Menu', '页面': 'Page', '· 工作室总控': '· Studio Console', '（本地）': '(local)',
+  '工作台': 'Workbench', '任务': 'Tasks', '决策': 'Decisions', '资料': 'Docs', '岗位': 'Roles', '模型': 'Models', '设置': 'Settings',
+  '写一句话派活；谁在干活、做到哪；哪些事等你': 'Dispatch with one sentence; who is working and how far; what is waiting on you',
+  '全部任务卡。等你验收的在最上面': 'All task cards. The ones waiting for your review come first',
+  '要你定的事，和花钱、对外、改方向、不可逆的待批事项': 'Decisions for you, plus approvals for spending, public release, direction changes and irreversible steps',
+  '设计文档、试玩记录、交接、风险、决策记录：仓库里的文档都在这里看': 'Design docs, playtests, handovers, risks, decision records: read the repository\'s documents here',
+  '组织图、各岗位用的模型、路由规则': 'Org chart, each role\'s model, routing rules',
+  'Claude、ChatGPT、Kimi 各有哪些模型，每条路接没接通': 'Models from Claude, ChatGPT and Kimi, and whether each route is set up',
+  'GitHub 连接、本地面板、外观、怎么用': 'GitHub connection, local panel, appearance, how to use',
+  '本地执行器没有找到 GitHub 令牌。连上之后，这里显示的就是仓库里真实的任务卡。': 'The local runner found no GitHub token. Once connected, this shows the real task cards from the repositories.',
+  '还没连接 GitHub，所以现在看不到项目、任务和资料，也派不了活。连上之后，这里就是各仓库里真实的内容。': 'GitHub is not connected, so projects, tasks and docs are not visible and nothing can be dispatched. Once connected, this shows the real content of your repositories.',
+  '读 GitHub 出错：': 'Error reading GitHub:',
+  '工作室文件还没合并进 main（': 'Studio files are not merged into main yet (',
+  '），有些部分暂时用默认值。': '), so some parts use defaults for now.',
+  '收起这条说明': 'Dismiss this notice',
+  '这一页没画出来': 'This page failed to render',
+  '把下面这行原样告诉 Claude：': 'Send the line below to Claude as it is:',
+  '全': 'A', '全部项目': 'All projects', '项目': 'Project', '个项目': 'projects', '新项目': 'New project',
+  'GitHub 没连接': 'GitHub not connected', '点这里连接': 'Click to connect', 'GitHub 同步中': 'GitHub syncing', '正在读写…': 'Reading and writing…',
+  'GitHub 出错': 'GitHub error', 'GitHub 已连接': 'GitHub connected', '读的': '(last read)',
+  '本地执行器': 'Local runner', '电脑': 'PC', '在线': 'Online', '离线': 'Offline', '还没装': 'Not installed yet',
+  '电脑 在线': 'PC online', '电脑 离线': 'PC offline', '本地执行器 在线': 'Local runner online', '本地执行器 离线': 'Local runner offline',
+  '· 在跑': '· running', '件': 'items', '· 空闲': '· idle',
+  '跟随系统': 'System', '浅色': 'Light', '深色': 'Dark', '主题：': 'Theme:', '（点一下换）': '(click to change)',
+  '语言': 'Language', '语言：中文 / English（点一下换）': 'Language: 中文 / English (click to switch)',
+  '找任务、决策、岗位，或者跳到别的页（Ctrl K）': 'Find tasks, decisions, roles or docs, or jump to another page (Ctrl K)',
+  '找任务、决策、岗位，或者跳到别的页…': 'Find tasks, decisions, roles or docs, or jump to a page…',
+  '查找': 'Search', '从 GitHub 重读一遍': 'Reload from GitHub', '没找到。': 'Nothing found.', '↑ ↓ 选，Enter 打开，Esc 关': '↑ ↓ to select, Enter to open, Esc to close',
+  '已定': 'Decided', '按建议在走': 'Following the recommendation', '等你定': 'Yours to decide',
+  '全部': 'All', '和你一起': 'With you', '，再到': ', then', '汇报线：': 'Reports to:',
+  '右边这一条还没保存。再点一次就放弃改动。': 'The panel on the right has unsaved changes. Click again to discard them.',
+  '还没保存。再关一次就放弃改动。': 'Not saved yet. Close again to discard the changes.',
+  '复制': 'Copy', '已复制。': 'Copied.', '没复制上，请手动选中这句话。': 'Could not copy. Please select the text by hand.',
+  '关闭': 'Close', '你': 'You', '未指派': 'Unassigned', '工作流': 'Workflow',
+
+  // —— 状态、时间 ——
+  '稍后': 'Later', '待派活': 'To dispatch', '进行中': 'In progress', '待你验收': 'Awaiting your review', '卡住了': 'Blocked', '完成': 'Done', '暂停': 'Paused',
+  '现在': 'Now', '近期': 'Soon', '不急': 'No rush',
+  '刚刚': 'just now', '分钟前': 'min ago', '小时前': 'h ago', '天前': 'd ago', '分钟': 'min', '小时': 'h', '分': 'min', '秒': 's',
+  '等开工': 'Queued', '云端会话中': 'In cloud session', '交回了': 'Handed back', '失败': 'Failed', '可能中断了': 'Possibly interrupted', '已停止': 'Stopped',
+  '低': 'Low', '中': 'Medium', '高': 'High', '很高': 'Very high', '最高': 'Max',
+
+  // —— 模型目录（10_store 的内置副本和 studio/models.json）——
+  'GitHub 云端': 'GitHub cloud', '云端': 'Cloud', '你的电脑': 'Your PC', '本机': 'Local', 'Claude 云端会话': 'Claude cloud session', '会话': 'Session', 'API 额度': 'API credits',
+  '其他': 'Other', '未定': 'Unset', '默认模型': 'Default model', '手动': 'Manual',
+  'ChatGPT 订阅（codex login）': 'ChatGPT subscription (codex login)', 'Claude 应用': 'Claude app',
+  'Claude 应用（网页、桌面、手机）里实时看': 'watch live in the Claude app (web, desktop, phone)',
+  'Claude 订阅': 'Claude subscription', 'Claude 订阅（仓库里的 CLAUDE_CODE_OAUTH_TOKEN）': 'Claude subscription (CLAUDE_CODE_OAUTH_TOKEN in the repository)',
+  'Claude 订阅（电脑上登录的账号）': 'Claude subscription (the account signed in on the PC)',
+  'GitHub 上的运行日志（实时），卡上每隔一会儿更新进度': 'the run log on GitHub (live), with progress updates on the card every so often',
+  'K2.7 Code 高速': 'K2.7 Code High-speed', 'K3.1 Pro 高速': 'K3.1 Pro High-speed', 'Kimi 会员（kimi login）': 'Kimi membership (kimi login)',
+  'OpenAI 按量 API（OPENAI_API_KEY，花钱）': 'OpenAI pay-as-you-go API (OPENAI_API_KEY, costs money)',
+  '即将下线': 'Retiring soon', '即将下线，改用 K3.1 Pro': 'Retiring soon, use K3.1 Pro instead',
+  '命令行默认，编码专用（Plus 及以上）': 'CLI default, coding-focused (Plus and above)',
+  '在 GitHub Actions 的服务器上跑，你的电脑关着也行。': 'Runs on GitHub Actions servers, even when your PC is off.',
+  '在你家里那台电脑上，用你已登录的官方命令行跑（Claude Code、Codex、Kimi Code）。电脑要开着，本地执行器要在线。': 'Runs on your home PC with the official CLIs you are signed in to (Claude Code, Codex, Kimi Code). The PC must be on and the local runner online.',
+  '官方推荐': 'Officially recommended', '官方推荐，最新': 'Officially recommended, newest', '小而快': 'Small and fast',
+  '快 2–3 倍，用量按 2 倍算（Pro 及以上）': '2–3× faster, usage counted at 2× (Pro and above)',
+  '快、省': 'Fast and cheap', '快、省，日常改动': 'Fast and cheap, for everyday changes', '更快（Pro 及以上）': 'Faster (Pro and above)',
+  '最强，慢，用量大。订阅里不一定开放': 'Strongest, slow, heavy usage. May not be available on the subscription',
+  '最快最省，简单杂活': 'Fastest and cheapest, for simple chores', '最新旗舰，思考不能关（Plus 及以上）': 'Newest flagship, thinking cannot be turned off (Plus and above)',
+  '月之暗面': 'Moonshot AI', '本地面板里实时显示每一步': 'each step shows live in the local panel',
+  '每月 API 额度（ANTHROPIC_API_KEY，存在你电脑上）': 'Monthly API credits (ANTHROPIC_API_KEY, stored on your PC)',
+  '用每月 $200 的 Claude API 额度，在你电脑上跑 Claude Code。额度用完就停，不会多扣钱。': 'Runs Claude Code on your PC with the monthly $200 of Claude API credits. It stops when the credits run out, with no extra charge.',
+  '由你电脑上的 Claude Code 开一个云端会话。会话出现在 Claude 应用的 Code 里，可以实时看它想什么、做到哪一步，还能插话。': 'Claude Code on your PC opens a cloud session. It appears under Code in the Claude app, where you can watch its thinking and progress live and step in.',
+  '默认。又强又稳，大多数开发活用它': 'Default. Strong and steady, right for most development work',
+  // 岗位表里现有的岗位名；本地执行器报上来的三条限制说明
+  '制作人': 'Producer', '主力': 'Lead developer', '数值模拟': 'Simulation', '审查': 'Reviewer', '文案': 'Copywriter',
+  '只能用一组固定的工具和命令：读写文件、git 提交、node/npm/python 和常用查看命令': 'Limited to a fixed set of tools and commands: reading and writing files, git commits, node/npm/python and common read-only commands',
+  '在 Codex 沙箱里：只能写工作目录，命令不联网；你 ChatGPT 账号里的连接器（GitHub、Notion 等）、插件、浏览器和电脑操作都关掉': 'Inside the Codex sandbox: it can only write the working directory and commands have no network; the connectors of your ChatGPT account (GitHub, Notion and so on), plugins, browser and computer use are all off',
+  '暂时只读、不联网：能读代码、写分析和交接，不改文件、不跑命令、不上网': 'Read-only and offline for now: it can read code and write analysis and the handover, but cannot change files, run commands or go online',
+
+  // —— 数据层：报错、卡上的小节名、做了什么的说明 ——
+  '还没连接 GitHub': 'Not connected to GitHub', '令牌无效或过期了，请重新连接 GitHub': 'The token is invalid or expired. Reconnect GitHub',
+  '令牌没有这个仓库的权限（': 'The token has no access to this repository (',
+  '为什么': 'Why', '目标': 'Goal', '验收标准': 'Acceptance criteria', '依赖': 'Depends on', '选项': 'Options', '要定什么': 'What to decide', '依据': 'Basis',
+  '定了': 'Decided', '时间': 'Time', '哪类卡': 'Card type', '还没评测': 'Not evaluated yet', '游戏': 'Game',
+  'AP1 立项': 'AP1 New project', 'AP2 支出': 'AP2 Spending', 'AP3 对外': 'AP3 Public release', 'AP4 方向': 'AP4 Direction', 'AP5 不可逆': 'AP5 Irreversible',
+  '合并 PR': 'Merge PR', '这个 PR 没有对上任务卡。': 'This PR is not linked to a task card.', '分支': 'Branch', '。批准就是合并进': '. Approving merges it into',
+  '制作': 'Production', '策划': 'Design', '美术': 'Art', '程序': 'Engineering', '交互与界面': 'UX and UI', '音频': 'Audio', '测试与数据': 'QA and data',
+  '发行与市场': 'Publishing and marketing', '商务与合规': 'Business and compliance', '未分岗': 'No department',
+  '：已写进 GitHub': ': written to GitHub', '（失败）': '(failed)', '没成功：': 'failed:',
+  '· 思考强度': '· effort', '派活': 'Dispatch', '在': 'In', '写派活评论': 'write the dispatch comment', '，挂上': ', add label',
+  '先选一个项目。': 'Pick a project first.', '先写一句要做什么。': 'Write what you want done first.', '那张任务卡找不到了。': 'That task card can no longer be found.',
+  '新建并派活「': 'Created and dispatched "', '开一张任务卡，写派活评论': 'open a task card and write the dispatch comment',
+  '这张卡没有指派岗位：在“派给谁”里选一家模型，或者先指派岗位。': 'This card has no role: choose a model in the dispatch options, or assign a role first.',
+  '你接了': 'You took', '把': 'Set', '改成进行中': 'to In progress', '这个岗位停用了，先启用它，或者换一个岗位。': 'This role is disabled. Enable it or choose another role.',
+  '验收通过': 'Accept', '合并': 'Merge', '，任务卡随之关闭': ', which closes the task card',
+  '退回': 'Send back', '写退回理由': 'write the reason', '，并叫': ', and ask', '接着改': 'to continue',
+  '恢复': 'Resume', '的状态改成': 'status to', '新建任务卡「': 'Created task card "', '新建一个 Issue': 'create an Issue',
+  '改任务卡': 'Edited task card', '，加了一句话': ', added a note', '改': 'Edit', '标题': 'Title', '执行岗位': 'Assigned role', '分量': 'Priority',
+  '写下决定并关闭，在 decisions/log.md 记一条': 'write the decision, close it, and add an entry to decisions/log.md',
+  '改主意：': 'Reopened decision:', '重新打开': 'Reopen', '先不合并': 'Hold off merging', '的 PR': 'PR', '在 PR': 'On PR', '上写理由': 'write the reason',
+  '批准': 'Approve', '不批': 'Reject', '写批准，叫执行者接着做': 'write the approval and tell the agent to continue', '写不批的理由，卡改成暂停': 'write the reason for rejecting and pause the card',
+  '提交 studio/roster.json，并同步到各项目的 .studio/roster.json': 'Commit studio/roster.json and sync it to each project\'s .studio/roster.json',
+  '没同步上：': 'failed to sync:', '提交 studio/routing.md，并同步到各项目': 'Commit studio/routing.md and sync it to each project', '提交 studio/projects.json': 'Commit studio/projects.json',
+  '这个项目没有配置试玩。': 'Play is not configured for this project.', '试玩没打开：': 'Could not open the build:',
+
+  // —— 本地执行器、每条路接没接通 ——
+  '不是本地面板': 'not the local panel', '这个端口上不是本地执行器': 'no local runner on this port',
+  '：已存在这台电脑上的执行器里': ': saved in the runner on this PC', '没存上：': 'Not saved:',
+  '已经叫它停下。卡上会写明是你停的。': 'Told it to stop. The card will note that you stopped it.', '没停下：': 'Could not stop:',
+  '这台电脑': 'This PC', '本地执行器没有响应（': 'The local runner is not responding (', '正在连本地执行器…': 'Connecting to the local runner…',
+  '正在读…': 'Loading…', '连上 GitHub 才知道': 'Connect GitHub to find out', '还没装本地执行器': 'The local runner is not installed yet', '最后一次心跳：': 'Last heartbeat:',
+  '没连 GitHub': 'GitHub not connected', '先连接 GitHub，才知道这条路接没接通。': 'Connect GitHub first to see whether this route works.',
+  '连上 GitHub 之后，才知道家里的电脑在不在线。': 'Connect GitHub to see whether the home PC is online.',
+  '缺令牌': 'Token missing', '仓库 Secrets 里没有 CLAUDE_CODE_OAUTH_TOKEN。': 'The repository Secrets have no CLAUDE_CODE_OAUTH_TOKEN.',
+  '在电脑上运行 claude setup-token，把生成的令牌存进项目仓库 Settings → Secrets → Actions，名字 CLAUDE_CODE_OAUTH_TOKEN。': 'Run claude setup-token on the PC and save the token in the project repository under Settings → Secrets → Actions, named CLAUDE_CODE_OAUTH_TOKEN.',
+  '已接通': 'Connected', '可用': 'Available', '最近一次成功：': 'Last success:', '仓库里配了订阅令牌。': 'The repository has a subscription token.',
+  '按量付费的 OPENAI_API_KEY。': 'Pay-as-you-go OPENAI_API_KEY.', '没接（按量付费）': 'Not set up (pay-as-you-go)',
+  'GitHub 上跑 Codex 只能用按量付费的 API key，用不了 ChatGPT 订阅。要用订阅请选“你的电脑”。': 'Codex on GitHub only works with a pay-as-you-go API key, not the ChatGPT subscription. To use the subscription choose "Your PC".',
+  '可选：在 platform.openai.com 建一个 API key，存进项目仓库 Secrets，名字 OPENAI_API_KEY。这会按量花钱（AP2）。': 'Optional: create an API key at platform.openai.com and save it in the project repository Secrets as OPENAI_API_KEY. This is billed by usage (AP2).',
+  '不支持': 'Not supported', '执行器没装': 'Runner not installed', '电脑离线': 'PC offline', '本地执行器还没装到你电脑上。': 'The local runner is not installed on your PC yet.',
+  '确认家里的电脑开着、没睡眠，本地执行器在运行（开机会自动启动）。': 'Make sure the home PC is on and awake and the local runner is running (it starts at login).',
+  '用每月 API 额度，用完即停。': 'Uses the monthly API credits and stops when they run out.', '待填 key': 'Key needed',
+  '还没把 ANTHROPIC_API_KEY 交给本地执行器。': 'The local runner has no ANTHROPIC_API_KEY yet.',
+  '在 claude.ai 的 Settings → Billing → API credits 领取每月额度并绑定一个 Console 组织。': 'In claude.ai under Settings → Billing → API credits, claim the monthly credits and link a Console organization.',
+  '在 console.anthropic.com 用这个组织建一个 API key。': 'Create an API key for that organization at console.anthropic.com.',
+  '在本地面板（电脑桌面上的“工作室总控（本地）”）的“模型”页贴进去，它只存在这台电脑上。': 'Paste it on the Models page of the local panel (the "工作室总控（本地）" shortcut on the PC desktop). It is stored only on that PC.',
+  '没装命令行': 'CLI not installed', '电脑上没有': 'The PC has no', '命令。': 'command.',
+  '装 Codex 桌面应用（自带命令行，执行器会自己找到）；或者在电脑的 PowerShell 里运行：irm https://chatgpt.com/codex/install.ps1 | iex（不用 Node.js）': 'Install the Codex desktop app (it ships the CLI and the runner finds it), or run in PowerShell on the PC: irm https://chatgpt.com/codex/install.ps1 | iex (no Node.js needed)',
+  '先装 Git for Windows，再在电脑的 PowerShell 里运行：irm https://code.kimi.com/kimi-code/install.ps1 | iex': 'Install Git for Windows first, then run in PowerShell on the PC: irm https://code.kimi.com/kimi-code/install.ps1 | iex',
+  '在电脑的 PowerShell 里运行：irm https://claude.ai/install.ps1 | iex': 'Run in PowerShell on the PC: irm https://claude.ai/install.ps1 | iex',
+  '没登录': 'Not signed in', '还没登录你的账号。': 'is not signed in to your account yet.',
+  '在电脑的终端里运行 codex login（或 codex login --device-auth，用手机完成），用 ChatGPT 账号登录。': 'Run codex login in a terminal on the PC (or codex login --device-auth to finish on your phone) and sign in with your ChatGPT account.',
+  '在电脑的终端里运行 kimi login，打开它给的链接（手机上也行），输入验证码，用 Kimi 会员账号登录。': 'Run kimi login in a terminal on the PC, open the link it prints (a phone works too), enter the code and sign in with your Kimi membership account.',
+  '在电脑的终端里运行 claude，按提示用 Claude 账号登录。': 'Run claude in a terminal on the PC and follow the prompts to sign in with your Claude account.',
+  '要用 Claude 账号登录': 'Needs a Claude account sign-in', '云端会话要求 Claude Code 用 claude.ai 账号登录。': 'Cloud sessions require Claude Code to be signed in with a claude.ai account.',
+  '在电脑上运行 claude auth login，用 claude.ai 账号登录。': 'Run claude auth login on the PC and sign in with your claude.ai account.',
+  '可用（试验）': 'Available (experimental)', '已登录': 'Signed in',
+  '查不到登录状态：没登录的话第一次派活会失败，卡上会写原因': 'Sign-in status unknown: if it is not signed in, the first dispatch fails and the card says why',
+
+  // —— 工作台 ——
+  '在 Claude 应用里看': 'Watch in the Claude app', 'GitHub 实时日志': 'GitHub live log',
+  '还没连接 GitHub，现在派不出去。': 'GitHub is not connected, so nothing can be dispatched yet.', '连接 GitHub': 'Connect GitHub', '连接 GitHub ›': 'Connect GitHub ›',
+  '提醒：': 'Note:', '卡会先排着，接通后再点一次派活。': 'The card will wait in the queue. Dispatch again once the route is set up.',
+  '电脑那边现在接不了：': 'The PC cannot take it right now:', '。卡会先排着，等它上线自动开工。': '. The card will wait and start automatically when the PC is back online.',
+  '想让 AI 做什么？像聊天一样写。比如：后期蜀国阵容胜率太高，查一下原因，给两套调整方案，各跑 40 局模拟对比。': 'What should the AI do? Write it like a chat message. For example: the late-game Shu lineup wins too often. Find out why, propose two adjustments and run 40 simulated games for each.',
+  '由模型自己定': 'Decided by the model', '新开一张任务卡': 'Open a new task card', '开一张新卡': 'open a new card',
+  '可以在 GitHub 的实时日志里看每一步': 'You can follow each step in the GitHub live log',
+  '会话出现在 Claude 应用里，能实时看它想什么、做到哪': 'The session shows up in the Claude app, where you can watch its thinking and progress live',
+  '能在这里实时看每一步': 'You can watch each step live here',
+  '能在电脑上的本地面板实时看每一步，手机上看卡上的进度': 'You can watch each step live in the local panel on the PC, or follow the progress on the card from your phone',
+  '在下面的框里写一句话就能派。面板会': 'Write one sentence in the box below to dispatch. The panel will',
+  '，交给你选的模型去做，做完交回来等你验收。': ', hand it to the model you pick, and bring the result back for your review.',
+  '在这里写要做的事': 'Write what you want done here',
+  '厂商': 'Vendor', '思考强度': 'Effort', '在哪跑': 'Run on', '挂到': 'Attach to', '派出去': 'Send',
+  '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。': 'For now you can look around and pick models. Once GitHub is connected, write one sentence in the box above to dispatch.',
+  '，计入': ', billed to', '怎么接通 ›': 'How to set it up ›',
+  '等 GitHub 开工（通常一分钟内）': 'Waiting for GitHub to start (usually within a minute)', '等你的电脑来接（每 20 秒看一次）': 'Waiting for your PC to pick it up (it checks every 20 seconds)',
+  '打开任务卡': 'Open the task card', '· 思考': '· effort', '派出': 'Sent', '已运行': 'Running for', '用时': 'Took', '· 第': '· step', '步': '', '· 约 $': '· about $',
+  '看过程': 'View progress', '在做': 'Working on', '空闲': 'Idle',
+  '等你处理': 'Waiting on you', '个决策 ·': 'decisions ·', '张待验收': 'to review', '正在干活': 'Working now', '都空闲': 'All idle',
+  '本周交回': 'Handed back this week', '次运行': 'runs', '次失败': 'failed', '本周花费（折算）': 'Spend this week (estimated)',
+  '订阅按 API 价折算，实际计入订阅': 'Subscriptions are estimated at API prices; the real cost is on the subscription',
+  '，等你批': ', awaiting your approval', '待批': 'Needs approval', '卡住了，等你回话': 'Blocked, waiting for your reply', '交回了，等你验收': 'Handed back, waiting for your review',
+  '卡住': 'Blocked', '验收': 'Review', '各家状态 ›': 'Vendor status ›',
+  '现在没有模型在干活。上面写一句话就能派。': 'No model is working right now. Write one sentence above to dispatch.', '现在没有等你的事。': 'Nothing is waiting on you right now.',
+  '收起': 'Collapse', '其余': 'Other', '最近交回': 'Recently handed back', '更多': 'More', '还没有交回的活。': 'Nothing has been handed back yet.',
+  '接入与设置 ›': 'Setup ›', '过了': 'Passed', '机器验证': 'Machine-checked', '你来判断': 'Your call', '试玩主分支': 'Play the main branch',
+  '这件活': 'This job', '折算约 $': 'est. $', '停下': 'Stop',
+  '实时过程（本地执行器，每 1.5 秒刷新）': 'Live progress (local runner, refreshed every 1.5 s)',
+  '最近几步（卡上的进度评论，约 20 秒更新一次）': 'Latest steps (progress comment on the card, updated about every 20 s)',
+  '过程': 'Progress', '还没开工。': 'Not started yet.', '这次运行没有留下进度。': 'This run left no progress.',
+  '完整的每一步在 GitHub 的运行日志里（上面的按钮）。': 'Every step is in the GitHub run log (button above).',
+  '这件活在 Claude 云端会话里做：点上面的按钮，到 Claude 应用（网页、桌面、手机都行）里实时看它想什么、做到哪一步，还能插话。': 'This job runs in a Claude cloud session: use the button above to open the Claude app (web, desktop or phone), watch its thinking and progress live, and step in if you want.',
+  '完整的每一步在家里电脑的本地面板里（电脑桌面上的“工作室总控（本地）”，即': 'Every step is in the local panel on the home PC (the "工作室总控（本地）" shortcut on its desktop, at',
+  '交接': 'Handover', '展开': 'Expand', '等第一步…': 'Waiting for the first step…',
+  '做了什么': 'What was done', '证据': 'Evidence', '没做完': 'Not finished', '不同意与风险': 'Disagreements and risks', '要你做': 'Needs you', '下一步': 'Next step',
+
+  // —— 任务 ——
+  '开着的': 'Open', '等你': 'Waiting on you', '已完成': 'Done', '原': 'was', '的子卡': 'sub-card', '等': 'waiting on',
+  '搜标题或编号': 'Search title or number', '通过': 'Accept', '看看': 'View', '等你验收': 'Waiting for your review',
+  '模型交回了，看过点通过或退回': 'Handed back by a model. Check it, then accept or send back', '等你回话、批准，或者运行失败': 'Waiting for your reply or approval, or the run failed',
+  '点“派活”选一家模型': 'Click "Dispatch" to pick a model', '当前阶段的': 'Current stage', '后面的阶段': 'Later stages',
+  '没有。': 'None.', '没有符合的任务卡。': 'No matching task cards.', '先写一句任务是什么。': 'Write what the task is first.',
+  '不指定': 'Unspecified', '你自己': 'Yourself', '在 GitHub 打开 ›': 'Open on GitHub ›',
+  '再派一次（换一家或换个模型）': 'Dispatch again (another vendor or model)', '退回后交给谁接着改': 'Who continues after sending back', '派给哪一家模型': 'Which model to dispatch to',
+  '备注': 'Note', '写给执行者的话': 'Message to the agent', '可不写': 'Optional', '验收意见，或退回的原因': 'Review comments, or why you are sending it back',
+  '这次要它注意什么（会写在派活评论里）': 'What it should watch for this time (goes into the dispatch comment)',
+  '已合并': 'Merged', '开着': 'Open', '已关': 'Closed', '试玩': 'Play', '看改动': 'View changes', '运行记录': 'Run history', '汇报线': 'Reporting line',
+  '父卡': 'Parent card', '子卡': 'Sub-cards', '在等：': 'Waiting on:', '改卡：标题、岗位、目标、验收标准': 'Edit card: title, role, goal, acceptance criteria',
+  '一句话说清要做成什么': 'One sentence on what should be achieved', '执行岗位（可不指定）': 'Assigned role (optional)',
+  'P0 必须': 'P0 Must', 'P1 应该': 'P1 Should', 'P2 可砍': 'P2 Could cut', '为什么做这件事': 'Why this matters', '做到什么算完': 'What counts as done',
+  '一行一条。执行者交回时逐条对照。': 'One per line. The agent checks each one when handing back.', '记录': 'Log', '条': 'entries', '开卡': 'Create card',
+  '开了卡先在“待派活”，选一家模型派出去才开始。': 'A new card starts under "To dispatch". Work begins once you dispatch it to a model.',
+  '验收通过并合并': 'Accept and merge', '回话并重派': 'Reply and redispatch', '退回重做': 'Send back',
+  '先在“写给执行者的话”里写原因。': 'Write the reason under "Message to the agent" first.', '再派一次': 'Dispatch again', '交给': 'Hand to', '拆卡': 'to split up',
+  '保存改动': 'Save changes', '新任务卡': 'New task card',
+
+  // —— 决策 ——
+  '先选一个。': 'Pick one first.', '写一句你的决定。': 'Write your decision in a sentence.', '不批要写一句理由。': 'Rejecting needs a one-line reason.',
+  '建议': 'Recommended', '补充，或者不批的理由': 'Notes, or the reason for rejecting', '补充（可不写）': 'Notes (optional)', '就按这个定': 'Confirm this',
+  '看任务卡': 'View task card', '现在没有等你定的事。': 'Nothing is waiting for your decision right now.', '不急的': 'No rush',
+  '这些你还没表态，执行者先按建议做。不同意就改选。': 'You have not weighed in on these, so agents follow the recommendation for now. Pick another option if you disagree.',
+  '改主意': 'Change my mind', '还没有定过的事。': 'Nothing has been decided yet.',
+
+  // —— 岗位 ——
+  '主管': 'Manager', '试用': 'Trial', '停用': 'Disabled', '启用': 'Enabled', '组织图': 'Org chart', '个岗位': 'roles', '＋ 新增岗位': '+ Add role',
+  '创意方向、优先级、预算和审批': 'Creative direction, priorities, budget and approvals', '岗位不是必须的。': 'Roles are optional.',
+  '工作台和任务卡上可以直接选“哪一家、哪个模型”派活，不经岗位。岗位适合固定分工的活：比如把大卡“交给制作人”，它拆成子卡派给下属，子卡全部交回后汇总向你汇报（一层）。审查直接向你汇报。': ' On the Workbench and on task cards you can dispatch straight to a vendor and model without a role. Roles suit fixed divisions of work: hand a big card to the Producer, who splits it into sub-cards for its reports and writes you one summary when they are all handed back (one level only). The Reviewer reports directly to you.',
+  '路由规则': 'Routing rules', '＋ 加一条': '+ Add rule', '主管照这份文字派活（studio/routing.md）。对不上的留给你。': 'Managers dispatch by this text (studio/routing.md). Anything that does not match is left to you.',
+  '等你指派': 'Yours to assign', '先写这条规则管哪类任务。': 'Write which kind of task this rule covers first.',
+  '加了一条路由规则': 'Added a routing rule', '改了路由规则': 'Changed a routing rule', '删了一条路由规则': 'Deleted a routing rule', '新规则': 'New rule', '改规则': 'Edit rule',
+  '哪类任务': 'Kind of task', '例如：要跑 40 局以上机器人对局的验证': 'e.g. checks that need 40+ bot games', '给谁': 'Goes to', '说明': 'Notes',
+  '例如：只出数，不改规则': 'e.g. numbers only, no rule changes', '规则写给执行者看，用平常的话就行。': 'Rules are read by agents. Plain words are fine.',
+  '保存': 'Save', '删掉这条': 'Delete this rule', '岗位「': 'role "', '你（直接向你汇报）': 'You (reports directly to you)', '先给岗位起个名字。': 'Give the role a name first.',
+  '新增岗位「': 'Added role "', '改岗位「': 'Changed role "', '名称': 'Name', '部门': 'Department', '职责': 'Responsibility', '技能文件': 'Skill file',
+  '其他（手动接卡）': 'Other (picks up cards manually)', '例如：deepseek-v4-pro': 'e.g. deepseek-v4-pro', '新增岗位': 'Add role', '例如：文案': 'e.g. Copywriter',
+  '向谁汇报': 'Reports to', '有下属的岗位是主管。定下来的是先做一层。': 'A role with reports is a manager. For now there is one level only.',
+  '用哪家、哪个模型': 'Vendor and model', '用其他模型（手动接卡）': 'Use another model (picks up cards manually)', '一句话：这个岗位管什么': 'One sentence: what this role owns',
+  '完整的职责写在技能文件里。': 'The full responsibilities live in the skill file.',
+  '保存就是改 studio/roster.json 里的一行，并同步到各项目的 .studio/。可以在 GitHub 上退回。': 'Saving changes one line in studio/roster.json and syncs it to each project\'s .studio/. You can revert it on GitHub.',
+  '加进编制': 'Add to roster',
+
+  // —— 模型和设置 ——
+  '已装': 'Installed', '没装': 'Not installed', '不确定': 'Unknown', '本地执行器（家里的电脑）': 'Local runner (home PC)',
+  '连上 GitHub 之后，这里显示家里电脑上的执行器在不在线、三家命令行登没登录。': 'Once GitHub is connected, this shows whether the runner on the home PC is online and whether the three CLIs are signed in.',
+  '本地执行器是一个小程序，装在你家里那台电脑上。它做两件事：在电脑上打开同一个总控面板（桌面上的“工作室总控（本地）”），以及叫起电脑上已登录的 Claude Code、Codex（ChatGPT 订阅）、Kimi Code 来干活。手机上派给“你的电脑”的活，它每 20 秒看一次 GitHub 就会接。': 'The local runner is a small program on your home PC. It does two things: it serves this same console on the PC (the "工作室总控（本地）" shortcut on the desktop), and it starts the signed-in Claude Code, Codex (ChatGPT subscription) and Kimi Code on that PC to do the work. Jobs you send to "Your PC" from your phone are picked up when it checks GitHub, every 20 seconds.',
+  '还没装。': 'Not installed yet.', 'Claude 可以通过远程控制帮你装到电脑上；装好后这里会变成“在线”。': ' Claude can install it on the PC for you through Remote Control. Once installed this shows "Online".',
+  '电脑：': 'PC:', '这就是本地面板。': 'This is the local panel.', '最近一次心跳': 'Last heartbeat',
+  '命令行': 'CLI', '安装': 'Installed', '版本': 'Version', '登录': 'Sign-in', '派到这台电脑的活能做什么': 'What jobs sent to this PC may do',
+  '三家都拿不到这台电脑上的 GitHub 登录：提交、推送、开 PR、在卡上写交接，都由执行器在活干完后自己做。': 'None of the three can use the GitHub sign-in on this PC: commits, pushes, PRs and the handover on the card are all done by the runner after the job finishes.',
+  '重新检查': 'Check again', '查完了。': 'Check finished.', '没查成：': 'Check failed:', '每月 API 额度：ANTHROPIC_API_KEY': 'Monthly API credits: ANTHROPIC_API_KEY',
+  '已经存在这台电脑的执行器里。要换就贴一把新的。': 'Already saved in the runner on this PC. Paste a new one to replace it.',
+  '贴进来只存在这台电脑上（执行器的配置文件），不进 GitHub、不进任何对话。': 'What you paste is stored only on this PC (the runner\'s config file). It never goes to GitHub or into any conversation.',
+  '这不像 Anthropic 的 API key（应该以 sk-ant- 开头）。': 'That does not look like an Anthropic API key (it should start with sk-ant-).',
+  '保存 API key': 'Save API key', '删掉': 'Delete', '删掉 API key': 'Delete API key',
+  '在家里的电脑上双击桌面的“工作室总控（本地）”（': 'On the home PC, double-click the "工作室总控（本地）" desktop shortcut (',
+  '）就是本地面板：和这里是同一个页面、同一份数据，另外能实时看每一步、停掉正在跑的活、存 API key。': ') to open the local panel: the same page and the same data as here, plus live step-by-step progress, stopping a running job and saving the API key.',
+  '打开': 'Open', '应用': 'app', '试验': 'Experimental', '计费：': 'Billing:', '看过程：': 'Progress:', '模型清单（': 'Model list (', '个）': ')', '名字': 'ID',
+  '规矩：': 'Ground rules:',
+  '三家的订阅都只能在各家官方工具里用（Claude Code、Codex、Kimi Code），所以面板不直接调模型，而是把活派到 GitHub 云端或你家里的电脑上，由官方工具去做。每月 $200 的 Claude API 额度只覆盖你自己用 API key 跑的 Claude Code，不覆盖 GitHub 上的 Claude 工作流。模型清单在 studio/models.json，2026 年 12 月 22 日核对过。': ' All three subscriptions only work inside each vendor\'s official tool (Claude Code, Codex, Kimi Code), so the panel never calls a model itself. It sends the job to GitHub cloud or to your home PC, where the official tool does the work. The monthly $200 of Claude API credits only covers Claude Code that you run with your own API key, not the Claude workflow on GitHub. The model list lives in studio/models.json and was last checked on 22 December 2026.',
+  '已连接': 'Connected', '没连接': 'Not connected',
+  '面板直接读写 GitHub 上的台账（任务卡、决策卡、岗位表），自己不存数据。': 'The panel reads and writes the ledger on GitHub directly (task cards, decision cards, the roster) and stores nothing itself.',
+  '现在连着': 'Connected as', '（令牌由本地执行器提供）': '(token provided by the local runner)', '换令牌': 'Replace token', '重读': 'Reload',
+  '两个面板': 'Two panels', '网页版（手机、任何电脑）': 'Web version (phone, any computer)', '你在这里': 'You are here', '本地版（家里的电脑）': 'Local version (home PC)',
+  '· 由本地执行器提供，开机自动启动': '· served by the local runner, starts at login', '电脑在线': 'PC online',
+  '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多三样：实时看每一步、停掉正在跑的活、在这台电脑上保存 API key。': 'Both are the same page reading and writing the same GitHub data, so they always agree. The local version adds three things: live step-by-step progress, stopping a running job, and saving the API key on this PC.',
+  '外观': 'Appearance', '主题': 'Theme', '怎么用': 'How to use', '这次的操作记录': 'Actions in this session',
+  '这次打开面板后还没做过操作。每一步都会写进 GitHub，这里列出写到了哪里。': 'No actions yet since you opened the panel. Every action is written to GitHub, and this list shows where.',
+  '在工作台写一句话，选厂商、模型、思考强度和在哪跑，点“派出去”。面板会开一张任务卡、写上派活评论、挂上门铃标签。': 'On the Workbench, write one sentence, pick the vendor, model, effort and where to run, then click "Send". The panel opens a task card, writes the dispatch comment and adds the doorbell label.',
+  '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，本地面板里能实时看每一步。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。': '"GitHub cloud": runs even when the PC is off; follow it via "GitHub live log". "Your PC": uses the subscriptions signed in on your PC, and the local panel shows each step live. "Claude cloud session": watch its thinking live in the Claude app and step in if you want (experimental).',
+  '已有的任务卡：点开，在“派给哪一家模型”里选好，点“派出去”。': 'For an existing task card: open it, choose under "Which model to dispatch to", then click "Send".',
+  '看进度': 'Follow progress',
+  '工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。': '"Working now" on the Workbench lists which card each model is on, the step it has reached and what it is doing, updated about every 20 seconds.',
+  '点“看过程”看最近几步；在本地面板里是完整的实时过程。': 'Click "View progress" for the latest steps. The local panel shows the full live progress.',
+  '交回的活出现在“等你处理”。点开看交接和 PR，可以先试玩这个分支，再“验收通过并合并”，或者写原因“退回重做”。': 'Work that is handed back shows up under "Waiting on you". Open it to read the handover and the PR. You can play that branch first, then "Accept and merge", or write a reason and "Send back".',
+  '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。': 'For anything that spends money, goes public, changes direction or cannot be undone, the agent stops and waits for your approval on the Decisions page.',
+  '这不像 GitHub 令牌：应该以 github_pat_ 开头。': 'That does not look like a GitHub token: it should start with github_pat_.',
+  '令牌也交给本地执行器': 'Token also given to the local runner',
+  '面板用一把你自己建的 GitHub 访问令牌直接读写台账。令牌只存在这个浏览器里': 'The panel reads and writes the ledger directly with a GitHub access token that you create. The token is stored only in this browser',
+  '（本地面板还会交给这台电脑上的执行器保存，它接活要用）': '(the local panel also hands it to the runner on this PC, which needs it to pick up jobs)',
+  '，不经过任何对话。': 'and never passes through any conversation.',
+  '建令牌（约两分钟）': 'Create a token (about two minutes)', 'GitHub → 新建 fine-grained 令牌': 'GitHub → new fine-grained token',
+  '名字随意，例如“总控面板”；有效期建议 90 天。': 'Any name works, for example "Studio console". 90 days is a sensible expiry.',
+  'Repository access 选 Only select repositories，勾上 game-studio-os': 'Under Repository access choose Only select repositories and tick game-studio-os',
+  'Permissions 里把这五项设为 Read and write：Contents、Issues、Pull requests、Actions、Workflows。': 'Under Permissions set these five to Read and write: Contents, Issues, Pull requests, Actions, Workflows.',
+  '点 Generate，复制以 github_pat_ 开头的那串，贴到下面。': 'Click Generate, copy the string that starts with github_pat_ and paste it below.',
+  '令牌': 'Token', '这个浏览器已经连着': 'This browser is already connected as', '。贴一把新的就是换令牌。': '. Pasting a new token replaces it.',
+  '连接': 'Connect', '断开并删掉令牌': 'Disconnect and delete the token',
+  '先给项目起个名字。': 'Give the project a name first.', '仓库写成 用户名/仓库名，例如 morningcity-h/new-game。': 'Write the repository as owner/name, for example morningcity-h/new-game.',
+  '新建项目「': 'Created project "', '在 studio/projects.json 加一行，把工作流、规矩副本和 project.yaml 放进': 'Add a line to studio/projects.json and put the workflows, a copy of the rules and project.yaml into',
+  '例如：下一款小体量游戏': 'e.g. the next small game', '类型': 'Type', '工具': 'Tool', '仓库': 'Repository', 'morningcity-h/仓库名': 'morningcity-h/repo-name',
+  '先在 GitHub 上自己建好这个仓库（建议私有），并把它加进面板令牌的仓库列表。': 'Create this repository on GitHub yourself first (private is recommended) and add it to the panel token\'s repository list.',
+  '建项目会往这个仓库放进：派活和汇报的工作流、工作室规矩的副本、一份待填的 project.yaml 和 AGENTS.md。要在 GitHub 云端跑 Claude，还要在这个仓库的 Secrets 里配 CLAUDE_CODE_OAUTH_TOKEN。平台本身的改进不用开项目，直接在 Claude 的项目对话里说。': 'Creating a project puts these into the repository: the dispatch and report workflows, a copy of the studio rules, and a project.yaml and AGENTS.md to fill in. To run Claude on GitHub cloud, also add CLAUDE_CODE_OAUTH_TOKEN to the repository Secrets. Improvements to the platform itself need no project: just say so in the Claude project chat.',
+  '建项目': 'Create project',
+
+  // —— 资料 ——
+  '项目文档': 'Project docs', '设计文档': 'Design docs', '试玩记录': 'Playtests', '决策记录': 'Decision records', '交接记录': 'Handovers', '报告': 'Reports', '仓库说明': 'Repository notes',
+  '项目概况': 'Project overview', '风险清单': 'Risk list', '部门和岗位': 'Departments and roles', '阶段和过关条目': 'Stages and gates', '决策日志': 'Decision log',
+  '安装和设置': 'Setup', '给执行者的规矩（AGENTS）': 'Rules for agents (AGENTS)', '迁移记录（MIGRATION）': 'Migration record (MIGRATION)', '目录和说明': 'Index and notes',
+  '仓库文件太多，目录没读全。': 'The repository has too many files; the index is incomplete.', '‹ 资料目录': '‹ Docs index', '就这篇派活': 'Dispatch from this doc',
+  '回到工作台，派活框里先写上这篇文档的位置': 'Go to the Workbench with this document\'s path already in the dispatch box', '在 GitHub 打开': 'Open on GitHub',
+  '这篇没读出来：': 'Could not load this document:', '重试': 'Retry', '正在读这一篇…': 'Loading this document…',
+  '连上 GitHub 之后，这里能看项目仓库里的全部文档': 'Once GitHub is connected, every document in the project repository is readable here',
+  '设计文档、试玩记录、交接、风险、岗位分工、决策记录，都按文件夹列在这里，点开就能读，不用去 GitHub 翻。': 'Design docs, playtests, handovers, risks, departments and decision records are listed by folder. Click one to read it, without digging through GitHub.',
+  '还没有项目。': 'No projects yet.', '搜文件名': 'Search file names', '目录没读出来：': 'Could not load the index:', '正在读目录…': 'Loading the index…',
+  '这个仓库里还没有文档。': 'This repository has no documents yet.', '没有文件名里带这几个字的文档。': 'No document has that in its file name.', '仓库里没有这一篇：': 'The repository has no such document:',
+};
+// 只写进 GitHub 或只用来解析、不会显示在界面上的字，不用翻（tools/i18n.cjs 核对时跳过）
+const I18N_SKIP = ['月', '日', '要 HH 做什么', '### 交接', '@工作流', '群雄逐鹿', '鹿', '项', '--> **派活**：交给', '这一家要手动接卡：在它的应用里打开这个仓库，说“接任务卡 #',
+  '## 要做什么', '## 验收标准 - [ ] 按上面的要求做完，交接里写清证据 _从总控面板的工作台直接派的活。_', '请按路由规则拆卡或直接派给合适的岗位', '（HH 预选的执行岗位是「', '，做完汇总向 HH 汇报。',
+  '**验收通过**', '（已合并', '**退回重做**：', '请在原来的分支和 PR 上接着改。', '## 为什么', '## 验收标准', '- [ ] 按上面的要求做完，交接里写清证据',
+  '**决定：', '# 决策日志', '- 定了：', '- 时间：', '- 决策卡：#', '- 备注：', '决策日志：', '改主意：标回待定。decisions/log.md 里原来那条保留，重新定了会再记一条。',
+  '**合并**', '**先不合并**', '**批准**（', '**不批**（', '可以按上面写的做了。', '岗位：', '同步岗位：', '| 哪类卡 | 默认岗位 | 说明 | |---|---|---|', '（不派）', '路由规则：', '同步路由规则',
+  '项目：', '接入 Game Studio OS：', '接入 Game Studio OS：project.yaml', '：项目规矩 先读 `.studio/AGENTS.md`（工作室规矩），再读这份。命令见 `project.yaml`。', '接入 Game Studio OS：AGENTS.md',
+  '正在从 GitHub 取', '主分支', '的源码，拼成一页…', '项目：新建「', '还没写职责。', '改文件，开分支和 PR', '合并进 main', '花钱、对外发布', '给别的岗位派活',
+  '换了模型，要重新试', '想', '做', '说', '错', '完', '先读', '，然后：', '[图：', '写到', '上', '中文'];
+// 中英文语序差得多、拼片段读起来别扭的几句，整句对
+const I18N_RE = [
+  [/^在下面的框里写一句话就能派。面板会(?:在(.+?)开一张新卡|写到 (\S+) 上|开一张新卡)，交给你选的模型去做，做完交回来等你验收。$/,
+    m => 'Write one sentence in the box below to dispatch. The panel will ' + (m[1] ? 'open a new card in ' + m[1] : m[2] ? 'post it on ' + m[2] : 'open a new card') + ', hand it to the model you pick, and bring the result back for your review.'],
+  [/^(\d+) 个项目$/, m => m[1] + (m[1] === '1' ? ' project' : ' projects')],
+  [/^(\d+) 个岗位$/, m => m[1] + (m[1] === '1' ? ' role' : ' roles')],
+];
+
+const I18N_CJK = /[\u3400-\u9fff\uf900-\ufaff]/;                                   // 汉字
+const I18N_ANY = /[\u3000-\u303f\u3400-\u9fff\uf900-\ufaff\uff00-\uffef“”‘’]/;      // 汉字或中文标点
+const I18N_PUNCT = { '，': ', ', '。': '. ', '、': ', ', '：': ': ', '；': '; ', '（': ' (', '）': ') ', '“': ' "', '”': '" ', '「': ' "', '」': '" ', '？': '? ', '！': '! ', '　': ' · ', '《': ' "', '》': '" ', '＋': '+', '～': '~', '／': '/' };
+const I18N_LEN = new Map();     // 首字 → 以它开头的词条有哪些长度（长的在前），拼片段时只试这些长度
+for (const k of Object.keys(I18N_EN)) { const a = I18N_LEN.get(k[0]) || []; if (!a.includes(k.length)) a.push(k.length); I18N_LEN.set(k[0], a); }
+for (const a of I18N_LEN.values()) a.sort((x, y) => y - x);
+const I18N_COLON = Object.keys(I18N_EN).filter(k => k.endsWith('：')).sort((a, b) => b.length - a.length);
+const I18N_MEMO = new Map();
+let I18N_NAMES = [], I18N_NAMES_AT = null;
+const i18nOwn = k => Object.prototype.hasOwnProperty.call(I18N_EN, k);
+
+// 项目名、岗位名、阶段名是别人起的名字：词典里有的照词典，没有的原样留在句子里
+function i18nNames() {
+  let at;
+  try { at = S.at + '|' + S.projects.map(p => p.name + (p.stage ? p.stage.name : '')).join() + '|' + S.roles.map(r => r.name).join(); } catch (e) { return I18N_NAMES; }
+  if (at === I18N_NAMES_AT) return I18N_NAMES;
+  const set = new Set();
+  for (const p of S.projects) { set.add(String(p.name || '')); if (p.stage) set.add(String(p.stage.name || '')); }
+  for (const r of S.roles) set.add(String(r.name || ''));
+  I18N_NAMES = [...set].filter(x => x && I18N_CJK.test(x) && !i18nOwn(x)).sort((a, b) => b.length - a.length);
+  I18N_NAMES_AT = at; I18N_MEMO.clear();
+  return I18N_NAMES;
+}
+
+const i18nTidy = s => s.replace(/ {2,}/g, ' ').replace(/ ([,.;:!?)\]])/g, '$1').replace(/([(\[]) /g, '$1').replace(/([!?]|[^.]\.) ?\.(?!\.)/g, '$1').trim();
+// 用词典里的片段把一句话拼出来。有一个汉字拼不上就算了（返回 null），所以别人写的内容不会被翻一半。
+function i18nCover(s) {
+  const n = s.length; if (!n || n > 400) return null;
+  const opaque = new Uint8Array(n);
+  for (let re = /「([^」]*)」/g, m; (m = re.exec(s));) if (!i18nOwn(m[1])) opaque.fill(1, m.index + 1, m.index + 1 + m[1].length);   // 「」里是别人起的标题；正好是词典里的词（岗位名）才翻
+  for (const name of I18N_NAMES) for (let at = s.indexOf(name); at >= 0; at = s.indexOf(name, at + name.length)) opaque.fill(1, at, at + name.length);
+  // cost[i]：拼到第 i 个字最少用几个片段；from[i]：最后一个片段从哪开始（-1 是照搬过来的一个字）；one[i]：最后一个片段是不是单个汉字
+  const cost = new Array(n + 1).fill(Infinity), from = new Int32Array(n + 1).fill(-1), one = new Uint8Array(n + 1);
+  cost[0] = 0;
+  for (let i = 0; i < n; i++) {
+    const c0 = cost[i]; if (c0 === Infinity) continue;
+    const lens = opaque[i] ? null : I18N_LEN.get(s[i]);
+    if (lens) for (const len of lens) {
+      if (i + len > n || cost[i + len] <= c0 + 1) continue;
+      const frag = s.slice(i, i + len);
+      if (!i18nOwn(frag) || opaque.subarray(i, i + len).includes(1)) continue;
+      const single = len === 1 && I18N_CJK.test(frag);
+      if (single && one[i]) continue;   // 两个单字片段挨在一起，多半是别人写的内容，不拼
+      cost[i + len] = c0 + 1; from[i + len] = i; one[i + len] = single ? 1 : 0;
+    }
+    if ((opaque[i] || !I18N_CJK.test(s[i])) && c0 < cost[i + 1]) { cost[i + 1] = c0; from[i + 1] = -1; one[i + 1] = 0; }
+  }
+  if (cost[n] === Infinity || !cost[n]) return null;   // 拼不上；或者一个片段都没用上（整句都是名字、数字、标点）
+  const parts = [];
+  for (let j = n; j > 0;) {
+    if (from[j] >= 0) { parts.push({ f: 1, t: I18N_EN[s.slice(from[j], j)] }); j = from[j]; continue; }
+    const ch = s[j - 1], t = (!opaque[j - 1] && I18N_PUNCT[ch]) || ch, last = parts[parts.length - 1];
+    if (last && !last.f) last.t = t + last.t; else parts.push({ f: 0, t });
+    j--;
+  }
+  let out = '', wasF = 0;
+  for (const p of parts.reverse()) {
+    if (!p.t) continue;
+    const a = out.slice(-1), b = p.t[0];
+    if (out && (p.f || wasF) && a !== ' ' && b !== ' ' && !/[(\["$#]/.test(a) && !/[,.;:!?)\]"]/.test(b)) out += ' ';
+    out += p.t; wasF = p.f;
+  }
+  return i18nTidy(out);
+}
+
+function i18nTry(s) {
+  const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2];
+  if (!core) return s;
+  const key = core.replace(/[ \t\r\n]+/g, ' ');   // 全角空格（　）不并掉：它是界面上故意留的间隔
+  let out = null;
+  if (i18nOwn(key)) out = I18N_EN[key];
+  else if (!I18N_CJK.test(key)) out = i18nTidy(key.replace(/[\u3000-\u303f\uff00-\uffef“”‘’]/g, c => I18N_PUNCT[c] || c));   // 没有汉字，只有中文标点：换成英文标点
+  else {
+    for (const [re, fn] of I18N_RE) { const mm = re.exec(key); if (mm) { out = fn(mm); break; } }
+    if (out == null && !core.includes('\n')) out = i18nCover(key);
+    // 冒号规则：“读 GitHub 出错：<别处来的话>”，冒号前面是界面文字就翻前面，后面的另算
+    if (out == null) for (let i = key.indexOf('：'), tries = 0; i > 0 && tries < 3 && out == null; i = key.indexOf('：', i + 1), tries++) {
+      const head = key.slice(0, i + 1), k = I18N_COLON.find(x => head.endsWith(x));
+      if (!k) continue;
+      const pre = head.slice(0, head.length - k.length).trim(), preEn = pre ? i18nCover(pre) : '';
+      if (preEn == null) continue;
+      out = (preEn ? preEn + ' ' : '') + I18N_EN[k].replace(/:?\s*$/, '') + ': ' + tr(key.slice(i + 1)).trim();
+    }
+  }
+  if (out == null) return s;
+  // 中文标点自己占一个字宽，英文的要补空格：句子以冒号、逗号、句号结尾，或以括号、引号开头，后面（前面）可能还接着别的字
+  if (/[：，。；、？！]$/.test(key) && !/\s$/.test(out)) out += ' ';
+  if (/^[（「“《]/.test(key) && !/^\s/.test(out)) out = ' ' + out;
+  return m[1] + out + m[3];
+}
+
+// 界面上的一句中文 → 当前语言。中文模式下原样返回。
+function tr(s) {
+  if (LANG !== 'en' || typeof s !== 'string' || !s || !I18N_ANY.test(s)) return s;
+  i18nNames();
+  let v = I18N_MEMO.get(s);
+  if (v === undefined) {
+    v = i18nTry(s);
+    if (I18N_MEMO.size > 4000) I18N_MEMO.clear();
+    I18N_MEMO.set(s, v);
+  }
+  return v;
+}
 
 // ---------- 10_store ----------
 // 数据层：全部读写 GitHub。任务卡和决策卡 = 各项目仓库的 Issue；岗位 = studio/roster.json；路由 = studio/routing.md；
@@ -1121,7 +1539,12 @@ async function initRepo(p) {
 // —— 试玩：把某个分支的 head.html 和 src/*.js 拼成一页，在新窗口里打开 ——
 async function playBuild(projId, ref) {
   const p = projOf(projId), cfg = p && p.play; if (!cfg) return toast('这个项目没有配置试玩。', 1);
-  const w = window.open('', '_blank'); if (w) w.document.write('<p style="font:16px sans-serif;padding:2em">正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…</p>');
+  const w = window.open('', '_blank');
+  if (w) {   // 等待时的一句话当文本放进去，分支名里带什么符号都不会变成标签
+    const tip = w.document.createElement('p'); tip.style.cssText = 'font:16px sans-serif;padding:2em';
+    tip.textContent = zhEn('正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…', 'Fetching the source of ' + (ref || 'the main branch') + ' from GitHub and assembling one page…');
+    w.document.body.append(tip);
+  }
   try {
     const [head, dir] = await Promise.all([getFile(p.repo, cfg.dir + '/' + cfg.head, ref), getFile(p.repo, cfg.dir + '/' + cfg.src, ref)]);
     const names = arr(dir && dir.list).filter(x => x.type === 'file' && x.name.endsWith('.js')).map(x => x.name).sort();
@@ -1286,7 +1709,7 @@ function btn(label, on, cls, attrs) {
   return h('button.btn' + (cls ? '.' + cls.split(' ').join('.') : ''), Object.assign({ type: 'button', onclick: on }, attrs), label);
 }
 const VMARK = { claude: 'C', chatgpt: 'G', kimi: 'K' };
-const vav = (vid, sm) => h('span.av.' + (vendorOf(vid) ? vid : 'other') + (sm ? '.sm' : ''), { 'aria-hidden': 'true', title: vendorName(vid) }, VMARK[vid] || (vendorName(vid) || '?').slice(0, 1).toUpperCase());
+const vav = (vid, sm) => h('span.av.' + (vendorOf(vid) ? vid : 'other') + (sm ? '.sm' : ''), { 'aria-hidden': 'true', title: vendorName(vid) }, VMARK[vid] || (tr(vendorName(vid)) || '?').slice(0, 1).toUpperCase());
 const vdot = vid => h('span.vd.' + (vendorOf(vid) ? vid : 'other'), { 'aria-hidden': 'true' });
 // 岗位的小标
 function rchip(roleId, withYou) {
@@ -1382,12 +1805,12 @@ function copyLine(text) {
     try { navigator.clipboard.writeText(text).then(() => toast('已复制。'), () => toast('没复制上，请手动选中这句话。', 1)); } catch (e) { toast('没复制上，请手动选中这句话。', 1); }
   }, 'sm'));
 }
-// 交接里的 [文字](链接) 和裸链接显示成可点的链接，其余原样
+// 交接里的 [文字](链接) 和裸链接显示成可点的链接，其余原样（是别人写的内容，不过翻译，所以用 raw）
 function mdLinks(t) {
   const out = []; let last = 0; const re = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(https:\/\/[^\s)<>，。]+)/g; let m;
   t = str(t);
-  while ((m = re.exec(t))) { out.push(t.slice(last, m.index), h('a', { href: m[2] || m[3], target: '_blank', rel: 'noopener' }, m[1] || m[3])); last = re.lastIndex; }
-  out.push(t.slice(last)); return out;
+  while ((m = re.exec(t))) { out.push(raw(t.slice(last, m.index)), h('a', { href: m[2] || m[3], target: '_blank', rel: 'noopener' }, raw(m[1] || m[3]))); last = re.lastIndex; }
+  out.push(raw(t.slice(last))); return out;
 }
 
 // ---------- 22_md ----------
@@ -1521,14 +1944,15 @@ function mdBlocks(text, ctx, depth) {
 }
 
 // ---------- 25_shell ----------
-// 外壳：记住的偏好、主题、项目切换、左栏底部的连接状态、右上角的按钮、快速查找（Ctrl K）
+// 外壳：记住的偏好、主题、界面语言、项目切换、左栏底部的连接状态、右上角的按钮、快速查找（Ctrl K）
 const PREF_KEY = 'studio.ui.v2';
-const P = { tab: {}, theme: 'auto', last: {} };
+const P = { tab: {}, theme: 'auto', lang: 'zh', last: {} };
 try {
   const o = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
   if (o && typeof o === 'object') {
     if (o.tab && typeof o.tab === 'object') for (const k in o.tab) P.tab[k] = str(o.tab[k]);
     if (['auto', 'light', 'dark'].includes(o.theme)) P.theme = o.theme;
+    if (o.lang === 'en' || o.lang === 'zh') P.lang = o.lang;
     if (o.last && typeof o.last === 'object') P.last = o.last;   // 上次派活选的厂商、模型、思考强度
     if (typeof o.proj === 'string') S.proj = o.proj;
   }
@@ -1541,6 +1965,15 @@ function applyTheme() {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 }
 applyTheme();
+// 界面语言：页面骨架里写死的几个字在这里换，其余的在建节点时换（00_util 的 add 和 h）
+function applyLang() {
+  LANG = P.lang === 'en' ? 'en' : 'zh';
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+  const b = $('#side .brand b'); if (b) b.textContent = tr('工作室总控');
+  for (const [sel, zh] of [['#nav', '页面'], ['#tabbar', '页面'], ['#menu', '菜单']]) { const el = $(sel); if (el) el.setAttribute('aria-label', tr(zh)); }
+}
+function setLang(l) { P.lang = l === 'en' ? 'en' : 'zh'; applyLang(); savePrefs(); buildNav(); paint(); }
+applyLang();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* 老浏览器 */ }
 
 // —— 项目切换：只有一个项目时就是一个名牌 ——
@@ -1561,19 +1994,20 @@ document.addEventListener('click', e => { if (U.pjOpen && !e.target.closest('#pr
 // —— 左栏底部：GitHub 和本地执行器连没连上。点它们去设置或模型页 ——
 function paintFoot() {
   const foot = $('#sidefoot'); if (!foot) return;
-  const gh = !token() ? ['bad', 'GitHub 没连接', '点这里连接'] : S.busy ? ['info pulse', 'GitHub 同步中', '正在读写…'] : S.err ? ['bad', 'GitHub 出错', S.err] : ['ok', 'GitHub 已连接', (S.me || '') + (S.at ? ' · ' + fmtStamp(S.at).split(' ')[1] + ' 读的' : '')];
+  const gh = !token() ? ['bad', 'GitHub 没连接', '点这里连接'] : S.busy ? ['info pulse', 'GitHub 同步中', '正在读写…'] : S.err ? ['bad', 'GitHub 出错', S.err] : ['ok', 'GitHub 已连接', (S.me || '') + (S.at ? ' · ' + zhEn(fmtClock(S.at) + ' 读的', 'read ' + fmtClock(S.at)) : '')];
   const R = runnerState(), busy = R.jobs.filter(j => j.st === 'running' || j.st === 'queued').length;
   const rn = R.on ? ['ok', (LOCAL ? '本地执行器' : '电脑') + ' 在线', R.host + (busy ? ' · 在跑 ' + busy + ' 件' : ' · 空闲')] : R.unknown ? ['', '本地执行器', R.why] : R.never ? ['', '本地执行器', '还没装'] : ['warn', (LOCAL ? '本地执行器' : '电脑') + ' 离线', R.why || ''];
   const line = (st, on) => h('button.stl', { type: 'button', title: st[2], onclick: on }, h('i.dot' + (st[0] ? '.' + st[0].split(' ').join('.') : '')), h('span.t', h('b', st[1]), h('small', st[2])));
   foot.replaceChildren(line(gh, () => (token() ? loadAll() : openConnect())), line(rn, () => go('models')));
 }
-// —— 右上角：查找、刷新、主题 ——
+// —— 右上角：查找、刷新、语言、主题 ——
 function paintQuick() {
   const q = $('#quick'); if (!q) return;
   const th = { auto: '跟随系统', light: '浅色', dark: '深色' };
   q.replaceChildren(
     h('button.qbtn', { type: 'button', title: '找任务、决策、岗位，或者跳到别的页（Ctrl K）', onclick: openPalette }, icon('search'), h('span', '查找'), h('kbd', 'Ctrl K')),
     h('button.qbtn', { type: 'button', title: '从 GitHub 重读一遍', onclick: () => loadAll(), disabled: !!S.busy }, icon('refresh')),
+    h('button.qbtn.lang', { type: 'button', title: '语言：中文 / English（点一下换）', onclick: () => setLang(LANG === 'en' ? 'zh' : 'en') }, icon('globe'), h('span', raw(LANG === 'en' ? 'EN' : '中'))),
     h('button.qbtn', { type: 'button', title: '主题：' + th[P.theme] + '（点一下换）', onclick: () => { P.theme = P.theme === 'auto' ? 'dark' : P.theme === 'dark' ? 'light' : 'auto'; applyTheme(); savePrefs(); paint(); } }, icon('moon')));
 }
 function closePalette() { const p = $('#palwrap'); if (p) p.remove(); }
@@ -1587,14 +2021,15 @@ function openPalette() {
     for (const k in VIEWS) out.push({ c: '', t: VIEWS[k].label, s: '页面', run: () => go(k) });
     for (const p of S.projects) out.push({ c: '', t: p.name, s: '项目', run: () => pickProj(p.id) });
     const head = out.length;
-    for (const r of S.roles) out.push({ c: '', t: r.name + '　' + vendorName(r.vendor) + ' · ' + modelName(r.vendor, r.model), s: '岗位', run: () => { go('team', '', () => openRole(r.id)); } });
+    for (const r of S.roles) out.push({ c: '', t: r.name + '　' + vendorName(r.vendor) + ' · ' + modelName(r.vendor, r.model), s: zhEn('岗位', 'Role'), run: () => { go('team', '', () => openRole(r.id)); } });
     for (const t of S.tasks) out.push({ c: t.code.toLowerCase(), t: t.code + '　' + t.title, s: (projOf(t.proj) || {}).name + ' · ' + ST[t.st], run: () => { if (!inProj(t)) pickProj(t.proj); openTask(t.id); } });
     for (const d of S.decisions) out.push({ c: d.code.toLowerCase(), t: d.code + '　' + d.title, s: (projOf(d.proj) || {}).name + ' · ' + (d.st === 'decided' ? '已定' : d.st === 'default' ? '按建议在走' : '等你定'),
       run: () => { if (!inProj(d)) pickProj(d.proj); P.tab.decisions = d.st === 'decided' ? 'done' : d.st === 'default' ? 'default' : 'pending'; go('decisions', 'dc-' + d.id); } });
     const lp = libProj(), LL = lp && LIB[lp.id];
     if (LL) for (const f of LL.files) out.push({ c: '', t: f.path, s: '资料', run: () => { location.hash = libHref(f.path).slice(1); } });
     if (!q) return out.slice(0, head);
-    const rank = x => (x.c === q ? 0 : x.c && x.c.startsWith(q) ? 1 : x.t.toLowerCase().replace(/\s|　/g, '').includes(q) ? 2 : 9);
+    const hay = x => (LANG === 'en' ? x.t + ' ' + tr(x.t) : x.t).toLowerCase().replace(/\s|　/g, '');   // 英文界面下，按英文页名也能找到
+    const rank = x => (x.c === q ? 0 : x.c && x.c.startsWith(q) ? 1 : hay(x).includes(q) ? 2 : 9);
     return out.map((x, i) => [rank(x), i, x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map(a => a[2]);
   };
   const draw = () => {
@@ -1687,7 +2122,7 @@ function composer() {
     h('div.cmp-box', { onclick: e => { if (e.target !== ta) ta.focus(); } }, h('label', { for: 'cmp-text' }, icon('pen'), '在这里写要做的事'), ta),
     h('div.cmp-bar',
       S.projects.length > 1 ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name]), () => { f.task = ''; redraw(); }, ND)) : null,
-      fld('厂商', vsel), fld('模型', msel), h('div.fld.wide', h('span', '思考强度'), eseg), fld('在哪跑', rsel), h('label.fld.wide', h('span', '挂到'), tsel),
+      fld('厂商', vsel), fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), fld('在哪跑', rsel), h('label.fld.wide', h('span', '挂到'), tsel),
       h('div.cmp-go', btn([icon('send'), '派出去'], send, 'pri lg'), h('small.muted', 'Ctrl + Enter'))),
     !token() ? h('div.cmp-hint', chip('没连 GitHub', 'bad', true), h('span', '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。'), h('button.linkish', { type: 'button', onclick: openConnect }, '连接 GitHub ›'))
     : h('div.cmp-hint', chip(rs.label, rs.tone, true), h('span', pickLine({ vendor: f.vendor, model: f.model, effort: f.effort, route: f.route }) + (bill ? '，计入' + bill : '') + '。' + watch + '。' + (rs.ok ? '' : ' ' + rs.hint)),
@@ -1736,7 +2171,7 @@ function viewHome() {
     h('div.kpi', { style: { cursor: 'default' } }, h('small', '本周花费（折算）'), h('b', '$' + usd.toFixed(2)), h('em', '订阅按 API 价折算，实际计入订阅')));
 
   const waitRows = pend.map(d => h('button.row', { type: 'button', onclick: () => { P.tab.decisions = 'pending'; go('decisions', 'dc-' + d.id); } },
-    h('span.code', d.code), h('span.main', h('b', d.title), h('small', d.ap ? d.ap + '，等你批' : '等你定')), chip(d.ap ? '待批' : '决策', 'bad')))
+    h('span.code', d.code), h('span.main', h('b', d.title), h('small', d.ap ? d.ap + '，等你批' : '等你定')), chip(d.ap ? '待批' : zhEn('决策', 'Decision'), 'bad')))
     .concat(rev.map(t => h('button.row', { type: 'button', onclick: () => openTask(t.id) },
       h('span.code', t.code), h('span.main', h('b', t.title), h('small', t.st === 'blocked' ? '卡住了，等你回话' : '交回了，等你验收')), chip(t.st === 'blocked' ? '卡住' : '验收', t.st === 'blocked' ? 'bad' : 'warn'))));
   const cap = 6, shown = U.home.more ? waitRows : waitRows.slice(0, cap);
@@ -1789,8 +2224,9 @@ function openJob(j0) {
   if (live) watchLocal(lid);
 }
 const EVK = { think: '想', tool: '做', say: '说', err: '错', done: '完', info: '·', log: '·' };
+const EVK_EN = { think: 'T', tool: 'D', say: 'S', err: '!', done: '✓' };   // 英文界面下这一格同样只放一个字
 function evRow(e) {
-  return h('div.ev.' + e.k, h('span.tm', str(e.t).slice(11, 19)), h('span.k', EVK[e.k] || '·'),
+  return h('div.ev.' + e.k, h('span.tm', str(e.t).slice(11, 19)), h('span.k', zhEn(EVK[e.k], EVK_EN[e.k]) || '·'),
     h('span.x', e.x, e.d && e.d.length > str(e.x).length + 10 ? h('details', h('summary', '展开'), h('pre', e.d)) : null));
 }
 function evList(list) { return list.length ? list.slice(-600).map(evRow) : [h('div.empty', '等第一步…')]; }
@@ -1813,7 +2249,7 @@ function tfilter(k) {
 }
 function trow(t, acts) {
   const waits = blockedBy(t).map(b => b.code), aj = t.jobs.find(j => ACTIVE.includes(j.st));
-  const sub = [t.code, ST[t.st], t.legacy ? '原 ' + t.legacy : '', t.up && taskById(t.up) ? taskById(t.up).code + ' 的子卡' : '', waits.length ? '等 ' + waits.join('、') : '', t.ap ? '待批 ' + t.ap : ''].filter(Boolean);
+  const sub = [t.code, ST[t.st], t.legacy ? '原 ' + t.legacy : '', t.up && taskById(t.up) ? zhEn(taskById(t.up).code + ' 的子卡', 'sub-card of ' + taskById(t.up).code) : '', waits.length ? '等 ' + waits.join('、') : '', t.ap ? '待批 ' + t.ap : ''].filter(Boolean);
   const row = h('div.trow' + (t.st === 'parked' || t.st === 'done' ? '.dim' : '') + (U.open === 'task:' + t.id ? '.sel' : ''), {
     role: 'button', tabindex: '0', data: { id: t.id },
     onclick: e => { if (!e.target.closest('button,a')) openTask(t.id); },
@@ -1859,7 +2295,7 @@ function runPicker(f, proj) {
   return h('div#picker', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
     h('div.frow',
       fld('厂商', fsel(f, 'vendor', objs(CAT().vendors).map(x => [x.id, x.name]), val => { setVendor(f, val); re(); }, ND)),
-      fld('模型', fsel(f, 'model', objs(v.models).map(x => [x.id, x.name]), val => { setModel(f, val); re(); }, ND)),
+      fld(zhEn('模型', 'Model'), fsel(f, 'model', objs(v.models).map(x => [x.id, x.name]), val => { setModel(f, val); re(); }, ND)),
       fld('在哪跑', fsel(f, 'route', arr(v.routes).map(rid => { const st = routeStatus(f.vendor, rid, proj); return [rid, routeName(rid) + (st.ok ? '' : '（' + st.label + '）')]; }), () => re(), ND))),
     h('div.fld', h('span', '思考强度'), arr(m.efforts).length ? fseg(f, 'effort', arr(m.efforts).map(e => [e, effortName(e)]), () => { re(); }) : h('div.seg', h('button', { type: 'button', disabled: true }, '由模型自己定'))),
     h('div', { style: { display: 'flex', gap: '8px', alignItems: 'flex-start' } }, chip(rs.label, rs.tone, true), h('span.small.tx2', rs.ok ? (obj(routeOf(f.route).bill)[f.vendor] || '') : rs.hint)));
@@ -1922,9 +2358,9 @@ function openTask(id, preset) {
       !isNew && arr(t.subs).length ? h('div.sblock', h('h4', '子卡'), h('div.rows', arr(t.subs).map(taskById).filter(Boolean).map(x => h('button.row', { type: 'button', onclick: () => openTask(x.id) },
         h('span.code', x.code), h('span.main', h('b', x.title)), rchip(x.role), chip(ST[x.st], x.st === 'done' ? 'ok' : 'warn'))))) : null,
       blk.length ? h('div.hint.warn', '在等：' + blk.map(b => b.code + ' ' + b.title).join('；')) : null,
-      h('details', { open: isNew }, h('summary', { style: { cursor: 'pointer', fontWeight: 600, fontSize: '13px', color: 'var(--tx2)' } }, isNew ? '任务' : '改卡：标题、岗位、目标、验收标准'),
+      h('details', { open: isNew }, h('summary', { style: { cursor: 'pointer', fontWeight: 600, fontSize: '13px', color: 'var(--tx2)' } }, isNew ? zhEn('任务', 'Task') : '改卡：标题、岗位、目标、验收标准'),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '12px' } },
-          fld('任务', h('input.inp', { type: 'text', value: f.title, 'data-first': isNew, placeholder: '一句话说清要做成什么', oninput: e => { f.title = e.target.value; } })),
+          fld(zhEn('任务', 'Task'), h('input.inp', { type: 'text', value: f.title, 'data-first': isNew, placeholder: '一句话说清要做成什么', oninput: e => { f.title = e.target.value; } })),
           h('div.frow', fld('执行岗位（可不指定）', fsel(f, 'role', roleOpts)), fld('分量', fseg(f, 'pri', [['0', 'P0 必须'], ['1', 'P1 应该'], ['2', 'P2 可砍']]))),
           fld('目标', farea(f, 'why', 3, '为什么做这件事')),
           fld('验收标准', farea(f, 'dod', 4, '做到什么算完'), '一行一条。执行者交回时逐条对照。'))),
@@ -1941,7 +2377,7 @@ function openTask(id, preset) {
         canRun && t.st !== 'review' && t.st !== 'blocked' ? btn([icon('send'), aj ? '再派一次' : '派出去'], go2, 'pri') : null,
         mgr ? btn('交给' + mgr.name + '拆卡', () => { const say = f.say.trim(); closeSheet(true); handToMgr(id, say); }) : null,
         btn('保存改动', save, 'ghost'), h('span.sp'),
-        t.st !== 'done' ? btn(t.st === 'parked' ? '恢复' : '暂停', () => { closeSheet(true); pauseTask(id); }, 'ghost sm') : null);
+        t.st !== 'done' ? btn(t.st === 'parked' ? '恢复' : zhEn('暂停', 'Pause'), () => { closeSheet(true); pauseTask(id); }, 'ghost sm') : null);
     return [sheetHead(isNew ? '新任务卡' : t.title, isNew ? '' : t.code), body, foot];
   }, isNew ? null : { key: 'task:' + id, get: () => { const t = taskById(id); return t && { st: t.st, n: t.log.length, j: t.jobs.map(j => j.st + j.n).join(), pr: t.prs.length }; }, reopen: () => openTask(id) });
 }
@@ -1980,7 +2416,7 @@ function dcard(d) {
     d.why ? h('div.why', d.why) : null,
     darea('dn-' + d.id, isAp ? '补充，或者不批的理由' : '补充（可不写）', 1),
     h('div.dacts',
-      isAp ? [btn(d.pr ? '合并' : '批准', () => approveIt(d, true), 'ok'), btn(d.pr ? '先不合并' : '不批', () => approveIt(d, false))] : btn(d.st === 'default' ? '就按这个定' : '定了', () => decideIt(d), 'pri'),
+      isAp ? [btn(d.pr ? '合并' : '批准', () => approveIt(d, true), 'ok'), btn(d.pr ? '先不合并' : '不批', () => approveIt(d, false))] : btn(d.st === 'default' ? '就按这个定' : zhEn('定了', 'Decide'), () => decideIt(d), 'pri'),
       d.task ? btn('看任务卡', () => openTask(d.task), 'ghost sm') : null,
       d.url || d.task ? h('a.linkish', { href: d.url || (taskById(d.task) || {}).url, target: '_blank', rel: 'noopener' }, '在 GitHub 打开 ›') : null));
 }
@@ -2091,7 +2527,7 @@ function openRole(id, preset) {
     fld('职责', farea(f, 'job', 2, '一句话：这个岗位管什么'), '完整的职责写在技能文件里。'),
     fld('技能文件', fin(f, 'skill', { placeholder: 'skills/xxx.md' })),
     !isNew ? h('div.hint', '保存就是改 studio/roster.json 里的一行，并同步到各项目的 .studio/。可以在 GitHub 上退回。') : null),
-  h('footer', btn(isNew ? '加进编制' : '保存', save, 'pri'), h('span.sp'), !isNew ? btn(r0.off ? '启用' : '停用', () => { closeSheet(true); toggleRole(id); }, 'ghost sm') : null)]);
+  h('footer', btn(isNew ? '加进编制' : '保存', save, 'pri'), h('span.sp'), !isNew ? btn(r0.off ? zhEn('启用', 'Enable') : zhEn('停用', 'Disable'), () => { closeSheet(true); toggleRole(id); }, 'ghost sm') : null)]);
 }
 
 // ---------- 34_models ----------
@@ -2135,7 +2571,7 @@ function vendorSection(v) {
         h('span.side', chip(st.label, st.tone, true)));
     })),
     h('details', { style: { marginTop: '10px' } }, h('summary', { style: { cursor: 'pointer', fontSize: '13px', color: 'var(--tx2)', fontWeight: 600 } }, '模型清单（' + objs(v.models).length + ' 个）'),
-      h('table.mtable', { style: { marginTop: '8px' } }, h('thead', h('tr', h('th', '模型'), h('th', '名字'), h('th', '说明'), h('th', '思考强度'))),
+      h('table.mtable', { style: { marginTop: '8px' } }, h('thead', h('tr', h('th', zhEn('模型', 'Model')), h('th', '名字'), h('th', '说明'), h('th', '思考强度'))),
         h('tbody', objs(v.models).map(m => h('tr', h('td', h('b', m.name)), h('td.mono', m.id), h('td.small.tx2', m.note || ''), h('td.small', arr(m.efforts).map(effortName).join(' / ') || '由模型自己定')))))));
 }
 function viewModels() {
@@ -2156,9 +2592,10 @@ function viewSettings() {
         h('div.row', h('span.main', h('b', '网页版（手机、任何电脑）'), h('small', 'https://morningcity-h.github.io/studio-console/')), LOCAL ? h('a.btn.sm', { href: 'https://morningcity-h.github.io/studio-console/', target: '_blank', rel: 'noopener' }, '打开') : chip('你在这里', 'acc')),
         h('div.row', h('span.main', h('b', '本地版（家里的电脑）'), h('small', localUrl() + ' · 由本地执行器提供，开机自动启动')), LOCAL ? chip('你在这里', 'acc') : chip(R.on ? '电脑在线' : R.unknown ? '不确定' : R.never ? '还没装' : '电脑离线', R.on ? 'ok' : 'mute'))),
       h('p.small.tx2', { style: { marginTop: '8px' } }, '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多三样：实时看每一步、停掉正在跑的活、在这台电脑上保存 API key。')),
-    h('section.card', sec('外观'), fld('主题', fseg(P, 'theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], () => { U.sheetDirty = false; applyTheme(); savePrefs(); paint(); }))),
+    h('section.card', sec('外观'), h('div.frow', fld('主题', fseg(P, 'theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], () => { U.sheetDirty = false; applyTheme(); savePrefs(); paint(); })),
+      fld('语言', fseg(P, 'lang', [['zh', raw('中文')], ['en', raw('English')]], v => { U.sheetDirty = false; setLang(v); })))),
     h('section.card', sec('怎么用'), howTo()),
-    h('section.card', sec('这次的操作记录', S.ops.length || null), S.ops.length ? h('div.rows', S.ops.slice(0, 30).map(o => h('div.row', h('span.code', fmtStamp(o.at).split(' ')[1] || ''), h('span.main', h('b', { style: { whiteSpace: 'normal' } }, o.what), h('small', { style: { whiteSpace: 'normal' } }, o.gh)))))
+    h('section.card', sec('这次的操作记录', S.ops.length || null), S.ops.length ? h('div.rows', S.ops.slice(0, 30).map(o => h('div.row', h('span.code', fmtClock(o.at)), h('span.main', h('b', { style: { whiteSpace: 'normal' } }, o.what), h('small', { style: { whiteSpace: 'normal' } }, o.gh)))))
       : h('div.empty', '这次打开面板后还没做过操作。每一步都会写进 GitHub，这里列出写到了哪里。')));
 }
 function howTo() {
@@ -2340,11 +2777,14 @@ const VIEWS = {
 };
 const TABBAR = ['home', 'tasks', 'decisions', 'library', 'settings'];   // 手机底栏放五个；岗位和模型从左上角的菜单进
 
-function buildNav() {
-  const nav = $('#nav'), bar = $('#tabbar');
+let navWired = false;
+function buildNav() {   // 换语言时会再叫一次，所以先清空；点击事件只挂一回
+  const nav = $('#nav'), bar = $('#tabbar'), m = $('#menu');
+  nav.replaceChildren(); bar.replaceChildren(); m.replaceChildren(icon('menu'));
   for (const k in VIEWS) nav.append(h('a', { href: '#' + k, data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label)));
   for (const k of TABBAR) bar.append(h('a', { href: '#' + k, data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label)));
-  const m = $('#menu'); m.append(icon('menu'));
+  if (navWired) return;
+  navWired = true;
   m.addEventListener('click', () => $('#app').classList.toggle('menu-open'));
   nav.addEventListener('click', () => $('#app').classList.remove('menu-open'));
 }
@@ -2372,10 +2812,10 @@ let lastView = '';
 function render() {
   paintBanner(); paintNav(); paintProjSel(); paintFoot(); paintQuick();
   const v = VIEWS[U.view], view = $('#view'), p = allProj() ? null : projOf(S.proj);
-  $('#vt').textContent = v.label;
-  $('#vsub').textContent = (p ? p.name + ' · ' : '') + (v.sub ? v.sub() : '');
+  $('#vt').textContent = tr(v.label);
+  $('#vsub').textContent = (p ? p.name + ' · ' : '') + tr(v.sub ? v.sub() : '');
   $('#tools').replaceChildren(...(v.tool ? [v.tool()] : []));
-  document.title = v.label + ' · 工作室总控' + (LOCAL ? '（本地）' : '');
+  document.title = tr(v.label + ' · 工作室总控' + (LOCAL ? '（本地）' : ''));
 
   // 重画前记下焦点和滚动位置
   const ae = document.activeElement;
