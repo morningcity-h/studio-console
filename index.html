@@ -6,17 +6,18 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)">
-<!-- 装到手机主屏幕（或电脑）上当应用用：名字、图标、打开时不带浏览器的外框。图标由 tools/icons.cjs 画，和 manifest.webmanifest 一起跟着 index.html 发布 -->
+<!-- 装到手机主屏幕（或电脑）上当应用用：名字、图标、打开时不带浏览器的外框。图标由 tools/icons.cjs 画，和 manifest.webmanifest 一起跟着 index.html 发布。
+     手机和浏览器按地址记住图标：换了图标，要把下面四个地址和 manifest.webmanifest 里三个地址后面的 v 一起加一，不然还会显示旧的。 -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="工作室总控">
-<meta name="application-name" content="工作室总控">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>工作室总控 · Game Studio OS</title>
+<meta name="apple-mobile-web-app-title" content="HAMO 总控">
+<meta name="application-name" content="HAMO 总控">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<title>工作室总控 · HAMO STUDIO</title>
 <style>
 /* 设计：一张干净的运营台。灰白底、白卡片、一种强调色（靛蓝）只给“该点的”和“正在选的”；
    状态色只有四种：绿＝好了，琥珀＝在等，红＝卡住或要你处理，蓝＝进行中。三家厂商各用一个小色点区分。 */
@@ -59,8 +60,9 @@ a{color:var(--acc)}
 #app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100%}
 #side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:16px 12px 12px;gap:14px}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
-.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#7c3aed);color:#fff;display:grid;place-items:center;font:700 12px/1 var(--f);letter-spacing:.04em;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.brand b{display:block;font-size:15px;line-height:1.2}
+.logo{width:34px;height:34px;border-radius:10px;flex:none;display:block;box-shadow:0 1px 2px rgba(17,24,39,.18)}
+:root[data-theme="dark"] .logo{box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.brand b{display:block;font-size:14.5px;line-height:1.2;letter-spacing:.04em}
 .brand small{display:block;color:var(--tx3);font-size:11.5px}
 #projsel{position:relative}
 .pjbtn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r2);cursor:pointer;text-align:left;box-shadow:var(--sh)}
@@ -444,7 +446,9 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 <body>
 <div id="app">
   <aside id="side">
-    <div class="brand"><span class="logo">OPC</span><div><b>工作室总控</b><small>Game Studio OS</small></div></div>
+    <!-- 标志：HAMO STUDIO 的“日出”。一个 H，横梁是地平线，红日从梁上升起。下面这个 svg 是唯一的原稿：
+         tools/icons.cjs 从这里取图形，画手机图标、浏览器标签图标和电脑桌面快捷方式的图标。改了它要重跑 node console/tools/icons.cjs。 -->
+    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262a33"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><rect width="512" height="512" fill="url(#logo-bg)"/><g class="mk"><rect x="112" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="330" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="178" y="268" width="156" height="58" fill="#f4eddf"/><path d="M200,268 A56,56 0 0 1 312,268 Z" fill="#d8432e"/></g></svg><div><b>HAMO STUDIO</b><small>工作室总控</small></div></div>
     <div id="projsel"></div>
     <nav id="nav" aria-label="页面"></nav>
     <div id="sidefoot"></div>
@@ -536,6 +540,7 @@ function icon(name) {
   return s;
 }
 
+const BRAND = 'HAMO STUDIO';   // 工作室的名字（HH 2026-12-22 暂定）。换名字要改三处：这里、head.html 里的标题和左上角、manifest.webmanifest
 const pad2 = n => String(n).padStart(2, '0');
 function today() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 const nowISO = () => new Date().toISOString();
@@ -586,7 +591,7 @@ const zhEn = (zh, en) => (LANG === 'en' ? en : zh);
 
 const I18N_EN = {
   // —— 页面和外壳 ——
-  '工作室总控': 'Studio Console', '菜单': 'Menu', '页面': 'Page', '· 工作室总控': '· Studio Console', '（本地）': '(local)',
+  '工作室总控': 'Studio Console', '菜单': 'Menu', '页面': 'Page', '（本地）': '(local)',
   '工作台': 'Workbench', '任务': 'Tasks', '决策': 'Decisions', '资料': 'Docs', '岗位': 'Roles', '模型': 'Models', '设置': 'Settings',
   '写一句话派活；谁在干活、做到哪；哪些事等你': 'Dispatch with one sentence; who is working and how far; what is waiting on you',
   '全部任务卡。等你验收的在最上面': 'All task cards. The ones waiting for your review come first',
@@ -2033,7 +2038,7 @@ applyTheme();
 function applyLang() {
   LANG = P.lang === 'en' ? 'en' : 'zh';
   document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
-  const b = $('#side .brand b'); if (b) b.textContent = tr('工作室总控');
+  const b = $('#side .brand small'); if (b) b.textContent = tr('工作室总控');   // 大字是工作室的名字（不翻），小字是这个面板叫什么
   for (const [sel, zh] of [['#nav', '页面'], ['#tabbar', '页面'], ['#menu', '菜单']]) { const el = $(sel); if (el) el.setAttribute('aria-label', tr(zh)); }
 }
 function setLang(l) { P.lang = l === 'en' ? 'en' : 'zh'; applyLang(); savePrefs(); buildNav(); paint(); }
@@ -2891,7 +2896,7 @@ function render() {
   $('#vt').textContent = tr(v.label);
   $('#vsub').textContent = (p ? p.name + ' · ' : '') + tr(v.sub ? v.sub() : '');
   $('#tools').replaceChildren(...(v.tool ? [v.tool()] : []));
-  document.title = tr(v.label + ' · 工作室总控' + (LOCAL ? '（本地）' : ''));
+  document.title = tr(v.label) + ' · ' + BRAND + (LOCAL ? zhEn('（本地）', ' (local)') : '');
 
   // 重画前记下焦点和滚动位置
   const ae = document.activeElement;
