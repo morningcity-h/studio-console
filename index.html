@@ -446,9 +446,10 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 <body>
 <div id="app">
   <aside id="side">
-    <!-- 标志：HAMO STUDIO 的“日出”。一个 H，横梁是地平线，红日从梁上升起。下面这个 svg 是唯一的原稿：
-         tools/icons.cjs 从这里取图形，画手机图标、浏览器标签图标和电脑桌面快捷方式的图标。改了它要重跑 node console/tools/icons.cjs。 -->
-    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262a33"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><rect width="512" height="512" fill="url(#logo-bg)"/><g class="mk"><rect x="112" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="330" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="178" y="268" width="156" height="58" fill="#f4eddf"/><path d="M200,268 A56,56 0 0 1 312,268 Z" fill="#d8432e"/></g></svg><div><b>HAMO STUDIO</b><small>工作室总控</small></div></div>
+    <!-- 标志：现在挂的是第一轮的“日出”（一个 H，红日从横梁上升起），HH 嫌太日系，没定；新的图文结合方向等他选，选定后换掉这个 svg。
+         这个 svg 是唯一的原稿：tools/icons.cjs 从这里取图形，画手机图标、浏览器标签图标和电脑桌面快捷方式的图标。改了它要重跑
+         node console/tools/icons.cjs，再把上面图标地址后面的 ?v= 加一。class="mk" 那一组是图形本身（画会被裁成圆的那张图标时，把它缩到中间）。 -->
+    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="logo-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262a33"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><rect width="512" height="512" fill="url(#logo-bg)"/><g class="mk"><rect x="112" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="330" y="104" width="70" height="304" rx="6" fill="#f4eddf"/><rect x="178" y="268" width="156" height="58" fill="#f4eddf"/><path d="M200,268 A56,56 0 0 1 312,268 Z" fill="#d8432e"/></g></svg><div><b>HAMO STUDIO</b><small>半月工作室 · 总控</small></div></div>
     <div id="projsel"></div>
     <nav id="nav" aria-label="页面"></nav>
     <div id="sidefoot"></div>
@@ -540,7 +541,7 @@ function icon(name) {
   return s;
 }
 
-const BRAND = 'HAMO STUDIO';   // 工作室的名字（HH 2026-12-22 暂定）。换名字要改三处：这里、head.html 里的标题和左上角、manifest.webmanifest
+const BRAND = 'HAMO STUDIO';   // 工作室的名字（HH 2026-12-22 暂定；中文叫半月工作室，HAMO 取 Half Moon 各前两个字母）。换名字要改三处：这里、head.html 里的标题和左上角、manifest.webmanifest
 const pad2 = n => String(n).padStart(2, '0');
 function today() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 const nowISO = () => new Date().toISOString();
@@ -754,7 +755,9 @@ const I18N_EN = {
   '装到手机上': 'Install on a phone',
   'iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。': 'iPhone: open the web version in Safari, tap the Share button (a square with an upward arrow), choose Add to Home Screen, then Add. Android: open it in Chrome and choose Add to Home screen or Install app from the menu.',
   '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。': 'The installed app and the browser keep separate storage: connect GitHub once inside the app the first time you open it, with one token per device.',
-  '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。点“试玩”会在面板里盖一层来玩，玩完点“关闭试玩”。': 'The app has no browser reload button; use the refresh button at the top right. Play opens the game in a layer over the panel; tap Close game when you are done.',
+  '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。': 'The app has no browser reload button; use the refresh button at the top right.',
+  '试玩在面板里盖一层打开，玩完点“关闭试玩”。游戏那一页是隔离的，读不到你存在这个浏览器里的 GitHub 令牌。': 'Play opens the game in a layer over the panel; click Close game when you are done. The game page is isolated: it cannot read the GitHub token stored in this browser.',
+  '在新标签页打开': 'Open in a new tab',
   '这件活': 'This job', '折算约 $': 'est. $', '停下': 'Stop',
   '实时过程（本地执行器，每 1.5 秒刷新）': 'Live progress (local runner, refreshed every 1.5 s)',
   '最近几步（卡上的进度评论，约 20 秒更新一次）': 'Latest steps (progress comment on the card, updated about every 20 s)',
@@ -877,7 +880,7 @@ const I18N_EN = {
   '这个仓库里还没有文档。': 'This repository has no documents yet.', '没有文件名里带这几个字的文档。': 'No document has that in its file name.', '仓库里没有这一篇：': 'The repository has no such document:',
 };
 // 只写进 GitHub 或只用来解析、不会显示在界面上的字，不用翻（tools/i18n.cjs 核对时跳过）
-const I18N_SKIP = ['工作室总控面板（', '手机', '）：读写任务卡、决策卡和岗位表', '月', '日', '要 HH 做什么', '### 交接', '@工作流', '群雄逐鹿', '鹿', '项', '--> **派活**：交给', '这一家要手动接卡：在它的应用里打开这个仓库，说“接任务卡 #',
+const I18N_SKIP = ['半月工作室 · 总控', '工作室总控面板（', '手机', '）：读写任务卡、决策卡和岗位表', '月', '日', '要 HH 做什么', '### 交接', '@工作流', '群雄逐鹿', '鹿', '项', '--> **派活**：交给', '这一家要手动接卡：在它的应用里打开这个仓库，说“接任务卡 #',
   '## 要做什么', '## 验收标准 - [ ] 按上面的要求做完，交接里写清证据 _从总控面板的工作台直接派的活。_', '请按路由规则拆卡或直接派给合适的岗位', '（HH 预选的执行岗位是「', '，做完汇总向 HH 汇报。',
   '**验收通过**', '（已合并', '**退回重做**：', '请在原来的分支和 PR 上接着改。', '## 为什么', '## 验收标准', '- [ ] 按上面的要求做完，交接里写清证据',
   '**决定：', '# 决策日志', '- 定了：', '- 时间：', '- 决策卡：#', '- 备注：', '决策日志：', '改主意：标回待定。decisions/log.md 里原来那条保留，重新定了会再记一条。',
@@ -1309,6 +1312,7 @@ async function loadAll0() {
     S.feed = feed.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(f => { const t = taskById(f.task) || decByIssue(f.task); return { at: f.at, proj: f.proj, task: t && t.st != null && !t.opts ? f.task : '', by: whoOf({ user: { login: f.login }, body: f.body }, t), x: (t ? (t.code + ' ') : '') + firstLine(f.body).slice(0, 80) }; });
     for (const r of S.roles) { const rs = runs.filter(x => x.role === r.id && x.at >= WEEK0); r.week = { runs: rs.length, usd: rs.reduce((m, x) => m + num(x.cost), 0) }; }
     S.at = nowISO(); S.ready = true; lastLoad = Date.now();
+    playAsk();
     { const lp = libProj(); if (lp) libLoad(lp); }   // 资料页的目录顺手读一遍（两分钟内读过就不再读），查找里也能搜到文档
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
@@ -1576,27 +1580,22 @@ async function initRepo(p) {
   if (!(await getFile(p.repo, 'AGENTS.md').catch(() => null))) await putFile(p.repo, 'AGENTS.md', '# ' + p.name + '：项目规矩\n\n先读 `.studio/AGENTS.md`（工作室规矩），再读这份。命令见 `project.yaml`。\n', '接入 Game Studio OS：AGENTS.md');
 }
 
-// —— 试玩：把某个分支的 head.html 和 src/*.js 拼成一页，在新窗口里打开 ——
-// 试玩：从 GitHub 取这个分支的源码，拼成一页。电脑上开在新标签页；
-// 装到主屏幕当应用用时开不了新窗口（iPhone 上 window.open 直接给空），浏览器拦了新窗口也一样：就在面板里盖一层来玩，顶上有“关闭试玩”。
+// —— 试玩：把某个分支的 head.html 和 src/*.js 拼成一页，在面板里盖一层来玩（顶上有“关闭试玩”）——
+// 游戏那一页关在隔离的框里（20_ui 的 playHere）：它读不到面板存在浏览器里的 GitHub 令牌，也碰不到面板的页面。
+// 分支里的代码是各家模型写的，验收之前不该拿得到令牌（HH 2026-12-22 定）。所以不再开“和面板同一个来源”的新窗口；
+// 想单独占一个标签页，点顶上的“在新标签页打开”，那一页还是面板，只是直接盖上游戏（地址 #play/项目/分支）。
+let PLAY_ASK = '';   // 地址里带着 #play/… 进来时先记下，等项目清单读到了再开
+function playAsk() { if (!PLAY_ASK || !S.ready) return; const a = PLAY_ASK.split('/'); PLAY_ASK = ''; playBuild(a[0], a.slice(1).join('/')); }
 async function playBuild(projId, ref) {
   const p = projOf(projId), cfg = p && p.play; if (!cfg) return toast('这个项目没有配置试玩。', 1);
   const wait = zhEn('正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…', 'Fetching the source of ' + (ref || 'the main branch') + ' from GitHub and assembling one page…');
-  const w = STANDALONE ? null : window.open('', '_blank');
-  let here = null;
-  if (w) {   // 等待时的一句话当文本放进去，分支名里带什么符号都不会变成标签
-    const tip = w.document.createElement('p'); tip.style.cssText = 'font:16px sans-serif;padding:2em';
-    tip.textContent = wait;
-    w.document.body.append(tip);
-  } else here = playHere(p.name + (ref ? ' · ' + ref : ''), wait);
+  const here = playHere(p.name + (ref ? ' · ' + ref : ''), wait, '#play/' + encodeURIComponent(p.id) + (ref ? '/' + encodeURIComponent(ref) : ''));
   try {
     const [head, dir] = await Promise.all([getFile(p.repo, cfg.dir + '/' + cfg.head, ref), getFile(p.repo, cfg.dir + '/' + cfg.src, ref)]);
     const names = arr(dir && dir.list).filter(x => x.type === 'file' && x.name.endsWith('.js')).map(x => x.name).sort();
     const srcs = await Promise.all(names.map(n => getFile(p.repo, cfg.dir + '/' + cfg.src + '/' + n, ref)));
-    const html = head.text + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n</body></html>';
-    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
-    if (w) w.location.href = url; else here.show(url);
-  } catch (e) { if (w) w.close(); else closePlay(); toast('试玩没打开：' + e.message, 1, null, 8000); }
+    here.show(head.text + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n</body></html>');
+  } catch (e) { here.close(); toast('试玩没打开：' + e.message, 1, null, 8000); }
 }
 function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 存不了就只在这一次用 */ } S.me = ''; S.ready = false; S.tasks = []; S.decisions = []; loadAll(); }
 
@@ -1864,19 +1863,27 @@ function mdLinks(t) {
   out.push(raw(t.slice(last))); return out;
 }
 
-// —— 在面板里盖一层来试玩（装成应用后开不了新窗口时用，见 10_store 的 playBuild）——
-// 游戏放在一个框里，和开新标签页时一样是面板这个地址下的页面，所以存档也在同一处。
-function closePlay() {
-  const w = $('#playwrap'); if (!w) return;
-  const f = w.querySelector('iframe'); if (f && /^blob:/.test(f.src)) URL.revokeObjectURL(f.src);
-  w.remove();
-}
-function playHere(title, wait) {
+// —— 在面板里盖一层来试玩（见 10_store 的 playBuild）——
+// 游戏放在一个隔离的框里：sandbox 不给 allow-same-origin，浏览器就把它当成另一个来源的页面。它读不到面板的 localStorage
+// （GitHub 令牌在那里）、cookie 和页面内容，不能把面板这一页带走，也调不动本地执行器（执行器只认面板的来源）。
+// 给了它：跑脚本、弹对话框、全屏、出声、手柄、往剪贴板写（“复制数据”要用）。上网取字体这类不受影响。
+// 框里没有 localStorage：游戏要留数据，得发消息给面板、由面板代存（还没做，见 README“试玩”）。
+function closePlay() { const w = $('#playwrap'); if (w) w.remove(); }
+function playHere(title, wait, link) {
   closePlay();
   const body = h('div.playbody', h('p.playtip', raw(wait)));
-  document.body.append(h('div#playwrap', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试玩' },
-    h('header', icon('play'), h('b', raw(title)), btn([icon('x'), '关闭试玩'], closePlay, 'sm')), body));
-  return { show(url) { const fr = h('iframe', { src: url, title: '试玩', allow: 'autoplay; fullscreen; gamepad' }); body.replaceChildren(fr); fr.focus(); } };
+  const wrap = h('div#playwrap', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试玩' },
+    h('header', icon('play'), h('b', raw(title)),
+      STANDALONE ? null : h('a.btn.sm.ghost', { href: link, target: '_blank', rel: 'noopener', title: '在新标签页打开', 'aria-label': '在新标签页打开' }, icon('ext')),
+      btn([icon('x'), '关闭试玩'], closePlay, 'sm')), body);
+  document.body.append(wrap);
+  return {
+    show(html) {   // sandbox 要在放进内容之前就定好；内容用 srcdoc 直接给，不经过任何地址
+      const fr = h('iframe', { title: '试玩', sandbox: 'allow-scripts allow-modals', allow: 'autoplay; fullscreen; gamepad; clipboard-write' });
+      fr.srcdoc = html; body.replaceChildren(fr); fr.focus();
+    },
+    close() { wrap.remove(); },   // 只关自己这一层：取源码的工夫里人可能已经关掉又开了另一局
+  };
 }
 
 // ---------- 22_md ----------
@@ -2038,7 +2045,7 @@ applyTheme();
 function applyLang() {
   LANG = P.lang === 'en' ? 'en' : 'zh';
   document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
-  const b = $('#side .brand small'); if (b) b.textContent = tr('工作室总控');   // 大字是工作室的名字（不翻），小字是这个面板叫什么
+  const b = $('#side .brand small'); if (b) b.textContent = zhEn('半月工作室 · 总控', 'Studio Console');   // 大字是工作室的名字（不翻），小字是这个面板叫什么
   for (const [sel, zh] of [['#nav', '页面'], ['#tabbar', '页面'], ['#menu', '菜单']]) { const el = $(sel); if (el) el.setAttribute('aria-label', tr(zh)); }
 }
 function setLang(l) { P.lang = l === 'en' ? 'en' : 'zh'; applyLang(); savePrefs(); buildNav(); paint(); }
@@ -2676,8 +2683,8 @@ function howTo() {
     h('div', h('b', '看进度'), ul(['工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。', '点“看过程”看最近几步；在本地面板里是完整的实时过程。'])),
     h('div', h('b', '装到手机上'), ul(['iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。',
       '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。',
-      '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。点“试玩”会在面板里盖一层来玩，玩完点“关闭试玩”。'])),
-    h('div', h('b', '验收'), ul(['交回的活出现在“等你处理”。点开看交接和 PR，可以先试玩这个分支，再“验收通过并合并”，或者写原因“退回重做”。', '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。'])));
+      '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。'])),
+    h('div', h('b', '验收'), ul(['交回的活出现在“等你处理”。点开看交接和 PR，可以先试玩这个分支，再“验收通过并合并”，或者写原因“退回重做”。', '试玩在面板里盖一层打开，玩完点“关闭试玩”。游戏那一页是隔离的，读不到你存在这个浏览器里的 GitHub 令牌。', '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。'])));
 }
 // GitHub 的建令牌页认地址里的参数：名字、说明、有效期和五项权限先替人填好。仓库它不让预选，要自己勾。
 // 名字里带设备和日期：每台设备各建一把，以后在 GitHub 上一眼认得出，丢了哪台就删哪把。
@@ -2927,6 +2934,7 @@ function route() {
   // 井号后面第一段是哪一页；资料页后面还跟着文档的路径，比如 #library/docs/risks.md
   const hash = location.hash.replace(/^#/, ''), cut = hash.indexOf('/'), k = cut < 0 ? hash : hash.slice(0, cut);
   let rest = cut < 0 ? '' : hash.slice(cut + 1); try { rest = decodeURIComponent(rest); } catch (e) { /* 原样用 */ }
+  if (k === 'play') { PLAY_ASK = rest; history.replaceState(null, '', location.pathname + location.search + '#home'); playAsk(); }   // “在新标签页打开”的试玩：地址换回工作台，游戏盖在上面
   U.view = VIEWS[k] ? k : k === 'overview' ? 'home' : k === 'roster' ? 'team' : 'home';
   if (U.view === 'library' && U.lib.path !== rest) { U.lib.path = rest; U.resetScroll = true; }
   if (U.sheet) closeSheet(true);
