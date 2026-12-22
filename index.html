@@ -158,10 +158,18 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 
 /* —— 工作台：一句话派活 —— */
 .composer{padding:0;overflow:visible}
-.cmp-top{padding:16px 18px 6px}
-.cmp-top h2{font-size:16px;font-weight:650}
-.cmp-top p{color:var(--tx3);font-size:12.5px;margin-top:2px}
-.cmp-text{display:block;width:100%;border:0;outline:none;background:none;resize:none;padding:8px 18px 10px;font-size:15px;line-height:1.6;min-height:92px;max-height:320px}
+.cmp-top{padding:16px 18px 4px}
+.cmp-top h2{font-size:17px;font-weight:650;display:flex;align-items:center;gap:8px}
+.cmp-top h2 .ic{color:var(--acc);width:20px;height:20px}
+.cmp-top p{color:var(--tx2);font-size:12.5px;margin-top:2px}
+/* 输入框要一眼看得出是能打字的地方：有边框、有底色，点进去变强调色 */
+.cmp-box{margin:8px 18px 14px;border:1.5px solid color-mix(in srgb,var(--acc) 42%,var(--line2));border-radius:var(--r2);background:var(--bg);transition:border-color .12s,box-shadow .12s;cursor:text}
+.cmp-box:hover{border-color:color-mix(in srgb,var(--acc) 70%,var(--line2))}
+.cmp-box:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg);background:var(--panel)}
+.cmp-box > label{display:flex;align-items:center;gap:6px;padding:9px 14px 0;font-size:12px;font-weight:650;color:var(--acc);cursor:text}
+.cmp-box > label .ic{width:15px;height:15px}
+.cmp-text{display:block;width:100%;border:0;outline:none;background:none;resize:none;padding:6px 14px 12px;font-size:15px;line-height:1.6;min-height:88px;max-height:320px}
+.cmp-text:focus-visible{outline:none}
 .cmp-text::placeholder{color:var(--tx3)}
 .cmp-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:12px 14px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 var(--r) var(--r)}
 .cmp-bar .fld{min-width:120px}
@@ -311,6 +319,61 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 #pal .it small{color:var(--tx3)}
 #pal .hintrow{font-size:12px;color:var(--tx3);padding:8px 14px;border-top:1px solid var(--line)}
 
+/* —— 资料 —— */
+.lib{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;align-items:start}
+.lib-list{position:sticky;top:0;max-height:calc(100vh - 124px);max-height:calc(100dvh - 124px);overflow:auto;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:10px}
+.lib-list > .inp{margin-bottom:4px;flex:none}
+.lib-h{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:7px 6px;border-radius:8px;cursor:pointer;text-align:left;color:var(--tx)}
+.lib-h:hover{background:var(--hover)}
+.lib-h .ic{width:14px;height:14px;color:var(--tx3)}
+.lib-h b{font-size:13px;font-weight:650;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-h .cnt{color:var(--tx3);font-size:12px}
+.lib-files{display:flex;flex-direction:column;margin:0 0 4px 12px;border-left:1px solid var(--line);padding-left:6px}
+.lib-files a{display:block;padding:5px 8px;border-radius:7px;color:var(--tx2);text-decoration:none;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.lib-files a:hover{background:var(--hover);color:var(--tx)}
+.lib-files a.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.lib-doc{padding:0}
+.lib-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}
+.lib-top .btn{text-decoration:none}
+.lib-back{display:none}
+.crumb{color:var(--tx3);font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc{padding:22px 28px 34px;font-size:14.5px;line-height:1.75;overflow-wrap:break-word}
+.doc > :first-child{margin-top:0}
+.doc h1{font-size:24px;line-height:1.3;margin:0 0 14px;font-weight:700}
+.doc h2{font-size:19px;line-height:1.35;margin:30px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:650}
+.doc h3{font-size:16px;margin:22px 0 8px;font-weight:650}
+.doc h4,.doc h5,.doc h6{font-size:14.5px;margin:18px 0 6px;font-weight:650}
+.doc p{margin:10px 0}
+.doc ul,.doc ol{margin:8px 0;padding-left:1.6em}
+.doc li{margin:3px 0}
+.doc li > ul,.doc li > ol{margin:3px 0}
+.doc li.task{list-style:none;margin-left:-1.4em}
+.doc .cb{display:inline-block;width:1.4em;color:var(--tx3)} .doc .cb.on{color:var(--ok)}
+.doc blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--line2);background:var(--sunk);border-radius:0 8px 8px 0;color:var(--tx2)}
+.doc blockquote > :first-child{margin-top:0} .doc blockquote > :last-child{margin-bottom:0}
+.doc code{font:12.5px var(--mono);background:var(--sunk);padding:1px 5px;border-radius:5px}
+.doc a code{color:var(--acc)}
+.doc pre{margin:12px 0;padding:12px 14px;background:var(--sunk);border-radius:10px;overflow:auto;line-height:1.55}
+.doc pre code{background:none;padding:0;white-space:pre}
+.doc hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.doc .tblwrap{margin:12px 0;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.doc table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.55}
+.doc th{background:var(--sunk);text-align:left;font-weight:650;white-space:nowrap}
+.doc th,.doc td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top}
+.doc th:last-child,.doc td:last-child{border-right:0} .doc tbody tr:last-child td{border-bottom:0}
+.doc td{min-width:68px}
+@media (max-width:1100px){ .lib{grid-template-columns:230px minmax(0,1fr)} }
+@media (max-width:980px){
+  .lib{grid-template-columns:minmax(0,1fr)}
+  .lib-list{position:static;max-height:none}
+  .lib.has-doc .lib-list{display:none}
+  .lib:not(.has-doc) .lib-doc{display:none}
+  .lib-back{display:inline}
+  .lib-top .crumb{flex-basis:100%;order:9}
+  .doc{padding:16px 14px 26px;font-size:15px}
+  .doc table{width:max-content;min-width:100%;max-width:860px}   /* 窄屏上表格不硬挤，左右滑着看 */
+}
+
 /* —— 手机 —— */
 @media (max-width:1100px){ .grid2{grid-template-columns:minmax(0,1fr)} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .grid3{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:820px){
@@ -431,6 +494,9 @@ const ICONS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   moon: ['M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
   pc: ['M4 5h16v11H4z', 'M9 20h6', 'M12 16v4'],
+  pen: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'],
+  book: ['M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17z', 'M5 17a2.5 2.5 0 0 1 2.5-2.5H18', 'M9 8.5h5'],
+  globe: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M3 12h18', 'M12 3c2.6 2.4 3.9 5.4 3.9 9s-1.3 6.6-3.9 9c-2.6-2.4-3.9-5.4-3.9-9S9.4 5.4 12 3z'],
 };
 function icon(name) {
   const s = document.createElementNS(SVGNS, 'svg');
@@ -468,6 +534,10 @@ function ago(s) { const t = Date.parse(s); if (!t) return ''; const m = Math.rou
 function dur(a, b) { const ms = (b ? Date.parse(b) : Date.now()) - Date.parse(a); if (!(ms >= 0)) return ''; const m = Math.floor(ms / 60000); return m < 1 ? Math.max(1, Math.round(ms / 1000)) + ' 秒' : m < 60 ? m + ' 分钟' : Math.floor(m / 60) + ' 小时 ' + (m % 60) + ' 分'; }
 const ST_COLS = ['backlog', 'todo', 'doing', 'review', 'done'];
 const URG = { now: '现在', soon: '近期', later: '不急' };
+
+// ---------- 05_i18n ----------
+let LANG = 'zh';
+function tr(s) { return s; }
 
 // ---------- 10_store ----------
 // 数据层：全部读写 GitHub。任务卡和决策卡 = 各项目仓库的 Issue；岗位 = studio/roster.json；路由 = studio/routing.md；
@@ -781,6 +851,7 @@ async function loadAll0() {
     S.feed = feed.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(f => { const t = taskById(f.task) || decByIssue(f.task); return { at: f.at, proj: f.proj, task: t && t.st != null && !t.opts ? f.task : '', by: whoOf({ user: { login: f.login }, body: f.body }, t), x: (t ? (t.code + ' ') : '') + firstLine(f.body).slice(0, 80) }; });
     for (const r of S.roles) { const rs = runs.filter(x => x.role === r.id && x.at >= WEEK0); r.week = { runs: rs.length, usd: rs.reduce((m, x) => m + num(x.cost), 0) }; }
     S.at = nowISO(); S.ready = true; lastLoad = Date.now();
+    { const lp = libProj(); if (lp) libLoad(lp); }   // 资料页的目录顺手读一遍（两分钟内读过就不再读），查找里也能搜到文档
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
 }
@@ -1134,6 +1205,8 @@ function runnerState() {
     if (RUN.ok && RUN.info) return { on: true, host: RUN.info.host, clis: obj(RUN.info.clis), jobs: arr(RUN.info.jobs), at: new Date(RUN.at).toISOString(), local: true, apiKey: !!RUN.info.apiKey };
     return { on: false, host: '这台电脑', why: RUN.at ? '本地执行器没有响应（' + RUN.err + '）' : '正在连本地执行器…', local: true, clis: {}, jobs: [] };
   }
+  // 还没读到 GitHub 上的心跳卡之前，不知道电脑上装没装、在不在线，不说“还没装”
+  if (!S.ready) return { on: false, host: '', why: token() ? '正在读…' : '连上 GitHub 才知道', clis: {}, jobs: [], unknown: true };
   const r = S.runners[0];
   if (!r) return { on: false, host: '', why: '还没装本地执行器', clis: {}, jobs: [], never: true };
   return { on: !!r.online, host: r.host, clis: obj(r.clis), jobs: arr(r.jobs), at: r.at, why: r.online ? '' : '最后一次心跳：' + ago(r.at), apiKey: !!obj(r.clis).apiKey };
@@ -1144,6 +1217,7 @@ function runnerState() {
 function routeStatus(vid, rid, projId) {
   const v = vendorOf(vid) || {}, cli = v.cli || V2H[vid];
   if (rid === 'gh') {
+    if (!token()) return { ok: false, tone: 'mute', label: '没连 GitHub', hint: '先连接 GitHub，才知道这条路接没接通。' };
     if (vid === 'claude') {
       const okRun = S.runs.find(x => (x.harness === 'claude' || x.vendor === 'claude') && (x.route || 'gh') === 'gh' && x.ok && (!projId || x.proj === projId));
       const nokey = S.tasks.some(t => t.nokey === 'claude' && (!projId || t.proj === projId));
@@ -1158,6 +1232,7 @@ function routeStatus(vid, rid, projId) {
     return { ok: false, tone: 'mute', label: '不支持', hint: '' };
   }
   const R = runnerState();
+  if (R.unknown) return { ok: false, tone: 'mute', label: token() ? '正在读…' : '没连 GitHub', hint: '连上 GitHub 之后，才知道家里的电脑在不在线。' };
   if (!R.on) return { ok: false, tone: R.never ? 'mute' : 'warn', label: R.never ? '执行器没装' : '电脑离线', hint: R.never ? '本地执行器还没装到你电脑上。' : R.why, todo: R.never ? [] : ['确认家里的电脑开着、没睡眠，本地执行器在运行（开机会自动启动）。'] };
   const c = obj(R.clis[cli]);
   if (rid === 'api') return R.apiKey ? { ok: true, tone: 'ok', label: '可用', hint: '用每月 API 额度，用完即停。' }
@@ -1176,6 +1251,7 @@ const U = {
   cmp: null,                         // 工作台派活框的选择
   tasks: { q: '', f: 'open', open: {} },
   roster: { sel: '' }, home: { more: false, done: false },
+  lib: { path: '', q: '', open: {} }, resetScroll: false,   // 资料页：正在看哪一篇、搜的字、哪些文件夹展开着
   sheet: null, sheetDirty: false, sheetWarned: false, back: null,
   open: '', sheetRef: null, sheetSig: '', refreshing: false, full: {}, logAll: '',
 };
@@ -1314,6 +1390,136 @@ function mdLinks(t) {
   out.push(t.slice(last)); return out;
 }
 
+// ---------- 22_md ----------
+// 把仓库里的 Markdown 文档画出来（资料页用）。只做文档里用得到的那部分：
+// 标题、段落、有序和无序列表（可嵌套、可带勾选框）、表格、引用、代码、分隔线、加粗、斜体、删除线、链接。
+// 文档内容一律当文本放进去，不会变成标签；也不经过界面翻译（raw）。
+// ctx.link(地址) 由调用方决定链接怎么处理：返回给 <a> 的属性，或者 null（当普通文字）。
+const raw = s => document.createTextNode(str(s));
+const MD_ENT = { '&nbsp;': '\u00a0', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+const MD_INL = new RegExp([
+  '(`+)([\\s\\S]*?)\\1(?!`)',                                                                  // 1,2 行内代码
+  '!\\[([^\\]]*)\\]\\(\\s*(<[^>]+>|[^)\\s]+)(?:\\s+"[^"]*")?\\s*\\)',                           // 3,4 图片
+  '\\[((?:\\\\.|[^\\[\\]\\\\]|\\[[^\\]]*\\])+)\\]\\(\\s*(<[^>]+>|(?:[^()\\s]|\\([^()\\s]*\\))+)(?:\\s+"[^"]*")?\\s*\\)',   // 5,6 链接
+  '\\*\\*([^\\s*](?:[\\s\\S]*?[^\\s])?)\\*\\*',                                                 // 7 加粗
+  '~~([^\\s~](?:[\\s\\S]*?[^\\s])?)~~',                                                         // 8 删除线
+  '\\*([^\\s*](?:[^*]*?[^\\s*])?)\\*',                                                          // 9 斜体
+  '<br\\s*\\/?>',                                                                               // 换行
+  '<(https:\\/\\/[^>\\s]+)>',                                                                   // 10 尖括号里的链接
+  '(https:\\/\\/[^\\s<>\\[\\]，。；、）】」』"\'`]+)',                                            // 11 裸链接
+  '\\\\([\\\\`*_{}\\[\\]()#+\\-.!|>~])',                                                        // 12 反斜杠转义
+].join('|'), 'gi');
+function mdInline(src, ctx, depth) {
+  const out = [], re = new RegExp(MD_INL.source, 'gi'); let last = 0, m;
+  const text = s => { if (s) out.push(raw(s.replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, e => MD_ENT[e]))); };
+  const inner = s => ((depth || 0) < 6 ? mdInline(s, ctx, (depth || 0) + 1) : [raw(s)]);
+  const link = (label, url) => {
+    const a = ctx && ctx.link ? ctx.link(url.replace(/^<|>$/g, '')) : (/^https:\/\//i.test(url) ? { href: url, target: '_blank', rel: 'noopener' } : null);
+    return a ? h('a', a, label) : h('span', label);
+  };
+  src = str(src);
+  while ((m = re.exec(src))) {
+    text(src.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) out.push(h('code', raw(m[2].replace(/^ (?=[\s\S]*[^ ])([\s\S]*) $/, '$1'))));
+    else if (m[4] != null && m[3] != null) out.push(link([raw('[图：' + (m[3] || m[4]) + ']')], m[4]));
+    else if (m[6] != null) out.push(link(inner(m[5]), m[6]));
+    else if (m[7] != null) out.push(h('strong', inner(m[7])));
+    else if (m[8] != null) out.push(h('del', inner(m[8])));
+    else if (m[9] != null) out.push(h('em', inner(m[9])));
+    else if (m[10] != null) out.push(link([raw(m[10])], m[10]));
+    else if (m[11] != null) {
+      // 句子末尾的标点不算在链接里
+      const tail = (/[.,;:!?)]+$/.exec(m[11]) || [''])[0], url = m[11].slice(0, m[11].length - tail.length);
+      out.push(link([raw(url)], url)); if (tail) text(tail);
+    }
+    else if (m[12] != null) text(m[12]);
+    else out.push(h('br'));
+  }
+  text(src.slice(last));
+  return out;
+}
+const MD = {
+  fence: /^ {0,3}(```+|~~~+)\s*([\w+#.-]*)\s*$/,
+  head: /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/,
+  hr: /^ {0,3}([-*_])(\s*\1){2,}\s*$/,
+  quote: /^ {0,3}>\s?(.*)$/,
+  li: /^( *)([-*+]|\d{1,9}[.)])\s+(.*)$/,
+  tsep: /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/,
+};
+const mdCells = line => {
+  let t = line.trim(); if (t.startsWith('|')) t = t.slice(1); if (t.endsWith('|') && !t.endsWith('\\|')) t = t.slice(0, -1);
+  const out = []; let cur = '';
+  for (let k = 0; k < t.length; k++) { if (t[k] === '\\' && t[k + 1] === '|') { cur += '|'; k++; } else if (t[k] === '|') { out.push(cur.trim()); cur = ''; } else cur += t[k]; }
+  out.push(cur.trim()); return out;
+};
+const mdTableAt = (L, i) => L[i].includes('|') && i + 1 < L.length && L[i + 1].includes('-') && MD.tsep.test(L[i + 1]) && mdCells(L[i]).length === mdCells(L[i + 1]).length;
+const mdStarts = (L, i) => MD.fence.test(L[i]) || MD.head.test(L[i]) || MD.hr.test(L[i]) || MD.quote.test(L[i]) || MD.li.test(L[i]) || mdTableAt(L, i);
+function mdBlocks(text, ctx, depth) {
+  depth = depth || 0;
+  const L = (Array.isArray(text) ? text : str(text).replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').replace(/\t/g, '    ').split('\n'));
+  const out = []; let i = 0, m;
+  const blank = s => !s.trim();
+  while (i < L.length) {
+    const s = L[i];
+    if (blank(s)) { i++; continue; }
+    if ((m = MD.fence.exec(s))) {
+      const mark = m[1], body = []; i++;
+      while (i < L.length && !(L[i].trim().startsWith(mark[0].repeat(mark.length)) && /^ {0,3}(`+|~+)\s*$/.test(L[i]))) body.push(L[i++]);
+      i++; out.push(h('pre', h('code', raw(body.join('\n'))))); continue;
+    }
+    if ((m = MD.head.exec(s))) { out.push(h('h' + Math.min(6, m[1].length), mdInline(m[2], ctx))); i++; continue; }
+    if (MD.hr.test(s)) { out.push(h('hr')); i++; continue; }
+    if (MD.quote.test(s)) {
+      const body = [];
+      while (i < L.length && (m = MD.quote.exec(L[i]))) { body.push(m[1]); i++; }
+      out.push(h('blockquote', depth < 8 ? mdBlocks(body, ctx, depth + 1) : raw(body.join('\n')))); continue;
+    }
+    if (mdTableAt(L, i)) {
+      const head = mdCells(s), al = mdCells(L[i + 1]).map(c => (/^:-+:$/.test(c) ? 'center' : /-:$/.test(c) ? 'right' : '')); i += 2;
+      const rows = [];
+      while (i < L.length && !blank(L[i]) && L[i].includes('|')) rows.push(mdCells(L[i++]));
+      const cell = (tag, c, k) => h(tag, al[k] ? { style: { textAlign: al[k] } } : null, mdInline(c, ctx));
+      out.push(h('div.tblwrap', h('table', h('thead', h('tr', head.map((c, k) => cell('th', c, k)))), h('tbody', rows.map(r => h('tr', head.map((_, k) => cell('td', r[k] || '', k))))))));
+      continue;
+    }
+    if ((m = MD.li.exec(s))) {
+      // 一个列表：同一缩进的是并列的条目；缩进更深的行（下一级列表、接着写的话）归到上一条里
+      const base = m[1].length, ordered = /\d/.test(m[2]), items = [];
+      while (i < L.length) {
+        const mm = MD.li.exec(L[i]);
+        if (mm && mm[1].length <= base + 1 && mm[1].length >= base - 1 && /\d/.test(mm[2]) === ordered) { items.push({ first: mm[3], sub: [], pad: mm[1].length + mm[2].length + 1, n: parseInt(mm[2], 10) }); i++; continue; }
+        if (blank(L[i])) {
+          let j = i; while (j < L.length && blank(L[j])) j++;
+          const nx = j < L.length ? L[j] : '', ind = nx.length - nx.trimStart().length, mn = MD.li.exec(nx);
+          if (j < L.length && (ind > base + 1 || (mn && mn[1].length >= base - 1 && mn[1].length <= base + 1 && /\d/.test(mn[2]) === ordered))) { if (ind > base + 1) items[items.length - 1].sub.push(''); i = j; continue; }
+          break;
+        }
+        const ind = L[i].length - L[i].trimStart().length;
+        if (ind > base + 1 || !mdStarts(L, i)) { items[items.length - 1].sub.push(L[i]); i++; continue; }
+        break;
+      }
+      const list = h(ordered ? 'ol' : 'ul', ordered && items[0].n > 1 ? { start: String(items[0].n) } : null);
+      for (const it of items) {
+        let first = it.first, sub = it.sub.slice(), box = null;
+        const cb = /^\[([ xX])\]\s+/.exec(first);
+        if (cb) { first = first.slice(cb[0].length); box = h('span.cb' + (cb[1] === ' ' ? '' : '.on'), { 'aria-hidden': 'true' }, raw(cb[1] === ' ' ? '☐' : '☑')); }
+        // 紧跟在这一条后面、没空行隔开的普通文字，算同一段
+        while (sub.length && sub[0].trim() && !mdStarts(sub, 0)) first += '\n' + sub.shift().trim();
+        const cut = sub.filter(x => x.trim()).reduce((a, x) => Math.min(a, x.length - x.trimStart().length), it.pad);
+        const li = h('li' + (box ? '.task' : ''), box, mdInline(first.replace(/\n/g, '<br>'), ctx));
+        if (sub.some(x => x.trim())) add(li, depth < 8 ? mdBlocks(sub.map(x => x.slice(Math.min(cut, x.length - x.trimStart().length))), ctx, depth + 1) : [raw(sub.join('\n'))]);
+        list.append(li);
+      }
+      out.push(list); continue;
+    }
+    // 普通段落：一直到空行，或者下一行开始了别的东西。行尾换行照原样换行（中文文档里换行是有意的）
+    const para = [s.trim()]; i++;
+    while (i < L.length && !blank(L[i]) && !mdStarts(L, i)) para.push(L[i++].trim());
+    out.push(h('p', mdInline(para.join('<br>'), ctx)));
+  }
+  return out;
+}
+
 // ---------- 25_shell ----------
 // 外壳：记住的偏好、主题、项目切换、左栏底部的连接状态、右上角的按钮、快速查找（Ctrl K）
 const PREF_KEY = 'studio.ui.v2';
@@ -1357,7 +1563,7 @@ function paintFoot() {
   const foot = $('#sidefoot'); if (!foot) return;
   const gh = !token() ? ['bad', 'GitHub 没连接', '点这里连接'] : S.busy ? ['info pulse', 'GitHub 同步中', '正在读写…'] : S.err ? ['bad', 'GitHub 出错', S.err] : ['ok', 'GitHub 已连接', (S.me || '') + (S.at ? ' · ' + fmtStamp(S.at).split(' ')[1] + ' 读的' : '')];
   const R = runnerState(), busy = R.jobs.filter(j => j.st === 'running' || j.st === 'queued').length;
-  const rn = R.on ? ['ok', (LOCAL ? '本地执行器' : '电脑') + ' 在线', R.host + (busy ? ' · 在跑 ' + busy + ' 件' : ' · 空闲')] : R.never ? ['', '本地执行器', '还没装'] : ['warn', (LOCAL ? '本地执行器' : '电脑') + ' 离线', R.why || ''];
+  const rn = R.on ? ['ok', (LOCAL ? '本地执行器' : '电脑') + ' 在线', R.host + (busy ? ' · 在跑 ' + busy + ' 件' : ' · 空闲')] : R.unknown ? ['', '本地执行器', R.why] : R.never ? ['', '本地执行器', '还没装'] : ['warn', (LOCAL ? '本地执行器' : '电脑') + ' 离线', R.why || ''];
   const line = (st, on) => h('button.stl', { type: 'button', title: st[2], onclick: on }, h('i.dot' + (st[0] ? '.' + st[0].split(' ').join('.') : '')), h('span.t', h('b', st[1]), h('small', st[2])));
   foot.replaceChildren(line(gh, () => (token() ? loadAll() : openConnect())), line(rn, () => go('models')));
 }
@@ -1385,6 +1591,8 @@ function openPalette() {
     for (const t of S.tasks) out.push({ c: t.code.toLowerCase(), t: t.code + '　' + t.title, s: (projOf(t.proj) || {}).name + ' · ' + ST[t.st], run: () => { if (!inProj(t)) pickProj(t.proj); openTask(t.id); } });
     for (const d of S.decisions) out.push({ c: d.code.toLowerCase(), t: d.code + '　' + d.title, s: (projOf(d.proj) || {}).name + ' · ' + (d.st === 'decided' ? '已定' : d.st === 'default' ? '按建议在走' : '等你定'),
       run: () => { if (!inProj(d)) pickProj(d.proj); P.tab.decisions = d.st === 'decided' ? 'done' : d.st === 'default' ? 'default' : 'pending'; go('decisions', 'dc-' + d.id); } });
+    const lp = libProj(), LL = lp && LIB[lp.id];
+    if (LL) for (const f of LL.files) out.push({ c: '', t: f.path, s: '资料', run: () => { location.hash = libHref(f.path).slice(1); } });
     if (!q) return out.slice(0, head);
     const rank = x => (x.c === q ? 0 : x.c && x.c.startsWith(q) ? 1 : x.t.toLowerCase().replace(/\s|　/g, '').includes(q) ? 2 : 9);
     return out.map((x, i) => [rank(x), i, x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 12).map(a => a[2]);
@@ -1450,6 +1658,7 @@ function composer() {
   const redraw = () => { paint(); };
   const send = () => {
     f.text = U.draft['cmp-text'] || '';
+    if (!token()) return toast('还没连接 GitHub，现在派不出去。', 1, { label: '连接 GitHub', on: openConnect });
     if (!f.text.trim()) { toast('先写一句要做什么。', 1); const ta = $('#cmp-text'); if (ta) ta.focus(); return; }
     if (rs.tone === 'bad') toast('提醒：' + rs.hint + ' 卡会先排着，接通后再点一次派活。', 1, null, 6000);
     else if (!rs.ok && f.route !== 'gh') toast('电脑那边现在接不了：' + rs.label + '。卡会先排着，等它上线自动开工。', 0, null, 6000);
@@ -1470,17 +1679,18 @@ function composer() {
   const rsel = fsel(f, 'route', arr(v.routes).map(rid => { const st = routeStatus(f.vendor, rid, f.proj); return [rid, routeName(rid) + (st.ok ? '' : '（' + st.label + '）')]; }), () => redraw(), Object.assign({ id: 'cmp-route' }, ND));
   const open = S.tasks.filter(t => t.proj === f.proj && t.st !== 'done' && t.st !== 'parked').sort((a, b) => b.no - a.no);
   const tsel = fsel(f, 'task', [['', '新开一张任务卡']].concat(open.slice(0, 60).map(t => [t.id, t.code + ' ' + t.title.slice(0, 30)])), () => redraw(), Object.assign({ id: 'cmp-task' }, ND));
-  const where = f.task ? '写到 ' + (taskById(f.task) || {}).code + ' 上' : '在' + (p ? p.name : '') + '开一张新卡';
+  const where = f.task ? '写到 ' + (taskById(f.task) || {}).code + ' 上' : p ? '在' + p.name + '开一张新卡' : '开一张新卡';
   const watch = f.route === 'gh' ? '可以在 GitHub 的实时日志里看每一步' : f.route === 'cloud' ? '会话出现在 Claude 应用里，能实时看它想什么、做到哪' : LOCAL ? '能在这里实时看每一步' : '能在电脑上的本地面板实时看每一步，手机上看卡上的进度';
   const bill = obj(routeOf(f.route).bill)[f.vendor] || '';
   return h('section.card.composer',
-    h('div.cmp-top', h('h2', '派活'), h('p', '写一句话就能派。面板会' + where + '，交给你选的模型去做，做完交回来等你验收。')),
-    ta,
+    h('div.cmp-top', h('h2', icon('send'), '派活'), h('p', '在下面的框里写一句话就能派。面板会' + where + '，交给你选的模型去做，做完交回来等你验收。')),
+    h('div.cmp-box', { onclick: e => { if (e.target !== ta) ta.focus(); } }, h('label', { for: 'cmp-text' }, icon('pen'), '在这里写要做的事'), ta),
     h('div.cmp-bar',
       S.projects.length > 1 ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name]), () => { f.task = ''; redraw(); }, ND)) : null,
       fld('厂商', vsel), fld('模型', msel), h('div.fld.wide', h('span', '思考强度'), eseg), fld('在哪跑', rsel), h('label.fld.wide', h('span', '挂到'), tsel),
       h('div.cmp-go', btn([icon('send'), '派出去'], send, 'pri lg'), h('small.muted', 'Ctrl + Enter'))),
-    h('div.cmp-hint', chip(rs.label, rs.tone, true), h('span', pickLine({ vendor: f.vendor, model: f.model, effort: f.effort, route: f.route }) + (bill ? '，计入' + bill : '') + '。' + watch + '。' + (rs.ok ? '' : ' ' + rs.hint)),
+    !token() ? h('div.cmp-hint', chip('没连 GitHub', 'bad', true), h('span', '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。'), h('button.linkish', { type: 'button', onclick: openConnect }, '连接 GitHub ›'))
+    : h('div.cmp-hint', chip(rs.label, rs.tone, true), h('span', pickLine({ vendor: f.vendor, model: f.model, effort: f.effort, route: f.route }) + (bill ? '，计入' + bill : '') + '。' + watch + '。' + (rs.ok ? '' : ' ' + rs.hint)),
       !rs.ok ? h('a.linkish', { href: '#models' }, '怎么接通 ›') : null));
 }
 
@@ -1890,8 +2100,9 @@ function runnerCard() {
   const R = runnerState(), clis = R.clis, f = { key: '' };
   const cliRow = (id, name) => { const c = obj(clis[id]); return h('tr', h('td', h('b', name)), h('td', c.installed ? chip('已装', 'ok') : chip('没装', 'warn')), h('td.small.tx2', c.version || ''), h('td', c.installed ? (c.loggedIn ? chip('已登录', 'ok') : c.loggedIn === false ? chip('没登录', 'warn') : chip('不确定', 'mute')) : null)); };
   return h('section.card',
-    sec('本地执行器（家里的电脑）', null, R.on ? chip('在线', 'ok', true) : R.never ? chip('没装', 'mute') : chip('离线', 'warn', true)),
-    R.never ? h('div.stack', { style: { gap: '10px' } },
+    sec('本地执行器（家里的电脑）', null, R.on ? chip('在线', 'ok', true) : R.unknown ? chip('不确定', 'mute') : R.never ? chip('没装', 'mute') : chip('离线', 'warn', true)),
+    R.unknown ? h('div.hint', '连上 GitHub 之后，这里显示家里电脑上的执行器在不在线、三家命令行登没登录。')
+    : R.never ? h('div.stack', { style: { gap: '10px' } },
       h('p.tx2', '本地执行器是一个小程序，装在你家里那台电脑上。它做两件事：在电脑上打开同一个总控面板（桌面上的“工作室总控（本地）”），以及叫起电脑上已登录的 Claude Code、Codex（ChatGPT 订阅）、Kimi Code 来干活。手机上派给“你的电脑”的活，它每 20 秒看一次 GitHub 就会接。'),
       h('div.hint.warn', h('b', '还没装。'), 'Claude 可以通过远程控制帮你装到电脑上；装好后这里会变成“在线”。'))
       : h('div.stack', { style: { gap: '12px' } },
@@ -1943,7 +2154,7 @@ function viewSettings() {
     h('section.card', sec('两个面板'),
       h('div.rows',
         h('div.row', h('span.main', h('b', '网页版（手机、任何电脑）'), h('small', 'https://morningcity-h.github.io/studio-console/')), LOCAL ? h('a.btn.sm', { href: 'https://morningcity-h.github.io/studio-console/', target: '_blank', rel: 'noopener' }, '打开') : chip('你在这里', 'acc')),
-        h('div.row', h('span.main', h('b', '本地版（家里的电脑）'), h('small', localUrl() + ' · 由本地执行器提供，开机自动启动')), LOCAL ? chip('你在这里', 'acc') : chip(R.on ? '电脑在线' : R.never ? '还没装' : '电脑离线', R.on ? 'ok' : 'mute'))),
+        h('div.row', h('span.main', h('b', '本地版（家里的电脑）'), h('small', localUrl() + ' · 由本地执行器提供，开机自动启动')), LOCAL ? chip('你在这里', 'acc') : chip(R.on ? '电脑在线' : R.unknown ? '不确定' : R.never ? '还没装' : '电脑离线', R.on ? 'ok' : 'mute'))),
       h('p.small.tx2', { style: { marginTop: '8px' } }, '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多三样：实时看每一步、停掉正在跑的活、在这台电脑上保存 API key。')),
     h('section.card', sec('外观'), fld('主题', fseg(P, 'theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], () => { U.sheetDirty = false; applyTheme(); savePrefs(); paint(); }))),
     h('section.card', sec('怎么用'), howTo()),
@@ -2000,6 +2211,121 @@ function openProject() {
   h('footer', btn('建项目', save, 'pri'))]);
 }
 
+// ---------- 35_library ----------
+// 资料：项目仓库里的文档（设计、试玩、交接、风险、决策记录……）在面板里直接看。
+// 只读：要改就派活，或者去 GitHub。目录用 Git Trees 接口一次读全，正文点开哪篇读哪篇。
+const LIB = {};        // 每个项目一份目录：{ at, files: [{ path, sha, size }], dirs, loading, err }
+const LIBDOC = {};     // 文档正文，按文件内容的 sha 存：{ text, loading, err, node, key }
+// 认得的文件夹排在前面，用平常的名字；别的文件夹照路径列在后面，默认收起
+const LIB_DIRS = [['docs', '项目文档'], ['docs/design', '设计文档'], ['playtests', '试玩记录'], ['decisions', '决策记录'], ['handovers', '交接记录'], ['reports', '报告'], ['', '仓库说明']];
+const libProj = () => (allProj() ? S.projects[0] : projOf(S.proj)) || null;
+const libEnc = path => path.split('/').map(encodeURIComponent).join('/');
+const libHref = path => '#library' + (path ? '/' + libEnc(path) : '');
+const libDir = path => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
+const libBase = path => path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/i, '');
+// 各项目都有的那几份英文名文件，列表里用平常的名字；其余照文件名
+const LIB_NAMES = { project: '项目概况', risks: '风险清单', departments: '部门和岗位', milestones: '阶段和过关条目', log: '决策日志', setup: '安装和设置', routing: '路由规则', AGENTS: '给执行者的规矩（AGENTS）', MIGRATION: '迁移记录（MIGRATION）' };
+const libLabel = f => { const b = libBase(f.path); return /^readme$/i.test(b) && libDir(f.path) ? '目录和说明' : LIB_NAMES[b] || raw(b); };
+const libDirName = dir => { const d = LIB_DIRS.find(x => x[0] === dir); return d ? d[1] : raw(dir); };
+function libLoad(p, force) {
+  const L = LIB[p.id] || (LIB[p.id] = { at: 0, files: [], dirs: new Set(), loading: false, err: '' });
+  if (L.loading || !token() || (!force && L.at && Date.now() - L.at < 120000)) return L;
+  L.loading = true;
+  api('GET', '/repos/' + p.repo + '/git/trees/HEAD?recursive=1').then(j => {
+    const tree = objs(j && j.tree);
+    L.files = tree.filter(x => x.type === 'blob' && /\.md$/i.test(str(x.path))).map(x => ({ path: x.path, sha: x.sha, size: num(x.size) }));
+    L.dirs = new Set(tree.filter(x => x.type === 'tree').map(x => x.path));
+    L.err = j && j.truncated ? '仓库文件太多，目录没读全。' : ''; L.at = Date.now();
+  }).catch(e => { L.err = e.message; L.at = Date.now() - 100000; }).then(() => { L.loading = false; paint(); });
+  return L;
+}
+function libDoc(p, f) {
+  const D = LIBDOC[f.sha] || (LIBDOC[f.sha] = { text: null, loading: false, err: '', at: 0 });
+  if (D.text != null || D.loading || D.err) return D;
+  D.loading = true;
+  api('GET', '/repos/' + p.repo + '/git/blobs/' + f.sha).then(j => { D.text = b64d(str(j && j.content)); }).catch(e => { D.err = e.message; }).then(() => { D.loading = false; paint(); });
+  return D;
+}
+function libSections(L) {
+  const by = {}, out = [];
+  for (const f of L.files) (by[libDir(f.path)] || (by[libDir(f.path)] = [])).push(f);
+  const key = f => (/^(readme|project)$/i.test(libBase(f.path)) ? '0 ' : '1 ') + libBase(f.path);   // 说明和概况排最前
+  for (const [dir] of LIB_DIRS) if (by[dir]) { out.push({ dir, main: true, files: by[dir] }); delete by[dir]; }
+  for (const dir of Object.keys(by).sort()) out.push({ dir, main: false, files: by[dir] });
+  for (const s of out) s.files.sort((a, b) => key(a).localeCompare(key(b), 'zh', { numeric: true }));
+  return out;
+}
+// 文档里的链接：别的文档在面板里打开；仓库里别的文件去 GitHub 看；外面的网址开新页
+function libLink(p, L, base, url) {
+  url = str(url).trim();
+  if (/^https:\/\//i.test(url)) return { href: url, target: '_blank', rel: 'noopener' };
+  if (!url || /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('#') || url.startsWith('//')) return null;
+  let pth = url.split('#')[0].split('?')[0]; try { pth = decodeURIComponent(pth); } catch (e) { /* 原样用 */ }
+  const st = pth.startsWith('/') ? [] : base.split('/').slice(0, -1);
+  for (const x of pth.split('/')) { if (!x || x === '.') continue; if (x === '..') st.pop(); else st.push(x); }
+  const full = st.join('/'), has = x => L.files.some(f => f.path === x);
+  if (has(full)) return { href: libHref(full) };
+  const isDir = !full || L.dirs.has(full), readme = (full ? full + '/' : '') + 'README.md';
+  if (isDir && has(readme)) return { href: libHref(readme) };
+  const inDir = isDir && full ? L.files.filter(f => libDir(f.path) === full).map(f => f.path).sort() : [];
+  if (inDir.length) return { href: libHref(inDir[0]) };   // 没有说明文件的文件夹，打开里面第一篇
+  return { href: 'https://github.com/' + p.repo + '/' + (isDir ? 'tree' : 'blob') + '/HEAD/' + libEnc(full), target: '_blank', rel: 'noopener' };
+}
+function libDocPane(p, L, f) {
+  const D = libDoc(p, f);
+  const ask = () => {
+    const old = str(U.draft['cmp-text']).trim();
+    U.draft['cmp-text'] = (old ? old + '\n' : '') + (LANG === 'en' ? 'Read ' + f.path + ' first, then: ' : '先读 ' + f.path + '，然后：');
+    go('home', '', () => setTimeout(() => { const ta = $('#cmp-text'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 80));
+  };
+  const head = h('div.lib-top',
+    h('a.linkish.lib-back', { href: '#library' }, '‹ 资料目录'),
+    h('span.crumb', libDirName(libDir(f.path)), ' › ', libLabel(f)),
+    h('span.sp'),
+    btn([icon('send'), '就这篇派活'], ask, 'sm', { title: '回到工作台，派活框里先写上这篇文档的位置' }),
+    h('a.btn.sm', { href: 'https://github.com/' + p.repo + '/blob/HEAD/' + libEnc(f.path), target: '_blank', rel: 'noopener' }, icon('ext'), '在 GitHub 打开'));
+  let body;
+  if (D.text != null) {
+    if (!D.node || D.key !== f.path + '@' + L.at) {
+      D.node = h('article.doc', mdBlocks(D.text, { link: u => libLink(p, L, f.path, u) })); D.key = f.path + '@' + L.at;
+      // 文档里用代码样式写的路径（比如 `docs/risks.md`、`playtests/`），认得的也做成能点的
+      for (const c of D.node.querySelectorAll('code')) {
+        if (c.closest('pre') || c.closest('a')) continue;
+        const a = libLink(p, L, '', c.textContent.trim().replace(/\/+$/, ''));
+        if (a && a.href.startsWith('#library/')) { const el = h('a', a); c.replaceWith(el); el.append(c); }
+      }
+    }
+    body = D.node;
+  } else if (D.err) body = h('div.empty', '这篇没读出来：', raw(D.err), ' ', btn('重试', () => { D.err = ''; paint(); }, 'sm'));
+  else body = h('div.empty', '正在读这一篇…');
+  return h('section.card.lib-doc', head, body);
+}
+function viewLibrary() {
+  const p = libProj();
+  if (!token()) return h('div.page', h('section.card', h('h3', '连上 GitHub 之后，这里能看项目仓库里的全部文档'),
+    h('p.tx2', { style: { margin: '8px 0 12px' } }, '设计文档、试玩记录、交接、风险、岗位分工、决策记录，都按文件夹列在这里，点开就能读，不用去 GitHub 翻。'), btn('连接 GitHub', openConnect, 'pri')));
+  if (!p) return h('div.page', h('div.empty', S.ready ? '还没有项目。' : '正在读…'));
+  const L = libLoad(p), secs = libSections(L), q = U.lib.q.trim().toLowerCase();
+  const at = x => L.files.find(f => f.path === x) || null;
+  const cur = U.lib.path ? at(U.lib.path) : at('docs/project.md') || at('README.md') || L.files[0] || null;
+  const list = h('aside.lib-list',
+    h('input#libq.inp', { type: 'search', placeholder: '搜文件名', value: U.lib.q, oninput: e => { U.lib.q = e.target.value; paint(); } }),
+    L.err ? h('div.hint.warn', '目录没读出来：', raw(L.err), ' ', btn('重试', () => { libLoad(p, true); paint(); }, 'sm')) : null,
+    !L.files.length ? h('div.empty', L.loading || !L.at ? '正在读目录…' : '这个仓库里还没有文档。') : null,
+    secs.map(s => {
+      const fs = s.files.filter(f => !q || f.path.toLowerCase().includes(q));
+      if (!fs.length) return null;
+      const open = q ? true : U.lib.open[s.dir] != null ? U.lib.open[s.dir] : s.main || !!(cur && libDir(cur.path) === s.dir);
+      return h('section.lib-sec',
+        h('button.lib-h', { type: 'button', 'aria-expanded': String(open), onclick: () => { U.lib.open[s.dir] = !open; paint(); } }, icon(open ? 'down' : 'chev'), h('b', libDirName(s.dir)), h('span.cnt', String(fs.length))),
+        open ? h('div.lib-files', fs.map(f => h('a' + (cur && cur.path === f.path ? '.on' : ''), { href: libHref(f.path) }, libLabel(f)))) : null);
+    }),
+    q && !secs.some(s => s.files.some(f => f.path.toLowerCase().includes(q))) ? h('div.empty', '没有文件名里带这几个字的文档。') : null);
+  const doc = cur ? libDocPane(p, L, cur)
+    : h('section.card.lib-doc', h('div.empty', U.lib.path && L.at && !L.loading ? ['仓库里没有这一篇：', raw(U.lib.path)] : '正在读…'));
+  return h('div.page.lib' + (U.lib.path ? '.has-doc' : ''), list, doc);
+}
+
 // ---------- 90_main ----------
 // 页面清单、左栏和手机底栏的导航、重画、启动
 const VIEWS = {
@@ -2007,11 +2333,12 @@ const VIEWS = {
   tasks: { label: '任务', icon: 'board', render: viewTasks, sub: () => '全部任务卡。等你验收的在最上面',
     tool: () => btn([icon('plus'), '新任务卡'], () => openTask(null), 'sm'), badge: () => S.tasks.filter(t => inProj(t) && waitsHH(t)).length },
   decisions: { label: '决策', icon: 'decisions', render: viewDecisions, sub: () => '要你定的事，和花钱、对外、改方向、不可逆的待批事项', badge: () => S.decisions.filter(d => inProj(d) && waitsYou(d)).length },
+  library: { label: '资料', icon: 'book', render: viewLibrary, sub: () => '设计文档、试玩记录、交接、风险、决策记录：仓库里的文档都在这里看' },
   team: { label: '岗位', icon: 'team', render: viewTeam, sub: () => '组织图、各岗位用的模型、路由规则' },
   models: { label: '模型', icon: 'models', render: viewModels, sub: () => 'Claude、ChatGPT、Kimi 各有哪些模型，每条路接没接通' },
   settings: { label: '设置', icon: 'gear', render: viewSettings, sub: () => 'GitHub 连接、本地面板、外观、怎么用' },
 };
-const TABBAR = ['home', 'tasks', 'decisions', 'models', 'settings'];
+const TABBAR = ['home', 'tasks', 'decisions', 'library', 'settings'];   // 手机底栏放五个；岗位和模型从左上角的菜单进
 
 function buildNav() {
   const nav = $('#nav'), bar = $('#tabbar');
@@ -2032,7 +2359,7 @@ function paintNav() {
 }
 function paintBanner() {
   const el = $('#banner');
-  const msg = !token() ? ['', LOCAL ? (RUN.ok ? '本地执行器没有找到 GitHub 令牌。连上之后，这里显示的就是仓库里真实的任务卡。' : '正在连本地执行器…') : '还没连接 GitHub。连上之后，这里显示的就是各仓库里真实的任务卡和决策。', btn('连接 GitHub', openConnect, 'sm pri')]
+  const msg = !token() ? ['', LOCAL ? (RUN.ok ? '本地执行器没有找到 GitHub 令牌。连上之后，这里显示的就是仓库里真实的任务卡。' : '正在连本地执行器…') : '还没连接 GitHub，所以现在看不到项目、任务和资料，也派不了活。连上之后，这里就是各仓库里真实的内容。', btn('连接 GitHub', openConnect, 'sm pri')]
     : S.err ? ['bad', '读 GitHub 出错：' + S.err, btn('重试', () => loadAll(), 'sm')]
       : S.missing.length ? ['', '工作室文件还没合并进 main（' + S.missing.join('、') + '），有些部分暂时用默认值。', null]
         : null;
@@ -2058,12 +2385,16 @@ function render() {
   try { out = v.render(); }
   catch (e) { console.error(e); out = h('div.card', h('h3', '这一页没画出来'), h('p.tx2', { style: { margin: '6px 0' } }, '把下面这行原样告诉 Claude：'), h('pre.mono', U.view + ' · ' + String((e && e.message) || e))); }
   view.replaceChildren(); add(view, Array.isArray(out) ? out : [out]);
-  view.scrollTop = same ? top : 0;
+  view.scrollTop = same && !U.resetScroll ? top : 0; U.resetScroll = false;
   sheetSync();
   lastView = U.view;
   if (keep) {
     const n = document.getElementById(keep.id);
     if (n) { n.focus({ preventScroll: true }); try { if (keep.s != null) n.setSelectionRange(keep.s, keep.e); } catch (e) { /* 这种输入框不支持 */ } }
+  }
+  // 进到工作台时，光标直接落在派活框里（手机上不这么做，免得一进来就弹出键盘）
+  if (!same && U.view === 'home' && !keep && !U.sheet && !$('#palwrap') && window.matchMedia && matchMedia('(min-width: 821px) and (pointer: fine)').matches) {
+    const ta = $('#cmp-text'); if (ta) ta.focus({ preventScroll: true });
   }
   if (U.jump) {
     const n = document.getElementById(U.jump); U.jump = '';
@@ -2072,8 +2403,11 @@ function render() {
 }
 
 function route() {
-  const k = location.hash.replace(/^#/, '');
+  // 井号后面第一段是哪一页；资料页后面还跟着文档的路径，比如 #library/docs/risks.md
+  const hash = location.hash.replace(/^#/, ''), cut = hash.indexOf('/'), k = cut < 0 ? hash : hash.slice(0, cut);
+  let rest = cut < 0 ? '' : hash.slice(cut + 1); try { rest = decodeURIComponent(rest); } catch (e) { /* 原样用 */ }
   U.view = VIEWS[k] ? k : k === 'overview' ? 'home' : k === 'roster' ? 'team' : 'home';
+  if (U.view === 'library' && U.lib.path !== rest) { U.lib.path = rest; U.resetScroll = true; }
   if (U.sheet) closeSheet(true);
   $('#app').classList.remove('menu-open');
   paint();
