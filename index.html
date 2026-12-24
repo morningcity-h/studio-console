@@ -801,7 +801,7 @@ const I18N_EN = {
   '查不到登录状态：没登录的话第一次派活会失败，卡上会写原因': 'Sign-in status unknown: if it is not signed in, the first dispatch fails and the card says why',
 
   // —— 工作台 ——
-  '在 Claude 应用里看': 'Watch in the Claude app', '在 ChatGPT 应用里看': 'Watch in the ChatGPT app', '在 Kimi Code 里看': 'Watch in Kimi Code', '实时画面': 'Live view', '实时画面 ›': 'Live view ›', 'GitHub 实时日志': 'GitHub live log',
+  '在 Claude 应用里看': 'Watch in the Claude app', '在 ChatGPT 应用里看': 'Watch in the ChatGPT app', '在 Kimi Code 里看': 'Watch in Kimi Code', '实时画面': 'Live view', '全过程': 'Full replay', '实时画面 ›': 'Live view ›', 'GitHub 实时日志': 'GitHub live log',
   '还没连接 GitHub，现在派不出去。': 'GitHub is not connected, so nothing can be dispatched yet.', '连接 GitHub': 'Connect GitHub', '连接 GitHub ›': 'Connect GitHub ›',
   '提醒：': 'Note:', '卡会先排着，接通后再点一次派活。': 'The card will wait in the queue. Dispatch again once the route is set up.',
   '电脑那边现在接不了：': 'The PC cannot take it right now:', '。卡会先排着，等它上线自动开工。': '. The card will wait and start automatically when the PC is back online.',
@@ -810,10 +810,10 @@ const I18N_EN = {
   '可以在 GitHub 的实时日志里看每一步': 'You can follow each step in the GitHub live log',
   '会话出现在 Claude 应用里，能实时看它想什么、做到哪': 'The session shows up in the Claude app, where you can watch its thinking and progress live',
   '含谜底': 'Has answers',
-  '会话出现在 Claude 应用的 Code 里，电脑和手机上都能实时看它想什么、做到哪，也能插话': 'The session shows up under Code in the Claude app; watch its thinking and progress live on PC or phone, and step in if you want',
+  '会话出现在 Claude 应用的 Code 里，归在这款游戏的仓库名下，做完也留着；电脑和手机上都能实时看它想什么、做到哪，也能插话': 'The session shows up under Code in the Claude app, grouped under this game\'s repository, and stays there when it is done; watch its thinking and progress live on PC or phone, and step in if you want',
   '手机上看卡上的进度，在家里电脑上能实时看': 'On the phone, follow the progress on the card; watch it live on your home PC',
-  '先开着 Kimi Code 桌面版，就能在里面实时看；没开就看“实时画面”': 'Keep Kimi Code open on the PC to watch it live there; otherwise use the live view',
-  'ChatGPT 应用的“最近”里会有它，但不会自己往下走；实时看用“实时画面”': 'It is listed under Recents in the ChatGPT app, but does not advance by itself there; use the live view to watch it live',
+  '开着 Kimi Code 桌面版，就能在它左边这款游戏的项目里实时看；没开就看“实时画面”，做完后那个项目里也有': 'Keep Kimi Code open on the PC to watch it live in this game\'s project; otherwise use the live view, and it will be in that project once it is done',
+  'ChatGPT 应用里这款游戏的项目下面会有它（项目页还没建时先在“最近”里），但不会自己往下走；实时看用“实时画面”': 'It is listed under this game\'s project in the ChatGPT app (under Recents until that project exists), but does not advance by itself there; use the live view to watch it live',
   '在“实时画面”里实时看': 'Watch it live in the live view',
   '在下面的框里写一句话就能派。面板会': 'Write one sentence in the box below to dispatch. The panel will',
   '，交给你选的模型去做，做完交回来等你验收。': ', hand it to the model you pick, and bring the result back for your review.',
@@ -3003,7 +3003,7 @@ function jobLinks(j) {
   if (/^https:\/\/claude\.ai\//.test(se)) out.push([se, '在 Claude 应用里看']);
   if (/^https:\/\/github\.com\//.test(str(j.run))) out.push([j.run, 'GitHub 实时日志']);
   if (!PHONE && app && /^[\w-]+$/.test(th)) out.push([app[0] + th, app[1]]);
-  if (!PHONE && id && (ACTIVE.includes(j.st) || rj.id)) out.push([liveUrl(id), '实时画面']);
+  if (!PHONE && id && (ACTIVE.includes(j.st) || rj.id)) out.push([liveUrl(id), ACTIVE.includes(j.st) ? '实时画面' : '全过程']);
   return out;
 }
 // 解谜的游戏（projects.json 里写了 answers）：过程里会有谜底。不遮，标出来，HH 自己决定看不看（HH 2026-12-24）
@@ -3013,10 +3013,10 @@ const linkBtn = ([href, label], cls) => h('a.btn.sm' + (cls || ''), Object.assig
 function watchLine(vid, rid, pid) {
   if (rid === 'gh') return '可以在 GitHub 的实时日志里看每一步';
   if (rid === 'cloud') return '会话出现在 Claude 应用里，能实时看它想什么、做到哪';
-  if (rid === 'local' && vid === 'claude') return '会话出现在 Claude 应用的 Code 里，电脑和手机上都能实时看它想什么、做到哪，也能插话';
+  if (rid === 'local' && vid === 'claude') return '会话出现在 Claude 应用的 Code 里，归在这款游戏的仓库名下，做完也留着；电脑和手机上都能实时看它想什么、做到哪，也能插话';
   if (PHONE) return '手机上看卡上的进度，在家里电脑上能实时看';
-  if (rid === 'local' && vid === 'kimi' && runnerState().clis.kimiApp) return '先开着 Kimi Code 桌面版，就能在里面实时看；没开就看“实时画面”';
-  if (rid === 'local' && vid === 'chatgpt') return 'ChatGPT 应用的“最近”里会有它，但不会自己往下走；实时看用“实时画面”';
+  if (rid === 'local' && vid === 'kimi' && runnerState().clis.kimiApp) return '开着 Kimi Code 桌面版，就能在它左边这款游戏的项目里实时看；没开就看“实时画面”，做完后那个项目里也有';
+  if (rid === 'local' && vid === 'chatgpt') return 'ChatGPT 应用里这款游戏的项目下面会有它（项目页还没建时先在“最近”里），但不会自己往下走；实时看用“实时画面”';
   return '在“实时画面”里实时看';
 }
 
