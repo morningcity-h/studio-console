@@ -123,7 +123,7 @@ a{color:var(--acc)}
 .sec h3{font-size:14px;font-weight:650}
 .sec .cnt{color:var(--tx3);font-size:12.5px}
 .sec .more{margin-left:auto;font-size:12.5px;color:var(--tx3);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
-.sec .more:hover{color:var(--acc)}
+.sec .more:hover{color:var(--acc)} .sec .more.nx{margin-left:14px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
 .stack{display:flex;flex-direction:column;gap:18px;min-width:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-weight:550;font-size:13.5px;white-space:nowrap;color:var(--tx)}
@@ -219,7 +219,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .jmain .t b:hover{color:var(--acc)}
 .jmeta{color:var(--tx3);font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
 .jstep{margin-top:6px;font:12.5px/1.5 var(--mono);color:var(--tx2);background:var(--sunk);border-radius:8px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.jacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:250px}
 .vgrid{display:flex;flex-direction:column;gap:12px}
 .vcard{border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px}
 .vhead{display:flex;align-items:center;gap:10px}
@@ -235,17 +235,8 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .ev{display:grid;grid-template-columns:52px 18px minmax(0,1fr);gap:6px;align-items:start;padding:5px 4px;border-radius:7px}
 .ev:hover{background:var(--hover)}
 .ev .tm{font:11.5px var(--mono);color:var(--tx3);padding-top:2px}
-.ev .k{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;margin-top:1px;background:var(--sunk);color:var(--tx3)}
-.ev.tool .k{background:var(--info-bg);color:var(--info)}
-.ev.say .k{background:var(--acc-bg);color:var(--acc)}
-.ev.err .k{background:var(--bad-bg);color:var(--bad)}
-.ev.done .k{background:var(--ok-bg);color:var(--ok)}
-.ev.think .x{color:var(--tx3);font-style:italic}
-.ev.err .x{color:var(--bad)}
-.ev.tool .x{font-family:var(--mono);font-size:12.5px}
-.ev .x{white-space:pre-wrap;word-break:break-word}
-.ev details summary{cursor:pointer;color:var(--tx3);font-size:12px}
-.ev pre{white-space:pre-wrap;word-break:break-word;font:12px var(--mono);background:var(--sunk);padding:8px;border-radius:8px;margin:4px 0 0;max-height:260px;overflow:auto}
+.ev .k{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;margin-top:1px;background:var(--info-bg);color:var(--info)}
+.ev .x{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12.5px}
 
 /* —— 任务 —— */
 .tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -508,7 +499,7 @@ a.row{text-decoration:none}
   .cmp-go .btn{width:100%}
   .kpi b{font-size:20px}
   .job{flex-wrap:wrap}
-  .jacts{width:100%;justify-content:flex-start;padding-left:42px}
+  .jacts{width:100%;max-width:none;justify-content:flex-start;padding-left:42px}
   #sheet{width:100%}
   #sheet > header{padding:12px 14px} #sheet .body{padding:14px} #sheet > footer{padding:10px 14px}
   .trow{padding:10px 12px;align-items:flex-start}
@@ -807,7 +798,7 @@ const I18N_EN = {
   '查不到登录状态：没登录的话第一次派活会失败，卡上会写原因': 'Sign-in status unknown: if it is not signed in, the first dispatch fails and the card says why',
 
   // —— 工作台 ——
-  '在 Claude 应用里看': 'Watch in the Claude app', 'GitHub 实时日志': 'GitHub live log',
+  '在 Claude 应用里看': 'Watch in the Claude app', '在 ChatGPT 应用里看': 'Watch in the ChatGPT app', '在 Kimi Code 里看': 'Watch in Kimi Code', '实时画面': 'Live view', '实时画面 ›': 'Live view ›', 'GitHub 实时日志': 'GitHub live log',
   '还没连接 GitHub，现在派不出去。': 'GitHub is not connected, so nothing can be dispatched yet.', '连接 GitHub': 'Connect GitHub', '连接 GitHub ›': 'Connect GitHub ›',
   '提醒：': 'Note:', '卡会先排着，接通后再点一次派活。': 'The card will wait in the queue. Dispatch again once the route is set up.',
   '电脑那边现在接不了：': 'The PC cannot take it right now:', '。卡会先排着，等它上线自动开工。': '. The card will wait and start automatically when the PC is back online.',
@@ -815,8 +806,12 @@ const I18N_EN = {
   '由模型自己定': 'Decided by the model', '新开一张任务卡': 'Open a new task card', '开一张新卡': 'open a new card',
   '可以在 GitHub 的实时日志里看每一步': 'You can follow each step in the GitHub live log',
   '会话出现在 Claude 应用里，能实时看它想什么、做到哪': 'The session shows up in the Claude app, where you can watch its thinking and progress live',
-  '能在这里实时看每一步': 'You can watch each step live here',
-  '能在电脑上的本地面板实时看每一步，手机上看卡上的进度': 'You can watch each step live in the local panel on the PC, or follow the progress on the card from your phone',
+  '这个项目有剧透，所以不进各家的应用，过程里只写它在做哪一类事': 'This project has spoilers, so it stays out of the vendor apps and the progress shows only what kind of step it is on',
+  '会话出现在 Claude 应用的 Code 里，电脑和手机上都能实时看它想什么、做到哪，也能插话': 'The session shows up under Code in the Claude app; watch its thinking and progress live on PC or phone, and step in if you want',
+  '手机上看卡上的进度，在家里电脑上能实时看': 'On the phone, follow the progress on the card; watch it live on your home PC',
+  '先开着 Kimi Code 桌面版，就能在里面实时看；没开就看“实时画面”': 'Keep Kimi Code open on the PC to watch it live there; otherwise use the live view',
+  'ChatGPT 应用的“最近”里会有它，但不会自己往下走；实时看用“实时画面”': 'It is listed under Recents in the ChatGPT app, but does not advance by itself there; use the live view to watch it live',
+  '在“实时画面”里实时看': 'Watch it live in the live view',
   '在下面的框里写一句话就能派。面板会': 'Write one sentence in the box below to dispatch. The panel will',
   '，交给你选的模型去做，做完交回来等你验收。': ', hand it to the model you pick, and bring the result back for your review.',
   '在这里写要做的事': 'Write what you want done here',
@@ -847,13 +842,14 @@ const I18N_EN = {
   '有一局试玩记录还没传上 GitHub，先留在这台设备上，过一阵再试。原因：': 'One play record has not reached GitHub yet. It stays on this device and will be retried later. Reason:',
   '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话。': 'Play is recorded automatically: from the start of a run until you close it, every action, what changed afterwards, how the pointer moved and the frame times of each phase are saved to the playtest-data branch of the project repository, one file per run, so there is nothing to copy by hand. Use "Mark this moment" at the top to flag anything that feels off, and add a note if you like.',
   '这件活': 'This job', '折算约 $': 'est. $', '停下': 'Stop',
-  '实时过程（本地执行器，每 1.5 秒刷新）': 'Live progress (local runner, refreshed every 1.5 s)',
+  '这个项目有剧透：过程里只写它在做哪一类事，不写内容。': 'This project has spoilers: the progress shows only what kind of step it is on, not the content.',
+  '实时的过程在家里电脑的“实时画面”里；Claude 的活在手机上也能实时看，点上面的按钮。': 'The live view is on your home PC. Claude jobs can also be watched live on the phone: use the button above.',
+  '想实时看它想什么、做什么，点上面的按钮（“实时画面”、ChatGPT 和 Kimi 的应用要在家里那台电脑上打开）。': 'To watch its thinking and steps live, use the buttons above (the live view and the ChatGPT and Kimi apps open only on your home PC).',
   '最近几步（卡上的进度评论，约 20 秒更新一次）': 'Latest steps (progress comment on the card, updated about every 20 s)',
   '过程': 'Progress', '还没开工。': 'Not started yet.', '这次运行没有留下进度。': 'This run left no progress.',
   '完整的每一步在 GitHub 的运行日志里（上面的按钮）。': 'Every step is in the GitHub run log (button above).',
   '这件活在 Claude 云端会话里做：点上面的按钮，到 Claude 应用（网页、桌面、手机都行）里实时看它想什么、做到哪一步，还能插话。': 'This job runs in a Claude cloud session: use the button above to open the Claude app (web, desktop or phone), watch its thinking and progress live, and step in if you want.',
-  '完整的每一步在家里电脑的本地面板里（电脑桌面上的“工作室总控（本地）”，即': 'Every step is in the local panel on the home PC (the "工作室总控（本地）" shortcut on its desktop, at',
-  '交接': 'Handover', '展开': 'Expand', '等第一步…': 'Waiting for the first step…',
+  '交接': 'Handover', 
   '做了什么': 'What was done', '证据': 'Evidence', '没做完': 'Not finished', '不同意与风险': 'Disagreements and risks', '要你做': 'Needs you', '下一步': 'Next step',
 
   // —— 任务 ——
@@ -922,7 +918,7 @@ const I18N_EN = {
   '这不像 Anthropic 的 API key（应该以 sk-ant- 开头）。': 'That does not look like an Anthropic API key (it should start with sk-ant-).',
   '保存 API key': 'Save API key', '删掉': 'Delete', '删掉 API key': 'Delete API key',
   '在家里的电脑上双击桌面的“工作室总控（本地）”（': 'On the home PC, double-click the "工作室总控（本地）" desktop shortcut (',
-  '）就是本地面板：和这里是同一个页面、同一份数据，另外能实时看每一步、停掉正在跑的活、存 API key。': ') to open the local panel: the same page and the same data as here, plus live step-by-step progress, stopping a running job and saving the API key.',
+  '）就是本地面板：和这里是同一个页面、同一份数据，另外能停掉正在跑的活、存 API key。': ') to open the local panel: the same page and the same data as here, plus stopping a running job and saving the API key.',
   '打开': 'Open', '应用': 'app', '试验': 'Experimental', '计费：': 'Billing:', '看过程：': 'Progress:', '模型清单（': 'Model list (', '个）': ')', '名字': 'ID',
   '规矩：': 'Ground rules:', '新出：': 'New:', '还没读到厂家的清单，先用核对过的底稿（studio/models.json）。': 'The vendor\'s list has not been read yet, so this is the checked base list (studio/models.json).',
   '模型清单自动跟上厂家。': 'The model list keeps up with the vendors.', '新出的直接进菜单，标“新”；账号里选不到的会拿掉。岗位用哪个模型不会自动改，出了新一代，“岗位”页会提示你。': 'New models go straight into the menus, marked New, and ones your account can no longer pick are removed. Roles never change model by themselves; the Roles page tells you when a newer generation is out.',
@@ -932,15 +928,15 @@ const I18N_EN = {
   '现在连着': 'Connected as', '（令牌由本地执行器提供）': '(token provided by the local runner)', '换令牌': 'Replace token', '重读': 'Reload',
   '两个面板': 'Two panels', '网页版（手机、任何电脑）': 'Web version (phone, any computer)', '你在这里': 'You are here', '本地版（家里的电脑）': 'Local version (home PC)',
   '· 由本地执行器提供，开机自动启动': '· served by the local runner, starts at login', '电脑在线': 'PC online',
-  '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多三样：实时看每一步、停掉正在跑的活、在这台电脑上保存 API key。': 'Both are the same page reading and writing the same GitHub data, so they always agree. The local version adds three things: live step-by-step progress, stopping a running job, and saving the API key on this PC.',
+  '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多两样：停掉正在跑的活、在这台电脑上保存 API key。': 'Both are the same page reading and writing the same GitHub data, so they always agree. The local version adds two things: stopping a running job, and saving the API key on this PC.',
   '外观': 'Appearance', '主题': 'Theme', '怎么用': 'How to use', '这次的操作记录': 'Actions in this session',
   '这次打开面板后还没做过操作。每一步都会写进 GitHub，这里列出写到了哪里。': 'No actions yet since you opened the panel. Every action is written to GitHub, and this list shows where.',
   '在工作台写一句话，选厂商、模型、思考强度和在哪跑，点“派出去”。面板会开一张任务卡、写上派活评论、挂上门铃标签。': 'On the Workbench, write one sentence, pick the vendor, model, effort and where to run, then click "Send". The panel opens a task card, writes the dispatch comment and adds the doorbell label.',
-  '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，本地面板里能实时看每一步。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。': '"GitHub cloud": runs even when the PC is off; follow it via "GitHub live log". "Your PC": uses the subscriptions signed in on your PC, and the local panel shows each step live. "Claude cloud session": watch its thinking live in the Claude app and step in if you want (experimental).',
+  '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，在“实时画面”里实时看，Claude 的活在 Claude 应用里也能看。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。': '"GitHub cloud": runs even when the PC is off; follow it via "GitHub live log". "Your PC": uses the subscriptions signed in on your PC; watch it in the live view, and Claude jobs in the Claude app too. "Claude cloud session": watch its thinking live in the Claude app and step in if you want (experimental).',
   '已有的任务卡：点开，在“派给哪一家模型”里选好，点“派出去”。': 'For an existing task card: open it, choose under "Which model to dispatch to", then click "Send".',
   '看进度': 'Follow progress',
   '工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。': '"Working now" on the Workbench lists which card each model is on, the step it has reached and what it is doing, updated about every 20 seconds.',
-  '点“看过程”看最近几步；在本地面板里是完整的实时过程。': 'Click "View progress" for the latest steps. The local panel shows the full live progress.',
+  '点“看过程”看最近几步。想实时看它想什么、说什么、做什么，点那件活上“在 Claude 应用里看”这类按钮；在家里电脑上还有“实时画面”，几件活并排着看。': 'Click "View progress" for the latest steps. To watch its thinking, words and steps live, use the job\'s "Watch in the Claude app" (or similar) button; on the home PC there is also a live view with several jobs side by side.',
   '交回的活出现在“等你处理”。点开看交接和 PR，可以先试玩这个分支，再“验收通过并合并”，或者写原因“退回重做”。': 'Work that is handed back shows up under "Waiting on you". Open it to read the handover and the PR. You can play that branch first, then "Accept and merge", or write a reason and "Send back".',
   '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。': 'For anything that spends money, goes public, changes direction or cannot be undone, the agent stops and waits for your approval on the Decisions page.',
   '这不像 GitHub 令牌：应该以 github_pat_ 开头。': 'That does not look like a GitHub token: it should start with github_pat_.',
@@ -1311,7 +1307,7 @@ function toTask(p, iss, cs) {
     if (m && m.kind === 'start') { t.jobs.push(Object.assign({ st: 'running', steps: [], n: 0, now: '', task: t.id, proj: p.id }, m, { at: m.at || c.created_at })); continue; }
     if (m && m.kind === 'progress') {
       let j = jobOf(m.run); if (!j) { j = Object.assign({ task: t.id, proj: p.id, at: m.started || c.created_at, steps: [] }, m); t.jobs.push(j); }
-      Object.assign(j, { n: num(m.n), now: m.now || j.now, seen: m.at || c.updated_at, session: m.session || j.session || '', host: m.host || j.host });
+      Object.assign(j, { n: num(m.n), now: m.now || j.now, seen: m.at || c.updated_at, session: m.session || j.session || '', thread: m.thread || j.thread || '', app: m.app || j.app || '', host: m.host || j.host });
       if (m.st && m.st !== 'running') j.st = m.st === 'handed' ? 'handed' : j.st === 'running' ? m.st : j.st;
       j.steps = str(c.body).split('\n').filter(x => /^- \d\d:\d\d /.test(x)).map(x => ({ t: x.slice(2, 7), x: x.slice(8) }));
       continue;
@@ -1862,7 +1858,7 @@ async function claudeRefresh() {
 
 // ---------- 15_live ----------
 // 本地执行器（家里电脑上的 studio_runner.py）：面板从 http://127.0.0.1:<端口>（默认 18765）打开时，就是“本地面板”，
-// 能直接看每一步的实时过程、停掉正在跑的活、把 GitHub 令牌和 API key 交给执行器保存在这台电脑上。
+// 能停掉正在跑的活、把 GitHub 令牌和 API key 交给执行器保存在这台电脑上。它想什么、做什么不在面板里画，在执行器自带的实时画面里（runner/live.html）。
 // 从 GitHub Pages（手机）打开时，执行器在不在线、在做什么，靠它每分钟写到 GitHub 的心跳卡。
 const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && /^https?:$/.test(location.protocol);
 const WEB_URL = 'https://morningcity-h.github.io/studio-console/';   // 网页版，手机上装成应用的也是它
@@ -1874,7 +1870,7 @@ const STANDALONE = navigator.standalone === true || !!(window.matchMedia && matc
 const PHONE = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) && Math.min(screen.width, screen.height) < 600;
 // 本地面板的地址：在本地面板里就是当前地址；在手机上看，用执行器心跳里报的端口
 const localUrl = () => (LOCAL ? location.origin : 'http://127.0.0.1:' + ((S.runners && S.runners[0] && S.runners[0].port) || 18765));
-const RUN = { base: LOCAL ? '' : null, ok: false, info: null, at: 0, err: '', watching: null, events: {}, after: {}, timer: 0 };
+const RUN = { base: LOCAL ? '' : null, ok: false, info: null, at: 0, err: '' };
 
 async function rfetch(path, opt) {
   if (RUN.base == null) throw new Error('不是本地面板');
@@ -1915,23 +1911,6 @@ async function cancelLocal(j) {
   try { await rfetch('/api/jobs/' + id + '/cancel', { method: 'POST', body: {} }); toast('已经叫它停下。卡上会写明是你停的。'); pingRunner(); }
   catch (e) { toast('没停下：' + e.message, 1); }
 }
-// 看实时过程：每 1.5 秒取一次新事件，抽屉关了就停
-async function pollEvents(id) {
-  if (RUN.watching !== id) return;
-  try {
-    const j = await rfetch('/api/jobs/' + id + '?after=' + (RUN.after[id] == null ? -1 : RUN.after[id]));
-    const list = RUN.events[id] = (RUN.events[id] || []).concat(arr(j.events));
-    if (list.length) RUN.after[id] = list[list.length - 1].i;
-    const was = RUN.live && RUN.live.id === id ? RUN.live.st : '';
-    RUN.live = j.job;
-    if (arr(j.events).length || !RUN.liveOnce) { RUN.liveOnce = true; liveRedraw(); }
-    // 刚做完：重读一遍台账，卡片和抽屉顶上的状态跟着变
-    if (was && j.job && was !== j.job.st && !['running', 'queued'].includes(j.job.st)) { pingRunner(); setTimeout(loadAll, 1500); }
-  } catch (e) { /* 执行器暂时连不上，下一轮再试 */ }
-  if (RUN.watching === id) RUN.timer = setTimeout(() => pollEvents(id), 1500);
-}
-function watchLocal(id) { stopWatch(); RUN.watching = id; RUN.liveOnce = false; pollEvents(id); }
-function stopWatch() { RUN.watching = null; clearTimeout(RUN.timer); }
 
 // 这台电脑（或手机上看到的那台电脑）的执行器现在怎样
 function runnerState() {
@@ -2074,7 +2053,7 @@ function openSheet(build, ref) {
   const again = U.refreshing;
   if (!again && U.sheet && U.sheetDirty && !U.sheetWarned) { U.sheetWarned = true; toast('右边这一条还没保存。再点一次就放弃改动。', 1); return; }
   const sh = $('#sheet'), body0 = again && sh.querySelector('.body'), top0 = body0 ? body0.scrollTop : 0;
-  if (!again) { U.back = document.activeElement; stopWatch(); }
+  if (!again) U.back = document.activeElement;
   U.sheet = build; U.sheetDirty = false; U.sheetWarned = false;
   U.sheetRef = ref || null; U.sheetSig = ref ? JSON.stringify(ref.get() || null) : ''; U.open = ref ? ref.key : '';
   sh.replaceChildren(...build());
@@ -2088,7 +2067,6 @@ function openSheet(build, ref) {
 function closeSheet(force) {
   if (!U.sheet) return;
   if (!force && U.sheetDirty && !U.sheetWarned) { U.sheetWarned = true; toast('还没保存。再关一次就放弃改动。', 1); return; }
-  stopWatch();
   $('#sheetwrap').hidden = true; $('#sheet').replaceChildren(); U.sheet = null; U.sheetRef = null; U.sheetSig = ''; U.open = '';
   if (U.back && document.contains(U.back)) U.back.focus();
   paint();
@@ -3014,10 +2992,29 @@ const ACTIVE = ['running', 'queued', 'handed'];
 const JST = { running: ['进行中', 'info'], queued: ['等开工', 'warn'], handed: ['云端会话中', 'info'], done: ['交回了', 'ok'], failed: ['失败', 'bad'], stale: ['可能中断了', 'mute'], cancelled: ['已停止', 'mute'] };
 const jobsIn = () => S.jobs.filter(j => inProj(j));
 const activeJobs = () => jobsIn().filter(j => ACTIVE.includes(j.st));
-function jobLink(j) {
-  if (j.session) return { href: j.session, label: '在 Claude 应用里看' };
-  if (/^https:\/\/github\.com\//.test(str(j.run))) return { href: j.run, label: 'GitHub 实时日志' };
-  return null;
+// 一件活在哪看：接活那一家的应用、GitHub 的日志、执行器自带的实时画面（runner/live.html）。
+// 面板自己不显示模型想的内容，只给入口。ChatGPT、Kimi 的应用和实时画面只在家里电脑上打得开，手机上不列
+const APP_AT = { chatgpt: ['codex://threads/', '在 ChatGPT 应用里看'], kimi: ['kimi-code://sessions/', '在 Kimi Code 里看'] };
+const liveUrl = id => localUrl() + '/live' + (id ? '#' + id : '');
+function jobLinks(j) {
+  const rj = runnerJob(j) || {}, se = str(rj.session || j.session), app = APP_AT[rj.app || j.app], th = str(rj.thread || j.thread), id = localId(j), out = [];
+  if (/^https:\/\/claude\.ai\//.test(se)) out.push([se, '在 Claude 应用里看']);
+  if (/^https:\/\/github\.com\//.test(str(j.run))) out.push([j.run, 'GitHub 实时日志']);
+  if (!PHONE && app && /^[\w-]+$/.test(th)) out.push([app[0] + th, app[1]]);
+  if (!PHONE && id && (ACTIVE.includes(j.st) || rj.id)) out.push([liveUrl(id), '实时画面']);
+  return out;
+}
+const linkBtn = ([href, label], cls) => h('a.btn.sm' + (cls || ''), Object.assign({ href }, /^http/.test(href) ? { target: '_blank', rel: 'noopener' } : null), icon('ext'), label);
+// 派出去以后在哪看它干活：派活框和模型页用同一句
+function watchLine(vid, rid, pid) {
+  if (rid === 'gh') return '可以在 GitHub 的实时日志里看每一步';
+  if (rid === 'cloud') return '会话出现在 Claude 应用里，能实时看它想什么、做到哪';
+  if ((projOf(pid) || {}).spoiler) return '这个项目有剧透，所以不进各家的应用，过程里只写它在做哪一类事';
+  if (rid === 'local' && vid === 'claude') return '会话出现在 Claude 应用的 Code 里，电脑和手机上都能实时看它想什么、做到哪，也能插话';
+  if (PHONE) return '手机上看卡上的进度，在家里电脑上能实时看';
+  if (rid === 'local' && vid === 'kimi' && runnerState().clis.kimiApp) return '先开着 Kimi Code 桌面版，就能在里面实时看；没开就看“实时画面”';
+  if (rid === 'local' && vid === 'chatgpt') return 'ChatGPT 应用的“最近”里会有它，但不会自己往下走；实时看用“实时画面”';
+  return '在“实时画面”里实时看';
 }
 
 // —— 派活框 ——
@@ -3070,7 +3067,6 @@ function composer() {
   const open = S.tasks.filter(t => t.proj === f.proj && t.st !== 'done' && t.st !== 'parked').sort((a, b) => b.no - a.no);
   const tsel = fsel(f, 'task', [['', '新开一张任务卡']].concat(open.slice(0, 60).map(t => [t.id, t.code + ' ' + t.title.slice(0, 30)])), () => redraw(), Object.assign({ id: 'cmp-task' }, ND));
   const where = f.task ? '写到 ' + (taskById(f.task) || {}).code + ' 上' : p ? '在' + p.name + '开一张新卡' : '开一张新卡';
-  const watch = f.route === 'gh' ? '可以在 GitHub 的实时日志里看每一步' : f.route === 'cloud' ? '会话出现在 Claude 应用里，能实时看它想什么、做到哪' : LOCAL ? '能在这里实时看每一步' : '能在电脑上的本地面板实时看每一步，手机上看卡上的进度';
   const bill = obj(routeOf(f.route).bill)[f.vendor] || '';
   return h('section.card.composer',
     h('div.cmp-top', h('h2', icon('send'), '派活'), h('p', '在下面的框里写一句话就能派。面板会' + where + '，交给你选的模型去做，做完交回来等你验收。')),
@@ -3082,14 +3078,14 @@ function composer() {
       fld('厂商', vsel), fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), h('label.fld.widem', h('span', '在哪跑'), rsel), h('label.fld.wide', h('span', '挂到'), tsel),
       h('div.cmp-go', btn([icon('send'), '派出去'], send, 'pri lg'), h('small.muted', 'Ctrl + Enter'))),
     !token() ? h('div.cmp-hint', chip('没连 GitHub', 'bad', true), h('span', '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。'), h('button.linkish', { type: 'button', onclick: openConnect }, '连接 GitHub ›'))
-    : h('div.cmp-hint', chip(rs.label, rs.tone, true), h('span', pickLine({ vendor: f.vendor, model: f.model, effort: f.effort, route: f.route }) + (bill ? '，计入' + bill : '') + '。' + watch + '。' + (rs.ok ? '' : ' ' + rs.hint)),
+    : h('div.cmp-hint', chip(rs.label, rs.tone, true), h('span', pickLine({ vendor: f.vendor, model: f.model, effort: f.effort, route: f.route }) + (bill ? '，计入' + bill : '') + '。' + watchLine(f.vendor, f.route, f.proj) + '。' + (rs.ok ? '' : ' ' + rs.hint)),
       !rs.ok ? h('a.linkish', { href: '#models' }, '怎么接通 ›') : null));
 }
 
 // —— 谁在干活 ——
 function jobRow(j, o) {
   o = o || {};
-  const t = taskById(j.task) || {}, js = JST[j.st] || [j.st, 'mute'], ln = jobLink(j), rj = runnerJob(j);
+  const t = taskById(j.task) || {}, js = JST[j.st] || [j.st, 'mute'], rj = runnerJob(j);
   const now = (rj && rj.now) || j.now || (j.steps && j.steps.length ? j.steps[j.steps.length - 1].x : '') || (j.st === 'queued' ? (j.route === 'gh' ? '等 GitHub 开工（通常一分钟内）' : '等你的电脑来接（每 20 秒看一次）') : '');
   const n = (rj && rj.n) || j.n;
   return h('div.job',
@@ -3102,7 +3098,7 @@ function jobRow(j, o) {
       now && !o.short ? h('div.jstep', { title: now }, now) : null),
     h('div.jacts',
       j.st !== 'queued' ? btn([icon('eye'), '看过程'], () => openJob(j), 'sm') : null,
-      ln ? h('a.btn.sm', { href: ln.href, target: '_blank', rel: 'noopener' }, icon('ext'), ln.label) : null));
+      jobLinks(j).slice(0, o.short ? 1 : 3).map(l => linkBtn(l))));
 }
 function vendorCards() {
   const act = activeJobs();
@@ -3141,7 +3137,7 @@ function viewHome() {
     kpis,
     h('div.grid2',
       h('div.stack',
-        h('section#jobs.card', sec('正在干活', act.length || null, h('a.more', { href: '#models' }, '各家状态 ›')), act.length ? h('div', act.map(j => jobRow(j))) : h('div.empty', '现在没有模型在干活。上面写一句话就能派。')),
+        h('section#jobs.card', sec('正在干活', act.length || null, [PHONE ? null : h('a.more', { href: liveUrl(), target: '_blank', rel: 'noopener' }, '实时画面 ›'), h('a.more' + (PHONE ? '' : '.nx'), { href: '#models' }, '各家状态 ›')]), act.length ? h('div', act.map(j => jobRow(j))) : h('div.empty', '现在没有模型在干活。上面写一句话就能派。')),
         h('section.card', sec('等你处理', waitRows.length || null), waitRows.length ? h('div.rows', shown) : h('div.empty', '现在没有等你的事。'),
           waitRows.length > cap ? btn(U.home.more ? '收起' : '其余 ' + (waitRows.length - cap) + ' 件', () => { U.home.more = !U.home.more; paint(); }, 'ghost sm') : null),
         h('section.card', sec('最近交回', null, recent.length >= 6 ? h('button.more', { type: 'button', onclick: () => { U.home.done = !U.home.done; paint(); } }, U.home.done ? '收起' : '更多') : null),
@@ -3155,45 +3151,30 @@ function viewHome() {
 }
 
 // —— 看一件活的过程 ——
+// 这里只列最近几步和去哪看；想什么、说什么、做什么的实时画面在各家的应用和 /live 里，面板不画（HH 定的）
 function openJob(j0) {
   const key = 'job:' + (j0.run || j0.task + j0.at);
   const find = () => S.jobs.find(x => (x.run && x.run === j0.run) || (x.task === j0.task && x.at === j0.at)) || j0;
-  const lid = localId(j0), live = LOCAL && lid && RUN.ok;
   openSheet(() => {
-    const j0b = find(), t = taskById(j0b.task) || {}, ln = jobLink(j0b), rj = runnerJob(j0b);
+    const j0b = find(), t = taskById(j0b.task) || {}, rj = runnerJob(j0b);
     // 本地面板上以执行器报的状态为准（它比卡上的进度评论新）
-    const lj = live && RUN.live && RUN.live.id === lid ? RUN.live : rj;
-    const j = lj && lj.st ? Object.assign({}, j0b, { st: lj.st === 'cancelled' ? 'cancelled' : lj.st, end: j0b.end || lj.ended, cost: j0b.cost != null ? j0b.cost : lj.cost }) : j0b;
-    const js = JST[j.st] || [j.st, 'mute'], steps = arr(j.steps);
-    return [sheetHead(t.title || '这件活', t.code, chip(js[0], js[1], ACTIVE.includes(j.st))),
+    const j = rj ? Object.assign({}, j0b, { st: rj.st, end: j0b.end || rj.ended, cost: j0b.cost != null ? j0b.cost : rj.cost }) : j0b;
+    const js = JST[j.st] || [j.st, 'mute'], on = ACTIVE.includes(j.st), sp = !!(projOf(j.proj) || {}).spoiler;
+    const steps = arr(j.steps).concat(on && rj && rj.now ? [{ t: '现在', x: rj.now }] : []);
+    return [sheetHead(t.title || '这件活', t.code, chip(js[0], js[1], on)),
       h('div.body',
         h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center' } }, vav(j.vendor),
-          h('div', h('b', vendorName(j.vendor) + ' · ' + modelName(j.vendor, j.model)), h('div.small.muted', [j.effort ? '思考强度 ' + effortName(j.effort) : '', routeName(j.route) + (j.host ? '（' + j.host + '）' : ''), (ACTIVE.includes(j.st) ? '已运行 ' + dur(j.at) : '用时 ' + dur(j.at, j.end)), j.cost != null ? '折算约 $' + num(+j.cost).toFixed(2) : ''].filter(Boolean).join(' · ')))),
+          h('div', h('b', vendorName(j.vendor) + ' · ' + modelName(j.vendor, j.model)), h('div.small.muted', [j.effort ? '思考强度 ' + effortName(j.effort) : '', routeName(j.route) + (j.host ? '（' + j.host + '）' : ''), (on ? '已运行 ' + dur(j.at) : '用时 ' + dur(j.at, j.end)), j.cost != null ? '折算约 $' + num(+j.cost).toFixed(2) : ''].filter(Boolean).join(' · ')))),
         h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-          ln ? h('a.btn.sm.pri', { href: ln.href, target: '_blank', rel: 'noopener' }, icon('ext'), ln.label) : null,
+          jobLinks(j).map((l, i) => linkBtn(l, i ? '' : '.pri')),
           btn('打开任务卡', () => openTask(j.task), 'sm'),
-          LOCAL && j.st === 'running' && lid ? btn([icon('stop'), '停下'], () => cancelLocal(j), 'sm danger') : null),
-        live ? h('div.sblock', h('h4', '实时过程（本地执行器，每 1.5 秒刷新）'), h('div.tl#livelist', evList(RUN.events[lid] || []))) :
-          h('div.sblock', h('h4', steps.length ? '最近几步（卡上的进度评论，约 20 秒更新一次）' : '过程'),
-            steps.length ? h('div.tl', steps.map(s => h('div.ev.tool', h('span.tm', s.t), h('span.k', '•'), h('span.x', s.x)))) : h('div.hint', j.st === 'queued' ? '还没开工。' : '这次运行没有留下进度。'),
-            j.route === 'gh' ? h('div.hint', '完整的每一步在 GitHub 的运行日志里（上面的按钮）。') : j.route === 'cloud' ? h('div.hint', '这件活在 Claude 云端会话里做：点上面的按钮，到 Claude 应用（网页、桌面、手机都行）里实时看它想什么、做到哪一步，还能插话。')
-              : h('div.hint', '完整的每一步在家里电脑的本地面板里（电脑桌面上的“工作室总控（本地）”，即 ' + localUrl() + '）。')),
-        t.hand && !ACTIVE.includes(j.st) ? h('div.sblock', h('h4', '交接'), handBlock(t.hand)) : null)];
-  }, { key, get: () => { const j = find(); return { st: j.st, lst: RUN.live && RUN.live.id === lid ? RUN.live.st : '', n: j.n, now: j.now, steps: arr(j.steps).length }; }, reopen: () => openJob(j0) });
-  if (live) watchLocal(lid);
-}
-const EVK = { think: '想', tool: '做', say: '说', err: '错', done: '完', info: '·', log: '·' };
-const EVK_EN = { think: 'T', tool: 'D', say: 'S', err: '!', done: '✓' };   // 英文界面下这一格同样只放一个字
-function evRow(e) {
-  return h('div.ev.' + e.k, h('span.tm', str(e.t).slice(11, 19)), h('span.k', zhEn(EVK[e.k], EVK_EN[e.k]) || '·'),
-    h('span.x', e.x, e.d && e.d.length > str(e.x).length + 10 ? h('details', h('summary', '展开'), h('pre', e.d)) : null));
-}
-function evList(list) { return list.length ? list.slice(-600).map(evRow) : [h('div.empty', '等第一步…')]; }
-function liveRedraw() {
-  const el = $('#livelist'), id = RUN.watching; if (!el || !id) return;
-  const atEnd = el.parentElement && el.closest('.body') ? el.closest('.body').scrollHeight - el.closest('.body').scrollTop - el.closest('.body').clientHeight < 80 : true;
-  el.replaceChildren(...evList(RUN.events[id] || []));
-  if (atEnd && el.closest('.body')) el.closest('.body').scrollTop = el.closest('.body').scrollHeight;
+          LOCAL && j.st === 'running' && localId(j) ? btn([icon('stop'), '停下'], () => cancelLocal(j), 'sm danger') : null),
+        h('div.sblock', h('h4', steps.length ? '最近几步（卡上的进度评论，约 20 秒更新一次）' : '过程'),
+          steps.length ? h('div.tl', steps.map(s => h('div.ev', h('span.tm', s.t), h('span.k', '•'), h('span.x', s.x)))) : h('div.hint', j.st === 'queued' ? '还没开工。' : '这次运行没有留下进度。'),
+          sp ? h('div.hint', '这个项目有剧透：过程里只写它在做哪一类事，不写内容。') : j.route === 'gh' ? h('div.hint', '完整的每一步在 GitHub 的运行日志里（上面的按钮）。') : j.route === 'cloud' ? h('div.hint', '这件活在 Claude 云端会话里做：点上面的按钮，到 Claude 应用（网页、桌面、手机都行）里实时看它想什么、做到哪一步，还能插话。')
+            : on ? h('div.hint', PHONE ? '实时的过程在家里电脑的“实时画面”里；Claude 的活在手机上也能实时看，点上面的按钮。' : '想实时看它想什么、做什么，点上面的按钮（“实时画面”、ChatGPT 和 Kimi 的应用要在家里那台电脑上打开）。') : null),
+        t.hand && !on ? h('div.sblock', h('h4', '交接'), handBlock(t.hand)) : null)];
+  }, { key, get: () => { const j = find(), r = runnerJob(j) || {}; return [j.st, r.st, j.n, j.now, r.now, r.thread, r.session, arr(j.steps).length]; }, reopen: () => openJob(j0) });
 }
 function handBlock(hd) {
   const row = (label, list, cls) => (arr(list).length ? h('div' + (cls ? '.' + cls : ''), h('b', label), h('ul.bul', list.map(x => h('li', ...mdLinks(x))))) : null);
@@ -3527,7 +3508,7 @@ function runnerCard() {
             h('div', { style: { display: 'flex', gap: '8px' } }, h('input.inp', { type: 'password', autocomplete: 'off', placeholder: 'sk-ant-api…', style: { fontFamily: 'var(--mono)' }, oninput: e => { f.key = e.target.value; } }),
               btn('保存', () => { const v = f.key.trim(); if (!/^sk-ant-/.test(v)) return toast('这不像 Anthropic 的 API key（应该以 sk-ant- 开头）。', 1); saveRunnerConfig({ anthropic_api_key: v }, '保存 API key'); }, 'sm pri'),
               R.apiKey ? btn('删掉', () => saveRunnerConfig({ anthropic_api_key: '' }, '删掉 API key'), 'sm ghost') : null)))
-          : h('div.hint', '在家里的电脑上双击桌面的“工作室总控（本地）”（' + localUrl() + '）就是本地面板：和这里是同一个页面、同一份数据，另外能实时看每一步、停掉正在跑的活、存 API key。')));
+          : h('div.hint', '在家里的电脑上双击桌面的“工作室总控（本地）”（' + localUrl() + '）就是本地面板：和这里是同一个页面、同一份数据，另外能停掉正在跑的活、存 API key。')));
 }
 function vendorSection(v) {
   const projId = allProj() ? '' : S.proj, fresh = objs(v.models).filter(m => m.fresh);
@@ -3538,7 +3519,7 @@ function vendorSection(v) {
       const st = routeStatus(v.id, rid, projId), r = routeOf(rid);
       return h('div.row', { style: { alignItems: 'flex-start' } },
         h('span.main', h('b', routeName(rid), r.trial ? [' ', chip('试验', 'info')] : null),
-          h('small', { style: { whiteSpace: 'normal' } }, (r.what || '') + (obj(r.bill)[v.id] ? ' 计费：' + obj(r.bill)[v.id] + '。' : '') + (r.watch ? ' 看过程：' + r.watch + '。' : '')),
+          h('small', { style: { whiteSpace: 'normal' } }, (r.what || '') + (obj(r.bill)[v.id] ? ' 计费：' + obj(r.bill)[v.id] + '。' : '') + ' 看过程：' + (/^(local|api)$/.test(rid) ? watchLine(v.id, rid, projId) : r.watch || '') + '。'),
           !st.ok && arr(st.todo).length ? h('ol.steps.small', arr(st.todo).map(x => h('li', x))) : null),
         h('span.side', chip(st.label, st.tone, true)));
     })),
@@ -3564,7 +3545,7 @@ function viewSettings() {
       h('div.rows',
         h('div.row', h('span.main', h('b', '网页版（手机、任何电脑）'), h('small', WEB_URL)), LOCAL ? h('a.btn.sm', { href: WEB_URL, target: '_blank', rel: 'noopener' }, '打开') : chip('你在这里', 'acc')),
         h('div.row', h('span.main', h('b', '本地版（家里的电脑）'), h('small', localUrl() + ' · 由本地执行器提供，开机自动启动')), LOCAL ? chip('你在这里', 'acc') : chip(R.on ? '电脑在线' : R.unknown ? '不确定' : R.never ? '还没装' : '电脑离线', R.on ? 'ok' : 'mute'))),
-      h('p.small.tx2', { style: { marginTop: '8px' } }, '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多三样：实时看每一步、停掉正在跑的活、在这台电脑上保存 API key。')),
+      h('p.small.tx2', { style: { marginTop: '8px' } }, '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多两样：停掉正在跑的活、在这台电脑上保存 API key。')),
     h('section.card', sec('外观'), h('div.frow', fld('主题', fseg(P, 'theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], () => { U.sheetDirty = false; applyTheme(); savePrefs(); paint(); })),
       fld('语言', fseg(P, 'lang', [['zh', raw('中文')], ['en', raw('English')]], v => { U.sheetDirty = false; setLang(v); })))),
     h('section.card', sec('怎么用'), howTo()),
@@ -3575,9 +3556,9 @@ function howTo() {
   const ul = list => h('ul.bul', list.map(x => h('li', x)));
   return h('div.stack', { style: { gap: '12px' } },
     h('div', h('b', '派活'), ul(['在工作台写一句话，选厂商、模型、思考强度和在哪跑，点“派出去”。面板会开一张任务卡、写上派活评论、挂上门铃标签。',
-      '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，本地面板里能实时看每一步。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。',
+      '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，在“实时画面”里实时看，Claude 的活在 Claude 应用里也能看。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。',
       '已有的任务卡：点开，在“派给哪一家模型”里选好，点“派出去”。'])),
-    h('div', h('b', '看进度'), ul(['工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。', '点“看过程”看最近几步；在本地面板里是完整的实时过程。'])),
+    h('div', h('b', '看进度'), ul(['工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。', '点“看过程”看最近几步。想实时看它想什么、说什么、做什么，点那件活上“在 Claude 应用里看”这类按钮；在家里电脑上还有“实时画面”，几件活并排着看。'])),
     h('div', h('b', '装到手机上'), ul(['iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。',
       '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。',
       '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。'])),
