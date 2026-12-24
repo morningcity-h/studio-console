@@ -1824,7 +1824,7 @@ function withClaude(models, ids) {
 function withAccount(models, L) {
   const list = objs(L.list).filter(x => x.id), at = id => { const i = models.findIndex(m => m.id === id); return i < 0 ? 999 : i; };
   const out = list.map(x => {
-    const b = models.find(m => m.id === x.id), ef = arr(x.efforts).filter(e => obj(CAT().efforts)[e]), dft = e => (ef.includes(e) ? e : ef.includes('medium') ? 'medium' : ef[0] || '');
+    const b = models.find(m => m.id === x.id), ef = arr(x.efforts || (b && b.efforts)).filter(e => obj(CAT().efforts)[e]), dft = e => (ef.includes(e) ? e : ef.includes('medium') ? 'medium' : ef[0] || '');
     return b ? Object.assign({}, b, { efforts: ef, effort: ef.includes(b.effort) ? b.effort : dft(x.effort) }) : { id: x.id, name: str(x.name) || x.id, note: '新' + (x.note ? '：' + x.note : ''), effort: dft(x.effort), efforts: ef, fresh: true };
   });
   return L.ranked ? out : out.sort((a, b) => at(a.id) - at(b.id));
@@ -3010,7 +3010,7 @@ function cmpState() {
 function setVendor(f, vid, fromLast) {
   const v = vendorOf(vid) || objs(CAT().vendors)[0]; if (!v) return;
   const last = fromLast && P.last.vendor === v.id ? P.last : (P.last.by && P.last.by[v.id]) || {};
-  f.vendor = v.id;
+  f.vendor = v.id; f.effort = '';   // 换了厂家，强度从头选，不沿用上一家的
   f.model = objs(v.models).some(m => m.id === last.model) ? last.model : (objs(v.models)[0] || {}).id || '';
   f.route = arr(v.routes).includes(last.route) ? last.route : v.route || arr(v.routes)[0] || 'gh';
   setModel(f, f.model, last.effort);
