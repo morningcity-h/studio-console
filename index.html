@@ -786,7 +786,7 @@ const I18N_EN = {
   '还没把 ANTHROPIC_API_KEY 交给本地执行器。': 'The local runner has no ANTHROPIC_API_KEY yet.',
   '在 claude.ai 的 Settings → Billing → API credits 领取每月额度并绑定一个 Console 组织。': 'In claude.ai under Settings → Billing → API credits, claim the monthly credits and link a Console organization.',
   '在 console.anthropic.com 用这个组织建一个 API key。': 'Create an API key for that organization at console.anthropic.com.',
-  '在本地面板（电脑桌面上的“工作室总控（本地）”）的“模型”页贴进去，它只存在这台电脑上。': 'Paste it on the Models page of the local panel (the "工作室总控（本地）" shortcut on the PC desktop). It is stored only on that PC.',
+  '在本地面板（电脑桌面上的“工作室总控（本地）”）的“模型”页贴一次，它只存在那台电脑上；贴好后，网页版和手机上也能选。': 'Paste it once on the Models page of the local panel (the "工作室总控（本地）" shortcut on the PC desktop). It is stored only on that PC. After that, the web and phone versions can use it too.',
   '没装命令行': 'CLI not installed', '电脑上没有': 'The PC has no', '命令。': 'command.',
   '装 Codex 桌面应用（自带命令行，执行器会自己找到）；或者在电脑的 PowerShell 里运行：irm https://chatgpt.com/codex/install.ps1 | iex（不用 Node.js）': 'Install the Codex desktop app (it ships the CLI and the runner finds it), or run in PowerShell on the PC: irm https://chatgpt.com/codex/install.ps1 | iex (no Node.js needed)',
   '先装 Git for Windows，再在电脑的 PowerShell 里运行：irm https://code.kimi.com/kimi-code/install.ps1 | iex': 'Install Git for Windows first, then run in PowerShell on the PC: irm https://code.kimi.com/kimi-code/install.ps1 | iex',
@@ -915,12 +915,12 @@ const I18N_EN = {
   '命令行': 'CLI', '安装': 'Installed', '版本': 'Version', '登录': 'Sign-in', '派到这台电脑的活能做什么': 'What jobs sent to this PC may do',
   '三家都拿不到这台电脑上的 GitHub 登录：提交、推送、开 PR、在卡上写交接，都由执行器在活干完后自己做。': 'None of the three can use the GitHub sign-in on this PC: commits, pushes, PRs and the handover on the card are all done by the runner after the job finishes.',
   '重新检查': 'Check again', '查完了。': 'Check finished.', '没查成：': 'Check failed:', '每月 API 额度：ANTHROPIC_API_KEY': 'Monthly API credits: ANTHROPIC_API_KEY',
-  '已经存在这台电脑的执行器里。要换就贴一把新的。': 'Already saved in the runner on this PC. Paste a new one to replace it.',
-  '贴进来只存在这台电脑上（执行器的配置文件），不进 GitHub、不进任何对话。': 'What you paste is stored only on this PC (the runner\'s config file). It never goes to GitHub or into any conversation.',
+  '已经存在这台电脑的执行器里，网页版和手机上也能选“API 额度”。要换就贴一把新的。': 'Already saved in the runner on this PC, so the web and phone versions can pick "API credits" too. Paste a new one to replace it.',
+  '贴进来只存在这台电脑上（执行器的配置文件），不进 GitHub、不进任何对话。贴好后，网页版和手机上也能选“API 额度”。': 'What you paste is stored only on this PC (the runner\'s config file). It never goes to GitHub or into any conversation. After that, the web and phone versions can pick "API credits" too.',
   '这不像 Anthropic 的 API key（应该以 sk-ant- 开头）。': 'That does not look like an Anthropic API key (it should start with sk-ant-).',
   '保存 API key': 'Save API key', '删掉': 'Delete', '删掉 API key': 'Delete API key',
   '在家里的电脑上双击桌面的“工作室总控（本地）”（': 'On the home PC, double-click the "工作室总控（本地）" desktop shortcut (',
-  '）就是本地面板：和这里是同一个页面、同一份数据，另外能停掉正在跑的活、存 API key。': ') to open the local panel: the same page and the same data as here, plus stopping a running job and saving the API key.',
+  '）就是本地面板：和这里是同一个页面、同一份数据，另外能停掉正在跑的活、贴 API key。key 只在那里贴一次，不经过这个公开的网页；贴好后，这里和手机上都能选“API 额度”，活由家里的电脑去做。': ') to open the local panel: the same page and the same data as here, plus stopping a running job and pasting the API key. The key is pasted there once and never passes through this public page. After that you can pick "API credits" here and on the phone, and the home PC does the work.',
   '打开': 'Open', '应用': 'app', '试验': 'Experimental', '计费：': 'Billing:', '看过程：': 'Progress:', '模型清单（': 'Model list (', '个）': ')', '名字': 'ID',
   '规矩：': 'Ground rules:', '新出：': 'New:', '还没读到厂家的清单，先用核对过的底稿（studio/models.json）。': 'The vendor\'s list has not been read yet, so this is the checked base list (studio/models.json).',
   '模型清单自动跟上厂家。': 'The model list keeps up with the vendors.', '新出的直接进菜单，标“新”；账号里选不到的会拿掉。岗位用哪个模型不会自动改，出了新一代，“岗位”页会提示你。': 'New models go straight into the menus, marked New, and ones your account can no longer pick are removed. Roles never change model by themselves; the Roles page tells you when a newer generation is out.',
@@ -930,7 +930,7 @@ const I18N_EN = {
   '现在连着': 'Connected as', '（令牌由本地执行器提供）': '(token provided by the local runner)', '换令牌': 'Replace token', '重读': 'Reload',
   '两个面板': 'Two panels', '网页版（手机、任何电脑）': 'Web version (phone, any computer)', '你在这里': 'You are here', '本地版（家里的电脑）': 'Local version (home PC)',
   '· 由本地执行器提供，开机自动启动': '· served by the local runner, starts at login', '电脑在线': 'PC online',
-  '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多两样：停掉正在跑的活、在这台电脑上保存 API key。': 'Both are the same page reading and writing the same GitHub data, so they always agree. The local version adds two things: stopping a running job, and saving the API key on this PC.',
+  '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多两样：停掉正在跑的活、贴 API key（只贴一次，贴好后两边都能用）。': 'Both are the same page reading and writing the same GitHub data, so they always agree. The local version adds two things: stopping a running job, and pasting the API key (once; after that both can use it).',
   '外观': 'Appearance', '主题': 'Theme', '怎么用': 'How to use', '这次的操作记录': 'Actions in this session',
   '这次打开面板后还没做过操作。每一步都会写进 GitHub，这里列出写到了哪里。': 'No actions yet since you opened the panel. Every action is written to GitHub, and this list shows where.',
   '在工作台写一句话，选厂商、模型、思考强度和在哪跑，点“派出去”。面板会开一张任务卡、写上派活评论、挂上门铃标签。': 'On the Workbench, write one sentence, pick the vendor, model, effort and where to run, then click "Send". The panel opens a task card, writes the dispatch comment and adds the doorbell label.',
@@ -1951,7 +1951,7 @@ function routeStatus(vid, rid, projId) {
   if (!R.on) return { ok: false, tone: R.never ? 'mute' : 'warn', label: R.never ? '执行器没装' : '电脑离线', hint: R.never ? '本地执行器还没装到你电脑上。' : R.why, todo: R.never ? [] : ['确认家里的电脑开着、没睡眠，本地执行器在运行（开机会自动启动）。'] };
   const c = obj(R.clis[cli]);
   if (rid === 'api') return R.apiKey ? { ok: true, tone: 'ok', label: '可用', hint: '用每月 API 额度，用完即停。' }
-    : { ok: false, tone: 'warn', label: '待填 key', hint: '还没把 ANTHROPIC_API_KEY 交给本地执行器。', todo: ['在 claude.ai 的 Settings → Billing → API credits 领取每月额度并绑定一个 Console 组织。', '在 console.anthropic.com 用这个组织建一个 API key。', '在本地面板（电脑桌面上的“工作室总控（本地）”）的“模型”页贴进去，它只存在这台电脑上。'] };
+    : { ok: false, tone: 'warn', label: '待填 key', hint: '还没把 ANTHROPIC_API_KEY 交给本地执行器。', todo: ['在 claude.ai 的 Settings → Billing → API credits 领取每月额度并绑定一个 Console 组织。', '在 console.anthropic.com 用这个组织建一个 API key。', '在本地面板（电脑桌面上的“工作室总控（本地）”）的“模型”页贴一次，它只存在那台电脑上；贴好后，网页版和手机上也能选。'] };
   if (!c.installed) return { ok: false, tone: 'warn', label: '没装命令行', hint: '电脑上没有 ' + cli + ' 命令。', todo: [vid === 'chatgpt' ? '装 Codex 桌面应用（自带命令行，执行器会自己找到）；或者在电脑的 PowerShell 里运行：irm https://chatgpt.com/codex/install.ps1 | iex（不用 Node.js）' : vid === 'kimi' ? '先装 Git for Windows，再在电脑的 PowerShell 里运行：irm https://code.kimi.com/kimi-code/install.ps1 | iex' : '在电脑的 PowerShell 里运行：irm https://claude.ai/install.ps1 | iex'] };
   if (c.loggedIn === false) return { ok: false, tone: 'warn', label: '没登录', hint: cli + ' 还没登录你的账号。', todo: [vid === 'chatgpt' ? '在电脑的终端里运行 codex login（或 codex login --device-auth，用手机完成），用 ChatGPT 账号登录。' : vid === 'kimi' ? '在电脑的终端里运行 kimi login，打开它给的链接（手机上也行），输入验证码，用 Kimi 会员账号登录。' : '在电脑的终端里运行 claude，按提示用 Claude 账号登录。'] };
   if (rid === 'cloud' && c.auth && !/claude/i.test(c.auth)) return { ok: false, tone: 'warn', label: '要用 Claude 账号登录', hint: '云端会话要求 Claude Code 用 claude.ai 账号登录。', todo: ['在电脑上运行 claude auth login，用 claude.ai 账号登录。'] };
@@ -3507,11 +3507,11 @@ function runnerCard() {
             h('li', '三家都拿不到这台电脑上的 GitHub 登录：提交、推送、开 PR、在卡上写交接，都由执行器在活干完后自己做。'))) : null,
         LOCAL ? h('div.stack', { style: { gap: '8px' } },
           h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, btn([icon('refresh'), '重新检查'], async () => { try { await rfetch('/api/check', { method: 'POST', body: {}, timeout: 30000 }); await pingRunner(); toast('查完了。'); } catch (e) { toast('没查成：' + e.message, 1); } }, 'sm')),
-          h('div.sblock', h('h4', '每月 API 额度：ANTHROPIC_API_KEY'), h('p.small.tx2', R.apiKey ? '已经存在这台电脑的执行器里。要换就贴一把新的。' : '贴进来只存在这台电脑上（执行器的配置文件），不进 GitHub、不进任何对话。'),
+          h('div.sblock', h('h4', '每月 API 额度：ANTHROPIC_API_KEY'), h('p.small.tx2', R.apiKey ? '已经存在这台电脑的执行器里，网页版和手机上也能选“API 额度”。要换就贴一把新的。' : '贴进来只存在这台电脑上（执行器的配置文件），不进 GitHub、不进任何对话。贴好后，网页版和手机上也能选“API 额度”。'),
             h('div', { style: { display: 'flex', gap: '8px' } }, h('input.inp', { type: 'password', autocomplete: 'off', placeholder: 'sk-ant-api…', style: { fontFamily: 'var(--mono)' }, oninput: e => { f.key = e.target.value; } }),
               btn('保存', () => { const v = f.key.trim(); if (!/^sk-ant-/.test(v)) return toast('这不像 Anthropic 的 API key（应该以 sk-ant- 开头）。', 1); saveRunnerConfig({ anthropic_api_key: v }, '保存 API key'); }, 'sm pri'),
               R.apiKey ? btn('删掉', () => saveRunnerConfig({ anthropic_api_key: '' }, '删掉 API key'), 'sm ghost') : null)))
-          : h('div.hint', '在家里的电脑上双击桌面的“工作室总控（本地）”（' + localUrl() + '）就是本地面板：和这里是同一个页面、同一份数据，另外能停掉正在跑的活、存 API key。')));
+          : h('div.hint', '在家里的电脑上双击桌面的“工作室总控（本地）”（' + localUrl() + '）就是本地面板：和这里是同一个页面、同一份数据，另外能停掉正在跑的活、贴 API key。key 只在那里贴一次，不经过这个公开的网页；贴好后，这里和手机上都能选“API 额度”，活由家里的电脑去做。')));
 }
 function vendorSection(v) {
   const projId = allProj() ? '' : S.proj, fresh = objs(v.models).filter(m => m.fresh);
@@ -3548,7 +3548,7 @@ function viewSettings() {
       h('div.rows',
         h('div.row', h('span.main', h('b', '网页版（手机、任何电脑）'), h('small', WEB_URL)), LOCAL ? h('a.btn.sm', { href: WEB_URL, target: '_blank', rel: 'noopener' }, '打开') : chip('你在这里', 'acc')),
         h('div.row', h('span.main', h('b', '本地版（家里的电脑）'), h('small', localUrl() + ' · 由本地执行器提供，开机自动启动')), LOCAL ? chip('你在这里', 'acc') : chip(R.on ? '电脑在线' : R.unknown ? '不确定' : R.never ? '还没装' : '电脑离线', R.on ? 'ok' : 'mute'))),
-      h('p.small.tx2', { style: { marginTop: '8px' } }, '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多两样：停掉正在跑的活、在这台电脑上保存 API key。')),
+      h('p.small.tx2', { style: { marginTop: '8px' } }, '两个是同一个页面、读写同一份 GitHub 数据，所以随时一致。本地版多两样：停掉正在跑的活、贴 API key（只贴一次，贴好后两边都能用）。')),
     h('section.card', sec('外观'), h('div.frow', fld('主题', fseg(P, 'theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], () => { U.sheetDirty = false; applyTheme(); savePrefs(); paint(); })),
       fld('语言', fseg(P, 'lang', [['zh', raw('中文')], ['en', raw('English')]], v => { U.sheetDirty = false; setLang(v); })))),
     h('section.card', sec('怎么用'), howTo()),
