@@ -675,6 +675,8 @@ const I18N_EN = {
   '本地执行器没有找到 GitHub 令牌。连上之后，这里显示的就是仓库里真实的任务卡。': 'The local runner found no GitHub token. Once connected, this shows the real task cards from the repositories.',
   '还没连接 GitHub，所以现在看不到项目、任务和资料，也派不了活。连上之后，这里就是各仓库里真实的内容。': 'GitHub is not connected, so projects, tasks and docs are not visible and nothing can be dispatched. Once connected, this shows the real content of your repositories.',
   '读 GitHub 出错：': 'Error reading GitHub:',
+  '令牌读不到这些仓库：': 'The token cannot read these repositories: ', '。在 GitHub 的令牌设置里把它们勾上就能看到，别的项目不受影响。': '. Tick them in your GitHub token settings to see them; other projects are not affected.', '去勾选仓库': 'Tick repositories',
+  '令牌一个项目仓库都读不到，请检查它勾了哪些仓库': 'The token cannot read any project repository; check which repositories it covers',
   '工作室文件还没合并进 main（': 'Studio files are not merged into main yet (',
   '），有些部分暂时用默认值。': '), so some parts use defaults for now.',
   '收起这条说明': 'Dismiss this notice',
@@ -1443,7 +1445,9 @@ async function loadAll0() {
     S.roles = objs(S.files.roster.roles).map(fromRoster);
     S.routing = parseRouting(S.files.routing);
     const tasks = [], decs = [], feed = [], runs = [];
-    await Promise.all(S.projects.map(async p => {
+    // 令牌读不到的仓库（多半是新项目还没在令牌里勾上）只跳过它自己，别的项目照常；顶上的提示写明要勾哪个
+    const one = p => { p.locked = false; return loadProj(p).catch(e => { if (e.status !== 403 && e.status !== 404) throw e; p.locked = true; p.stages = []; p.stage = null; p.prs = []; }); };
+    const loadProj = async p => {
       const since = new Date(Date.now() - 45 * 864e5).toISOString();
       const [iss, cs, prs, msf, logf] = await Promise.all([pages('/repos/' + p.repo + '/issues?state=all', 5), pages('/repos/' + p.repo + '/issues/comments?sort=created&direction=desc&since=' + since, 4),
         pages('/repos/' + p.repo + '/pulls?state=all&sort=updated&direction=desc', 1), getFile(p.repo, 'docs/milestones.md').catch(() => null), getFile(p.repo, 'decisions/log.md').catch(() => null)]);
@@ -1477,7 +1481,9 @@ async function loadAll0() {
         if (m && (m.kind === 'nokey' || m.kind === 'progress' || m.kind === 'start')) continue;
         feed.push({ at: c.created_at, proj: p.id, task: p.id + '-' + n, login: c.user && c.user.login, body: c.body, kind: m && m.kind });
       }
-    }));
+    };
+    await Promise.all(S.projects.map(one));
+    if (S.projects.length && S.projects.every(p => p.locked)) throw new Error('令牌一个项目仓库都读不到，请检查它勾了哪些仓库');
     for (const t of tasks) {
       t.prs = arr((S.projects.find(p => p.id === t.proj) || {}).prs).filter(pr => arr(pr._tasks).includes(t.id));
       if (t.up) { const up = tasks.find(x => x.id === t.up); if (up) up.subs.push(t.id); else t.up = ''; }
@@ -2995,7 +3001,7 @@ function jobLink(j) {
 
 // —— 派活框 ——
 function cmpState() {
-  if (U.cmp && (U.cmp.proj === S.proj || allProj())) return U.cmp;
+  if (U.cmp && U.cmp.proj && (U.cmp.proj === S.proj || allProj())) return U.cmp;
   const vid = (P.last.vendor && vendorOf(P.last.vendor)) ? P.last.vendor : 'claude';
   const f = { proj: allProj() ? (S.projects[0] || {}).id : S.proj, text: U.draft['cmp-text'] || '', task: '', vendor: vid, model: '', effort: '', route: '' };
   setVendor(f, vid, true);
@@ -3930,7 +3936,9 @@ function paintBanner() {
   const msg = !token() ? ['', LOCAL ? (RUN.ok ? '本地执行器没有找到 GitHub 令牌。连上之后，这里显示的就是仓库里真实的任务卡。' : '正在连本地执行器…') : '还没连接 GitHub，所以现在看不到项目、任务和资料，也派不了活。连上之后，这里就是各仓库里真实的内容。', btn('连接 GitHub', openConnect, 'sm pri')]
     : S.err ? ['bad', '读 GitHub 出错：' + S.err, btn('重试', () => loadAll(), 'sm')]
       : S.missing.length ? ['', '工作室文件还没合并进 main（' + S.missing.join('、') + '），有些部分暂时用默认值。', null]
-        : null;
+        : S.projects.some(p => p.locked) ? ['', '令牌读不到这些仓库：' + S.projects.filter(p => p.locked).map(p => p.repo.split('/')[1]).join('、') + '。在 GitHub 的令牌设置里把它们勾上就能看到，别的项目不受影响。',
+          h('a.btn.sm.pri', { href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener' }, '去勾选仓库')]
+          : null;
   el.hidden = !msg || !!U.bannerOff; if (!msg) return;
   el.className = msg[0];
   el.replaceChildren(h('span', msg[1]), msg[2], btn(icon('x'), () => { U.bannerOff = true; el.hidden = true; }, 'sm ghost', { 'aria-label': '收起这条说明' }));
