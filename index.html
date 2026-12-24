@@ -344,6 +344,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .lib-files a{display:block;padding:5px 8px;border-radius:7px;color:var(--tx2);text-decoration:none;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .lib-files a:hover{background:var(--hover);color:var(--tx)}
 .lib-files a.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.lib-files a .chip{margin-left:7px}
 .lib-doc{padding:0}
 .lib-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line)}
 .lib-top .btn{text-decoration:none}
@@ -808,7 +809,7 @@ const I18N_EN = {
   '由模型自己定': 'Decided by the model', '新开一张任务卡': 'Open a new task card', '开一张新卡': 'open a new card',
   '可以在 GitHub 的实时日志里看每一步': 'You can follow each step in the GitHub live log',
   '会话出现在 Claude 应用里，能实时看它想什么、做到哪': 'The session shows up in the Claude app, where you can watch its thinking and progress live',
-  '这个项目有剧透，所以不进各家的应用，过程里只写它在做哪一类事': 'This project has spoilers, so it stays out of the vendor apps and the progress shows only what kind of step it is on',
+  '含谜底': 'Has answers',
   '会话出现在 Claude 应用的 Code 里，电脑和手机上都能实时看它想什么、做到哪，也能插话': 'The session shows up under Code in the Claude app; watch its thinking and progress live on PC or phone, and step in if you want',
   '手机上看卡上的进度，在家里电脑上能实时看': 'On the phone, follow the progress on the card; watch it live on your home PC',
   '先开着 Kimi Code 桌面版，就能在里面实时看；没开就看“实时画面”': 'Keep Kimi Code open on the PC to watch it live there; otherwise use the live view',
@@ -844,7 +845,6 @@ const I18N_EN = {
   '有一局试玩记录还没传上 GitHub，先留在这台设备上，过一阵再试。原因：': 'One play record has not reached GitHub yet. It stays on this device and will be retried later. Reason:',
   '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话。': 'Play is recorded automatically: from the start of a run until you close it, every action, what changed afterwards, how the pointer moved and the frame times of each phase are saved to the playtest-data branch of the project repository, one file per run, so there is nothing to copy by hand. Use "Mark this moment" at the top to flag anything that feels off, and add a note if you like.',
   '这件活': 'This job', '折算约 $': 'est. $', '停下': 'Stop',
-  '这个项目有剧透：过程里只写它在做哪一类事，不写内容。': 'This project has spoilers: the progress shows only what kind of step it is on, not the content.',
   '实时的过程在家里电脑的“实时画面”里；Claude 的活在手机上也能实时看，点上面的按钮。': 'The live view is on your home PC. Claude jobs can also be watched live on the phone: use the button above.',
   '想实时看它想什么、做什么，点上面的按钮（“实时画面”、ChatGPT 和 Kimi 的应用要在家里那台电脑上打开）。': 'To watch its thinking and steps live, use the buttons above (the live view and the ChatGPT and Kimi apps open only on your home PC).',
   '最近几步（卡上的进度评论，约 20 秒更新一次）': 'Latest steps (progress comment on the card, updated about every 20 s)',
@@ -3006,12 +3006,13 @@ function jobLinks(j) {
   if (!PHONE && id && (ACTIVE.includes(j.st) || rj.id)) out.push([liveUrl(id), '实时画面']);
   return out;
 }
+// 解谜的游戏（projects.json 里写了 answers）：过程里会有谜底。不遮，标出来，HH 自己决定看不看（HH 2026-12-24）
+const answersChip = pid => (arr((projOf(pid) || {}).answers).length ? chip('含谜底', 'mute') : null);
 const linkBtn = ([href, label], cls) => h('a.btn.sm' + (cls || ''), Object.assign({ href }, /^http/.test(href) ? { target: '_blank', rel: 'noopener' } : null), icon('ext'), label);
 // 派出去以后在哪看它干活：派活框和模型页用同一句
 function watchLine(vid, rid, pid) {
   if (rid === 'gh') return '可以在 GitHub 的实时日志里看每一步';
   if (rid === 'cloud') return '会话出现在 Claude 应用里，能实时看它想什么、做到哪';
-  if ((projOf(pid) || {}).spoiler) return '这个项目有剧透，所以不进各家的应用，过程里只写它在做哪一类事';
   if (rid === 'local' && vid === 'claude') return '会话出现在 Claude 应用的 Code 里，电脑和手机上都能实时看它想什么、做到哪，也能插话';
   if (PHONE) return '手机上看卡上的进度，在家里电脑上能实时看';
   if (rid === 'local' && vid === 'kimi' && runnerState().clis.kimiApp) return '先开着 Kimi Code 桌面版，就能在里面实时看；没开就看“实时画面”';
@@ -3093,7 +3094,7 @@ function jobRow(j, o) {
   return h('div.job',
     vav(j.vendor),
     h('div.jmain',
-      h('div.t', h('b', { onclick: () => openTask(j.task), title: '打开任务卡' }, t.title || j.task), chip(js[0], js[1], j.st === 'running' || j.st === 'handed')),
+      h('div.t', h('b', { onclick: () => openTask(j.task), title: '打开任务卡' }, t.title || j.task), chip(js[0], js[1], j.st === 'running' || j.st === 'handed'), answersChip(j.proj)),
       h('div.jmeta', h('span', modelName(j.vendor, j.model)), j.effort ? h('span', '· 思考' + effortName(j.effort)) : null, h('span', '· ' + routeName(j.route) + (j.host ? '（' + j.host + '）' : '')),
         h('span', '· ' + (ACTIVE.includes(j.st) ? (j.st === 'queued' ? '派出 ' + ago(j.at) : '已运行 ' + dur(j.at)) : '用时 ' + dur(j.at, j.end))), n ? h('span', '· 第 ' + n + ' 步') : null,
         t.code ? h('span.code', t.code) : null, o.cost && j.cost != null ? h('span', '· 约 $' + num(+j.cost).toFixed(2)) : null),
@@ -3161,9 +3162,9 @@ function openJob(j0) {
     const j0b = find(), t = taskById(j0b.task) || {}, rj = runnerJob(j0b);
     // 本地面板上以执行器报的状态为准（它比卡上的进度评论新）
     const j = rj ? Object.assign({}, j0b, { st: rj.st, end: j0b.end || rj.ended, cost: j0b.cost != null ? j0b.cost : rj.cost }) : j0b;
-    const js = JST[j.st] || [j.st, 'mute'], on = ACTIVE.includes(j.st), sp = !!(projOf(j.proj) || {}).spoiler;
+    const js = JST[j.st] || [j.st, 'mute'], on = ACTIVE.includes(j.st);
     const steps = arr(j.steps).concat(on && rj && rj.now ? [{ t: '现在', x: rj.now }] : []);
-    return [sheetHead(t.title || '这件活', t.code, chip(js[0], js[1], on)),
+    return [sheetHead(t.title || '这件活', t.code, [chip(js[0], js[1], on), answersChip(j.proj)]),
       h('div.body',
         h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center' } }, vav(j.vendor),
           h('div', h('b', vendorName(j.vendor) + ' · ' + modelName(j.vendor, j.model)), h('div.small.muted', [j.effort ? '思考强度 ' + effortName(j.effort) : '', routeName(j.route) + (j.host ? '（' + j.host + '）' : ''), (on ? '已运行 ' + dur(j.at) : '用时 ' + dur(j.at, j.end)), j.cost != null ? '折算约 $' + num(+j.cost).toFixed(2) : ''].filter(Boolean).join(' · ')))),
@@ -3173,7 +3174,7 @@ function openJob(j0) {
           LOCAL && j.st === 'running' && localId(j) ? btn([icon('stop'), '停下'], () => cancelLocal(j), 'sm danger') : null),
         h('div.sblock', h('h4', steps.length ? '最近几步（卡上的进度评论，约 20 秒更新一次）' : '过程'),
           steps.length ? h('div.tl', steps.map(s => h('div.ev', h('span.tm', s.t), h('span.k', '•'), h('span.x', s.x)))) : h('div.hint', j.st === 'queued' ? '还没开工。' : '这次运行没有留下进度。'),
-          sp ? h('div.hint', '这个项目有剧透：过程里只写它在做哪一类事，不写内容。') : j.route === 'gh' ? h('div.hint', '完整的每一步在 GitHub 的运行日志里（上面的按钮）。') : j.route === 'cloud' ? h('div.hint', '这件活在 Claude 云端会话里做：点上面的按钮，到 Claude 应用（网页、桌面、手机都行）里实时看它想什么、做到哪一步，还能插话。')
+          j.route === 'gh' ? h('div.hint', '完整的每一步在 GitHub 的运行日志里（上面的按钮）。') : j.route === 'cloud' ? h('div.hint', '这件活在 Claude 云端会话里做：点上面的按钮，到 Claude 应用（网页、桌面、手机都行）里实时看它想什么、做到哪一步，还能插话。')
             : on ? h('div.hint', PHONE ? '实时的过程在家里电脑的“实时画面”里；Claude 的活在手机上也能实时看，点上面的按钮。' : '想实时看它想什么、做什么，点上面的按钮（“实时画面”、ChatGPT 和 Kimi 的应用要在家里那台电脑上打开）。') : null),
         t.hand && !on ? h('div.sblock', h('h4', '交接'), handBlock(t.hand)) : null)];
   }, { key, get: () => { const j = find(), r = runnerJob(j) || {}; return [j.st, r.st, j.n, j.now, r.now, r.thread, r.session, arr(j.steps).length]; }, reopen: () => openJob(j0) });
@@ -3603,7 +3604,7 @@ function openProject() {
     S.projects.push({ id, name, mark: Array.from(name)[0], kind: f.kind, repo, sub: '' });
     closeSheet(true); pickProj(id);
     op('新建项目「' + name + '」', '在 studio/projects.json 加一行，把工作流、规矩副本和 project.yaml 放进 ' + repo, async () => {
-      const doc = Object.assign({}, S.files.projects, { projects: S.projects.map(p => ({ id: p.id, name: p.name, mark: p.mark, kind: p.kind, repo: p.repo, code: p.code, sub: p.sub, play: p.play, hide: p.hide, spoiler: p.spoiler })) });
+      const doc = Object.assign({}, S.files.projects, { projects: S.projects.map(p => ({ id: p.id, name: p.name, mark: p.mark, kind: p.kind, repo: p.repo, code: p.code, sub: p.sub, play: p.play, answers: p.answers })) });
       await putFile(STUDIO, 'studio/projects.json', JSON.stringify(doc, null, 2) + '\n', '项目：新建「' + name + '」');
       await initRepo(S.projects.find(p => p.id === id));
     });
@@ -3631,13 +3632,14 @@ const libBase = path => path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/i, 
 // 各项目都有的那几份英文名文件，列表里用平常的名字；其余照文件名
 const LIB_NAMES = { project: '项目概况', risks: '风险清单', departments: '部门和岗位', milestones: '阶段和过关条目', log: '决策日志', setup: '安装和设置', routing: '路由规则', AGENTS: '给执行者的规矩（AGENTS）', MIGRATION: '迁移记录（MIGRATION）' };
 const libLabel = f => { const b = libBase(f.path); return /^readme$/i.test(b) && libDir(f.path) ? '目录和说明' : LIB_NAMES[b] || raw(b); };
+const libAnswer = (p, f) => arr(p.answers).some(d => f.path === d || f.path.startsWith(d + '/'));   // 写着谜底的：照样能看，标一下
 const libDirName = dir => { const d = LIB_DIRS.find(x => x[0] === dir); return d ? d[1] : raw(dir); };
 function libLoad(p, force) {
   const L = LIB[p.id] || (LIB[p.id] = { at: 0, files: [], dirs: new Set(), loading: false, err: '' });
   if (L.loading || !token() || (!force && L.at && Date.now() - L.at < 120000)) return L;
   L.loading = true;
   api('GET', '/repos/' + p.repo + '/git/trees/HEAD?recursive=1').then(j => {
-    const hide = arr(p.hide).map(str), tree = objs(j && j.tree).filter(x => !hide.some(d => x.path === d || str(x.path).startsWith(d + '/')));   // 会剧透的文件夹（projects.json 里的 hide）不列，也打不开
+    const tree = objs(j && j.tree);
     L.files = tree.filter(x => x.type === 'blob' && /\.md$/i.test(str(x.path))).map(x => ({ path: x.path, sha: x.sha, size: num(x.size) }));
     L.dirs = new Set(tree.filter(x => x.type === 'tree').map(x => x.path));
     L.err = j && j.truncated ? '仓库文件太多，目录没读全。' : ''; L.at = Date.now();
@@ -3724,7 +3726,7 @@ function viewLibrary() {
       const open = q ? true : U.lib.open[s.dir] != null ? U.lib.open[s.dir] : s.main || !!(cur && libDir(cur.path) === s.dir);
       return h('section.lib-sec',
         h('button.lib-h', { type: 'button', 'aria-expanded': String(open), onclick: () => { U.lib.open[s.dir] = !open; paint(); } }, icon(open ? 'down' : 'chev'), h('b', libDirName(s.dir)), h('span.cnt', String(fs.length))),
-        open ? h('div.lib-files', fs.map(f => h('a' + (cur && cur.path === f.path ? '.on' : ''), { href: libHref(f.path) }, libLabel(f)))) : null);
+        open ? h('div.lib-files', fs.map(f => h('a' + (cur && cur.path === f.path ? '.on' : ''), { href: libHref(f.path) }, libLabel(f), libAnswer(p, f) ? chip('含谜底', 'mute') : null))) : null);
     }),
     q && !secs.some(s => s.files.some(f => f.path.toLowerCase().includes(q))) ? h('div.empty', '没有文件名里带这几个字的文档。') : null);
   const doc = cur ? libDocPane(p, L, cur)
