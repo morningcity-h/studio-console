@@ -682,7 +682,7 @@ const I18N_EN = {
   '收起这条说明': 'Dismiss this notice',
   '这一页没画出来': 'This page failed to render',
   '把下面这行原样告诉 Claude：': 'Send the line below to Claude as it is:',
-  '全': 'A', '全部项目': 'All projects', '项目': 'Project', '个项目': 'projects', '新项目': 'New project',
+  '全': 'A', '全部项目': 'All projects', '项目': 'Project', '个项目': 'projects', '新项目': 'New project', '多了项目：': 'New projects:', '。已切到“全部项目”，左上角可以换回来': '. Now showing all projects; switch at the top left',
   'GitHub 没连接': 'GitHub not connected', '点这里连接': 'Click to connect', 'GitHub 同步中': 'GitHub syncing', '正在读写…': 'Reading and writing…',
   'GitHub 出错': 'GitHub error', 'GitHub 已连接': 'GitHub connected', '读的': '(last read)',
   '本地执行器': 'Local runner', '电脑': 'PC', '在线': 'Online', '离线': 'Offline', '还没装': 'Not installed yet',
@@ -1494,7 +1494,7 @@ async function loadAll0() {
     S.feed = feed.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(f => { const t = taskById(f.task) || decByIssue(f.task); return { at: f.at, proj: f.proj, task: t && t.st != null && !t.opts ? f.task : '', by: whoOf({ user: { login: f.login }, body: f.body }, t), x: (t ? (t.code + ' ') : '') + firstLine(f.body).slice(0, 80) }; });
     for (const r of S.roles) { const rs = runs.filter(x => x.role === r.id && x.at >= WEEK0); r.week = { runs: rs.length, usd: rs.reduce((m, x) => m + num(x.cost), 0) }; }
     S.at = nowISO(); S.ready = true; lastLoad = Date.now();
-    playAsk(); recResume();
+    noticeProjects(); playAsk(); recResume();
     { const lp = libProj(); if (lp) libLoad(lp); }   // 资料页的目录顺手读一遍（两分钟内读过就不再读），查找里也能搜到文档
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
@@ -2885,6 +2885,7 @@ try {
     if (o.lang === 'en' || o.lang === 'zh') P.lang = o.lang;
     if (o.last && typeof o.last === 'object') P.last = o.last;   // 上次派活选的厂商、模型、思考强度
     if (typeof o.proj === 'string') S.proj = o.proj;
+    if (Array.isArray(o.seen)) P.seen = o.seen.map(str); else if (S.proj !== 'all') P.seen = [S.proj];   // 见过哪些项目；旧版没记，就当只见过当时选着的那个
   }
 } catch (e) { /* 用默认的 */ }
 let prefT = 0;
@@ -2909,6 +2910,15 @@ function setLang(l) { P.lang = l === 'en' ? 'en' : 'zh'; applyLang(); savePrefs(
 applyLang();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* 老浏览器 */ }
 
+// 多了项目时切到“全部项目”并说一声：不然面板一直停在上次选的那个项目上，新项目的卡一张也看不到。令牌读不到的先不算见过
+function noticeProjects() {
+  if (U.sheet) return;
+  const now = S.projects.filter(p => !p.locked), fresh = P.seen ? now.filter(p => !P.seen.includes(p.id)) : [];
+  if (P.seen && !fresh.length) return;
+  P.seen = [...new Set(arr(P.seen).concat(now.map(p => p.id)))];
+  if (fresh.length && !allProj()) { S.proj = 'all'; toast(['多了项目：', raw(fresh.map(p => p.name).join('、')), '。已切到“全部项目”，左上角可以换回来'], false, null, 9000); }
+  savePrefs();
+}
 // —— 项目切换：只有一个项目时就是一个名牌 ——
 function paintProjSel() {
   const el = $('#projsel'); if (!el) return;
