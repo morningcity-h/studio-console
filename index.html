@@ -198,6 +198,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .cmp-bar .fld{min-width:120px}
 .cmp-bar .fld > span{font-size:11.5px;font-weight:600;color:var(--tx3);padding-left:2px}
 .cmp-bar select.inp{height:36px;min-height:36px;padding-top:0;padding-bottom:0}
+#cmp-task{max-width:220px}   /* 卡的标题有长有短，不让它把“派出去”挤到下一行 */
 .cmp-bar .seg{background:var(--panel);border:1px solid var(--line2);height:36px;align-items:center}
 .cmp-go{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .cmp-hint{padding:9px 18px 12px;font-size:12.5px;color:var(--tx2);display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;border-top:1px dashed var(--line)}
@@ -493,6 +494,7 @@ a.row{text-decoration:none}
   #tabbar a .n{position:absolute;top:0;left:calc(50% + 6px);height:17px;min-width:17px;font-size:10.5px;padding:0 4px}
   .cmp-bar{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
   .cmp-bar .fld{min-width:0}
+  #cmp-task{max-width:none}
   .cmp-bar .fld.wide,.cmp-bar .fld.widem{grid-column:1 / -1}   /* widem：只在手机上占一整行（“在哪跑”的选项名字长） */
   .cmp-text{min-height:124px}   /* 字大了一号，提示语要四行 */
   .cmp-go{grid-column:1 / -1;margin-left:0;align-items:stretch}
