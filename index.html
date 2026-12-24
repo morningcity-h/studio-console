@@ -64,17 +64,26 @@ a{color:var(--acc)}
 :root[data-theme="dark"] .logo{box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .brand b{display:block;font-size:14.5px;line-height:1.2;letter-spacing:.04em}
 .brand small{display:block;color:var(--tx3);font-size:11.5px}
-#projsel{position:relative}
-.pjbtn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);background:var(--panel);border-radius:var(--r2);cursor:pointer;text-align:left;box-shadow:var(--sh)}
-.pjbtn:hover{border-color:var(--line2)}
+#projsel{display:flex;flex-direction:column;gap:2px;flex:none}
+.navh{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;color:var(--tx3);font-size:11.5px;font-weight:600}
+#nav .navh:not(:first-child){margin-top:10px}
+.navh button{border:0;background:none;color:var(--tx3);cursor:pointer;border-radius:6px;padding:3px;display:grid}
+.navh button:hover{background:var(--hover);color:var(--tx)}
+.pj{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid transparent;border-radius:9px;color:var(--tx2);text-decoration:none}
+.pj:hover{background:var(--hover);color:var(--tx)}
+.pj[aria-current]{background:var(--panel);border-color:var(--line);color:var(--tx);box-shadow:var(--sh)}
+.pj[aria-current] .pjm{background:var(--acc);color:var(--panel)}
 .pjm{width:26px;height:26px;border-radius:7px;background:var(--acc-bg);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.pjbtn .t{flex:1;min-width:0}
-.pjbtn b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pjbtn small{display:block;color:var(--tx3);font-size:11.5px}
-.pjmenu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--sh2);padding:6px}
-.pjmenu button{width:100%;display:flex;align-items:center;gap:10px;padding:8px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:left}
-.pjmenu button:hover,.pjmenu button[aria-pressed="true"]{background:var(--hover)}
-.pjmenu .n{margin-left:auto}
+.pj .t,.pjcard .t,.pjhead .t{flex:1;min-width:0}
+.pj b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj small,.pjcard small{display:block;color:var(--tx3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pjcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pjcard{display:flex;align-items:center;gap:12px;color:var(--tx);text-decoration:none}
+.pjcard:hover{border-color:var(--line2)}
+.pjcard .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pjhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pjhead h2{font-size:17px}.pjhead p{color:var(--tx3);font-size:12.5px}
+.pjhead .t{min-width:180px}
 #nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow:auto}
 #nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--tx2);text-decoration:none;font-weight:500}
 #nav a:hover{background:var(--hover);color:var(--tx)}
@@ -682,7 +691,7 @@ const I18N_EN = {
   '收起这条说明': 'Dismiss this notice',
   '这一页没画出来': 'This page failed to render',
   '把下面这行原样告诉 Claude：': 'Send the line below to Claude as it is:',
-  '全': 'A', '全部项目': 'All projects', '项目': 'Project', '个项目': 'projects', '新项目': 'New project', '多了项目：': 'New projects:', '。已切到“全部项目”，左上角可以换回来': '. Now showing all projects; switch at the top left',
+  '全': 'A', '全部项目': 'All projects', '项目': 'Project', '个项目': 'projects', '新项目': 'New project', '整个工作室': 'Whole studio', '令牌读不到': 'Token has no access', '开着的': 'Open', '在跑': 'Running', '等你': 'Waiting for you', '想让 AI 做什么？像聊天一样写。写清要做的事和做成什么样算好。': 'What should the AI do? Write it like a chat message: what you want and what a good result looks like.',
   'GitHub 没连接': 'GitHub not connected', '点这里连接': 'Click to connect', 'GitHub 同步中': 'GitHub syncing', '正在读写…': 'Reading and writing…',
   'GitHub 出错': 'GitHub error', 'GitHub 已连接': 'GitHub connected', '读的': '(last read)',
   '本地执行器': 'Local runner', '电脑': 'PC', '在线': 'Online', '离线': 'Offline', '还没装': 'Not installed yet',
@@ -1440,8 +1449,9 @@ async function loadAll0() {
       .map(r => Object.assign(r, { online: Date.now() - Date.parse(r.at) < 3 * 60e3 })).sort((a, b) => (str(b.at) > str(a.at) ? 1 : -1));
     applyCatalog(); claudeRefresh();
     S.projects = objs(S.files.projects.projects).map(p => Object.assign({ code: '#', mark: Array.from(str(p.name))[0] || '项' }, p));
-    if (S.proj !== 'all' && !projOf(S.proj)) S.proj = 'all';
+    const was = S.proj; if (S.proj !== 'all' && !projOf(S.proj)) S.proj = 'all';
     if (S.proj === 'all' && S.projects.length === 1) S.proj = S.projects[0].id;
+    if (S.proj !== was) fixHash();
     S.roles = objs(S.files.roster.roles).map(fromRoster);
     S.routing = parseRouting(S.files.routing);
     const tasks = [], decs = [], feed = [], runs = [];
@@ -1494,7 +1504,7 @@ async function loadAll0() {
     S.feed = feed.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(f => { const t = taskById(f.task) || decByIssue(f.task); return { at: f.at, proj: f.proj, task: t && t.st != null && !t.opts ? f.task : '', by: whoOf({ user: { login: f.login }, body: f.body }, t), x: (t ? (t.code + ' ') : '') + firstLine(f.body).slice(0, 80) }; });
     for (const r of S.roles) { const rs = runs.filter(x => x.role === r.id && x.at >= WEEK0); r.week = { runs: rs.length, usd: rs.reduce((m, x) => m + num(x.cost), 0) }; }
     S.at = nowISO(); S.ready = true; lastLoad = Date.now();
-    noticeProjects(); playAsk(); recResume();
+    playAsk(); recResume();
     { const lp = libProj(); if (lp) libLoad(lp); }   // 资料页的目录顺手读一遍（两分钟内读过就不再读），查找里也能搜到文档
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
@@ -2043,10 +2053,14 @@ function chainLine(roleId) {
 // then（可选）：换页之后再做的事，比如打开某张任务卡
 function go(view, jump, then) {
   U.jump = jump || '';
-  if (U.view === view && location.hash === '#' + view) { paint(); if (then) then(); }
+  if (U.view === view && location.hash === hashOf(view)) { paint(); if (then) then(); }
   else { U.then = then || null; location.hash = view; }
 }
-function pickProj(id) { if (S.proj === id) return; S.proj = id; if (U.sheet) closeSheet(true); U.cmp = null; savePrefs(); paint(); }
+// 地址是 #项目/页面，比如 #qx/tasks；#all/… 是全部项目。岗位、模型、设置是整个工作室的，不带项目
+const SHOP = ['team', 'models', 'settings'];
+const hashOf = (view, rest, proj) => '#' + (SHOP.includes(view) ? '' : (proj || S.proj) + '/') + view + (rest ? '/' + rest : '');
+function setProj(id) { if (S.proj === id) return; S.proj = id; if (U.sheet) closeSheet(true); U.cmp = null; savePrefs(); }
+function pickProj(id) { if (S.proj === id) return; setProj(id); U.lib.path = ''; U.runs.id = ''; history.pushState(null, '', hashOf(U.view)); paint(); }
 
 // 页面内输入：值记在 U.draft，重画不丢。text 是现在该显示的字；行数跟着字数走，长的补充不用在一条缝里看
 function darea(id, ph, rows, text, attrs) {
@@ -2438,7 +2452,7 @@ function recSave(R) {
     if (R.done && R.sent === R.ver) recIdb('readwrite', s => s.delete(R.id)); else { R.dirty = true; recStore(R, true); }
     if (R === REC.cur) recPaint('saved');
     if (RUNS[R.proj]) RUNS[R.proj].at = 0;   // 试玩页的清单下次重读
-    if (R.done && !R.told && !$('#playwrap')) { R.told = true; toast('这一局的试玩记录存好了。', 0, { label: '看记录', on: () => { location.hash = runsHref(R.id); } }, 7000); }
+    if (R.done && !R.told && !$('#playwrap')) { R.told = true; toast('这一局的试玩记录存好了。', 0, { label: '看记录', on: () => { location.hash = runsHref(R.id, R.proj); } }, 7000); }
     return true;
   }, e => {
     if (R === REC.cur) recPaint('fail');
@@ -2885,7 +2899,6 @@ try {
     if (o.lang === 'en' || o.lang === 'zh') P.lang = o.lang;
     if (o.last && typeof o.last === 'object') P.last = o.last;   // 上次派活选的厂商、模型、思考强度
     if (typeof o.proj === 'string') S.proj = o.proj;
-    if (Array.isArray(o.seen)) P.seen = o.seen.map(str); else if (S.proj !== 'all') P.seen = [S.proj];   // 见过哪些项目；旧版没记，就当只见过当时选着的那个
   }
 } catch (e) { /* 用默认的 */ }
 let prefT = 0;
@@ -2910,29 +2923,27 @@ function setLang(l) { P.lang = l === 'en' ? 'en' : 'zh'; applyLang(); savePrefs(
 applyLang();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* 老浏览器 */ }
 
-// 多了项目时切到“全部项目”并说一声：不然面板一直停在上次选的那个项目上，新项目的卡一张也看不到。令牌读不到的先不算见过
-function noticeProjects() {
-  if (U.sheet) return;
-  const now = S.projects.filter(p => !p.locked), fresh = P.seen ? now.filter(p => !P.seen.includes(p.id)) : [];
-  if (P.seen && !fresh.length) return;
-  P.seen = [...new Set(arr(P.seen).concat(now.map(p => p.id)))];
-  if (fresh.length && !allProj()) { S.proj = 'all'; toast(['多了项目：', raw(fresh.map(p => p.name).join('、')), '。已切到“全部项目”，左上角可以换回来'], false, null, 9000); }
-  savePrefs();
-}
-// —— 项目切换：只有一个项目时就是一个名牌 ——
+// —— 左栏的项目：每个项目一行，点进去是它自己的页面（工作台、任务、决策、试玩、资料只剩它的）——
+let projSig = '';
 function paintProjSel() {
   const el = $('#projsel'); if (!el) return;
-  const p = allProj() ? null : projOf(S.proj), n = waitCount(S.proj);
-  const open = !!U.pjOpen;
-  const head = h('button.pjbtn', { type: 'button', 'aria-expanded': String(open), onclick: () => { U.pjOpen = !U.pjOpen; paintProjSel(); } },
-    h('span.pjm', p ? p.mark : '全'), h('span.t', h('b', p ? p.name : '全部项目'), h('small', p ? (p.kind || '项目') + (stageOf(p) ? ' · ' + stageOf(p).code + ' ' + stageOf(p).name : '') : S.projects.length + ' 个项目')),
-    n ? h('span.n', String(n)) : null, icon('down'));
-  const item = (id, mark, name, sub) => h('button', { type: 'button', 'aria-pressed': String(S.proj === id), onclick: () => { U.pjOpen = false; pickProj(id); paintProjSel(); } },
-    h('span.pjm', mark), h('span', h('b', { style: { display: 'block', fontSize: '13px' } }, name), sub ? h('small.muted', sub) : null), waitCount(id) ? h('span.n', String(waitCount(id))) : null);
-  el.replaceChildren(...[head, open ? h('div.pjmenu', S.projects.map(x => item(x.id, x.mark, x.name, x.kind)), S.projects.length > 1 ? item('all', '全', '全部项目', '') : null,
-    h('button', { type: 'button', onclick: () => { U.pjOpen = false; paintProjSel(); openProject(); } }, h('span.pjm', '+'), h('span', '新项目'))) : null].filter(Boolean));
+  const rows = S.projects.map(p => [p.id, p.mark, p.name, p.locked ? '令牌读不到' : stageOf(p) ? stageOf(p).code + ' ' + stageOf(p).name : p.kind || '项目', waitCount(p.id)]);
+  if (rows.length > 1) rows.unshift(['all', '全', '全部项目', S.projects.length + ' 个项目', waitCount('all')]);
+  // 内容没变就不重画：重画会换掉按钮，正好点在那一下就点空了
+  const sig = JSON.stringify([rows, S.proj, SHOP.includes(U.view), LANG]); if (sig === projSig) return; projSig = sig;
+  el.replaceChildren(h('div.navh', h('span', '项目'), h('button', { type: 'button', title: '新项目', 'aria-label': '新项目', onclick: () => openProject() }, icon('plus'))),
+    ...rows.map(([id, mark, name, sub, n]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id }, 'aria-current': S.proj === id && !SHOP.includes(U.view) ? 'true' : null },
+      h('span.pjm', raw(mark)), h('span.t', h('b', name), h('small', sub)), n ? h('span.n', String(n)) : null)));
 }
-document.addEventListener('click', e => { if (U.pjOpen && !e.target.closest('#projsel')) { U.pjOpen = false; paintProjSel(); } });
+// 几个项目并排的卡片：全部项目的工作台上有一排；全部项目的资料页、试玩页先选一个
+function projCards(view) {
+  return h('div.pjcards', S.projects.map(p => {
+    const act = S.jobs.filter(j => j.proj === p.id && ACTIVE.includes(j.st)).length, n = waitCount(p.id), open = S.tasks.filter(t => t.proj === p.id && t.st !== 'done' && t.st !== 'parked').length;
+    return h('a.card.pjcard', { href: hashOf(view, '', p.id) }, h('span.pjm', raw(p.mark)),
+      h('span.t', h('b', raw(p.name)), h('small', p.locked ? '令牌读不到' : stageOf(p) ? raw(stageOf(p).code + ' ' + stageOf(p).name) : p.kind || '项目'),
+        h('span.cs', chip('开着的 ' + open, 'mute'), act ? chip('在跑 ' + act, 'info') : null, n ? chip('等你 ' + n, 'bad') : null)), icon('chev'));
+  }));
+}
 
 // —— 左栏底部：GitHub 和本地执行器连没连上。点它们去设置或模型页 ——
 function paintFoot() {
@@ -3046,7 +3057,7 @@ function composer() {
     // 没写进 GitHub（断网、令牌过期）：把那句话放回框里，不用重打
     Promise.resolve(runPrompt(sent, id => { U.home.lastSent = id; })).then(ok => { if (ok) return; U.draft['cmp-text'] = [sent.text, U.draft['cmp-text']].filter(Boolean).join('\n\n'); f.task = sent.task; U.cmpAdd = sent.add; paint(); });
   };
-  const ta = h('textarea.cmp-text#cmp-text', { rows: 3, value: U.draft['cmp-text'] || '', placeholder: '想让 AI 做什么？像聊天一样写。比如：后期蜀国阵容胜率太高，查一下原因，给两套调整方案，各跑 40 局模拟对比。',
+  const ta = h('textarea.cmp-text#cmp-text', { rows: 3, value: U.draft['cmp-text'] || '', placeholder: f.proj === 'qx' ? '想让 AI 做什么？像聊天一样写。比如：后期蜀国阵容胜率太高，查一下原因，给两套调整方案，各跑 40 局模拟对比。' : '想让 AI 做什么？像聊天一样写。写清要做的事和做成什么样算好。',
     oninput: e => { U.draft['cmp-text'] = e.target.value; e.target.style.height = 'auto'; e.target.style.height = Math.min(320, e.target.scrollHeight + 2) + 'px'; },
     onkeydown: e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); send(); } } });
   const ND = { 'data-nodirty': '' };
@@ -3067,7 +3078,7 @@ function composer() {
     U.cmpAdd ? h('div.cmp-add', icon('book'), h('span', '随卡附上：', raw(U.cmpAdd.name), '（约 ' + Math.ceil(U.cmpAdd.text.length / 1000) + ' 千字，写进任务卡正文）'),
       btn(icon('x'), () => { U.cmpAdd = null; paint(); }, 'sm ghost', { title: '不附了', 'aria-label': '不附了' })) : null,
     h('div.cmp-bar',
-      S.projects.length > 1 ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name]), () => { f.task = ''; redraw(); }, ND)) : null,
+      S.projects.length > 1 && allProj() ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name]), () => { f.task = ''; redraw(); }, ND)) : null,
       fld('厂商', vsel), fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), h('label.fld.widem', h('span', '在哪跑'), rsel), h('label.fld.wide', h('span', '挂到'), tsel),
       h('div.cmp-go', btn([icon('send'), '派出去'], send, 'pri lg'), h('small.muted', 'Ctrl + Enter'))),
     !token() ? h('div.cmp-hint', chip('没连 GitHub', 'bad', true), h('span', '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。'), h('button.linkish', { type: 'button', onclick: openConnect }, '连接 GitHub ›'))
@@ -3124,6 +3135,8 @@ function viewHome() {
   const recent = jobsIn().filter(j => !ACTIVE.includes(j.st)).slice(0, U.home.done ? 20 : 6);
   const p = allProj() ? null : projOf(S.proj), ms = stageOf(p), gates = ms ? objs(ms.gates) : [], openG = gates.filter(g => g.st !== 'pass');
   return h('div.page',
+    p ? S.projects.length > 1 ? h('section.card.pjhead', h('span.pjm', raw(p.mark)), h('div.t', h('h2', raw(p.name)), h('p', raw(p.sub || p.kind || ''))),
+      p.play ? btn([icon('play'), '试玩主分支'], () => playBuild(p.id, ''), 'sm') : null, h('a.btn.sm.ghost', { href: 'https://github.com/' + p.repo, target: '_blank', rel: 'noopener' }, icon('ext'), raw('GitHub'))) : null : projCards('home'),
     composer(),
     kpis,
     h('div.grid2',
@@ -3138,7 +3151,7 @@ function viewHome() {
         ms ? h('section.card', sec(ms.code + ' ' + ms.name, null, h('span.more', '过了 ' + (gates.length - openG.length) + ' / ' + gates.length)),
           ms.q ? h('p.small.tx2', { style: { marginBottom: '8px' } }, ms.q) : null,
           h('div.rows', openG.slice(0, 5).map(g => h('div.row', h('i.dot.' + (g.st === 'fail' ? 'bad' : 'warn')), h('span.main', h('b', { style: { whiteSpace: 'normal' } }, g.t), h('small', g.k === 'tech' ? '机器验证' : '你来判断'))))),
-          p && p.play ? h('div', { style: { marginTop: '10px', display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } }, btn([icon('play'), '试玩主分支'], () => playBuild(p.id, ''), 'sm'), h('a.linkish', { href: '#runs' }, '试玩记录 ›')) : null) : null)));
+          p && p.play ? h('div', { style: { marginTop: '10px', display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } }, btn([icon('play'), '试玩主分支'], () => playBuild(p.id, ''), 'sm'), h('a.linkish', { href: runsHref() }, '试玩记录 ›')) : null) : null)));
 }
 
 // —— 看一件活的过程 ——
@@ -3605,9 +3618,9 @@ function openProject() {
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return toast('仓库写成 用户名/仓库名，例如 morningcity-h/new-game。', 1);
     let id = 'p' + (S.projects.length + 1); while (projOf(id)) id += 'x';
     S.projects.push({ id, name, mark: Array.from(name)[0], kind: f.kind, repo, sub: '' });
-    closeSheet(true); S.proj = id; savePrefs();
+    closeSheet(true); pickProj(id);
     op('新建项目「' + name + '」', '在 studio/projects.json 加一行，把工作流、规矩副本和 project.yaml 放进 ' + repo, async () => {
-      const doc = Object.assign({}, S.files.projects, { projects: S.projects.map(p => ({ id: p.id, name: p.name, mark: p.mark, kind: p.kind, repo: p.repo, code: p.code, sub: p.sub, play: p.play })) });
+      const doc = Object.assign({}, S.files.projects, { projects: S.projects.map(p => ({ id: p.id, name: p.name, mark: p.mark, kind: p.kind, repo: p.repo, code: p.code, sub: p.sub, play: p.play, hide: p.hide, spoiler: p.spoiler })) });
       await putFile(STUDIO, 'studio/projects.json', JSON.stringify(doc, null, 2) + '\n', '项目：新建「' + name + '」');
       await initRepo(S.projects.find(p => p.id === id));
     });
@@ -3629,7 +3642,7 @@ const LIBDOC = {};     // 文档正文，按文件内容的 sha 存：{ text, lo
 const LIB_DIRS = [['docs', '项目文档'], ['docs/design', '设计文档'], ['playtests', '试玩记录'], ['decisions', '决策记录'], ['handovers', '交接记录'], ['reports', '报告'], ['', '仓库说明']];
 const libProj = () => (allProj() ? S.projects[0] : projOf(S.proj)) || null;
 const libEnc = path => path.split('/').map(encodeURIComponent).join('/');
-const libHref = path => '#library' + (path ? '/' + libEnc(path) : '');
+const libHref = path => hashOf('library', path ? libEnc(path) : '', (libProj() || {}).id);
 const libDir = path => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
 const libBase = path => path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/i, '');
 // 各项目都有的那几份英文名文件，列表里用平常的名字；其余照文件名
@@ -3641,7 +3654,7 @@ function libLoad(p, force) {
   if (L.loading || !token() || (!force && L.at && Date.now() - L.at < 120000)) return L;
   L.loading = true;
   api('GET', '/repos/' + p.repo + '/git/trees/HEAD?recursive=1').then(j => {
-    const tree = objs(j && j.tree);
+    const hide = arr(p.hide).map(str), tree = objs(j && j.tree).filter(x => !hide.some(d => x.path === d || str(x.path).startsWith(d + '/')));   // 会剧透的文件夹（projects.json 里的 hide）不列，也打不开
     L.files = tree.filter(x => x.type === 'blob' && /\.md$/i.test(str(x.path))).map(x => ({ path: x.path, sha: x.sha, size: num(x.size) }));
     L.dirs = new Set(tree.filter(x => x.type === 'tree').map(x => x.path));
     L.err = j && j.truncated ? '仓库文件太多，目录没读全。' : ''; L.at = Date.now();
@@ -3688,7 +3701,7 @@ function libDocPane(p, L, f) {
     go('home', '', () => setTimeout(() => { const ta = $('#cmp-text'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 80));
   };
   const head = h('div.lib-top',
-    h('a.linkish.lib-back', { href: '#library' }, '‹ 资料目录'),
+    h('a.linkish.lib-back', { href: libHref() }, '‹ 资料目录'),
     h('span.crumb', libDirName(libDir(f.path)), ' › ', libLabel(f)),
     h('span.sp'),
     btn([icon('send'), '就这篇派活'], ask, 'sm', { title: '回到工作台，派活框里先写上这篇文档的位置' }),
@@ -3701,7 +3714,7 @@ function libDocPane(p, L, f) {
       for (const c of D.node.querySelectorAll('code')) {
         if (c.closest('pre') || c.closest('a')) continue;
         const a = libLink(p, L, '', c.textContent.trim().replace(/\/+$/, ''));
-        if (a && a.href.startsWith('#library/')) { const el = h('a', a); c.replaceWith(el); el.append(c); }
+        if (a && a.href.startsWith('#')) { const el = h('a', a); c.replaceWith(el); el.append(c); }
       }
     }
     body = D.node;
@@ -3714,6 +3727,7 @@ function viewLibrary() {
   if (!token()) return h('div.page', h('section.card', h('h3', '连上 GitHub 之后，这里能看项目仓库里的全部文档'),
     h('p.tx2', { style: { margin: '8px 0 12px' } }, '设计文档、试玩记录、交接、风险、岗位分工、决策记录，都按文件夹列在这里，点开就能读，不用去 GitHub 翻。'), btn('连接 GitHub', openConnect, 'pri')));
   if (!p) return h('div.page', h('div.empty', S.ready ? '还没有项目。' : '正在读…'));
+  if (allProj() && !U.lib.path) return h('div.page', projCards('library'));
   const L = libLoad(p), secs = libSections(L), q = U.lib.q.trim().toLowerCase();
   const at = x => L.files.find(f => f.path === x) || null;
   const cur = U.lib.path ? at(U.lib.path) : at('docs/project.md') || at('README.md') || L.files[0] || null;
@@ -3741,7 +3755,7 @@ function viewLibrary() {
 // 只读。要有人把一局读成 playtests/ 里那样的记录，点“派活读这一局”：这一局的文字版跟着任务卡一起交给执行者，默认不自动派。
 const RUNS = {};      // 每个项目一份清单：{ at, list, loading, err }
 const RUNDOC = {};    // 点开过的记录，按编号存：{ key, D, loading, err, node, nodeKey }
-const runsHref = id => '#runs' + (id ? '/' + encodeURIComponent(id) : '');
+const runsHref = (id, proj) => hashOf('runs', id ? encodeURIComponent(id) : '', proj || (libProj() || {}).id);
 // 提交说明末一行的小结。是面板自己写的，但那个分支谁有权限都能推，所以只认格式对的，字段一个个取
 function runSum(msg) {
   const line = str(msg).split('\n').reverse().find(x => x.startsWith('studio-rec ')); if (!line) return null;
@@ -3873,7 +3887,7 @@ function runBody(p, s, D) {
 }
 
 function runPage(p, L, s) {
-  const back = h('a.linkish', { href: '#runs' }, '‹ 全部记录');
+  const back = h('a.linkish', { href: runsHref() }, '‹ 全部记录');
   if (!s) return h('div.page', h('section.card', back, h('div.empty', L.err ? ['记录清单没读出来：', raw(L.err)] : L.loading || !L.at ? '正在读…' : ['没有这一局：', raw(U.runs.id)])));
   const R = runDoc(p, s), D = R.D;
   libLoad(p);   // “派活读这一局”那句话要知道仓库里有没有 playtests/README.md
@@ -3891,6 +3905,7 @@ function viewRuns() {
   if (!token()) return h('div.page', h('section.card', h('h3', '连上 GitHub 之后，这里能看每一局试玩的记录'),
     h('p.tx2', { style: { margin: '8px 0 12px' } }, '每次点“试玩”，从开局到关掉自动记下来。这里列出每一局，点开能看每一步操作、停顿和帧时间。'), btn('连接 GitHub', openConnect, 'pri')));
   if (!p) return h('div.page', h('div.empty', S.ready ? '还没有项目。' : '正在读…'));
+  if (allProj() && !U.runs.id) return h('div.page', projCards('runs'));
   if (!p.play) return h('div.page', h('div.empty', '这个项目没有配置试玩。'));
   const L = runsLoad(p);
   if (U.runs.id) return runPage(p, L, L.list.find(x => x.id === U.runs.id) || null);
@@ -3913,7 +3928,7 @@ const VIEWS = {
     tool: () => btn([icon('plus'), '新任务卡'], () => openTask(null), 'sm'), badge: () => S.tasks.filter(t => inProj(t) && waitsHH(t)).length },
   decisions: { label: '决策', icon: 'decisions', render: viewDecisions, sub: () => '要你定的事，和花钱、对外、改方向、不可逆的待批事项', badge: () => S.decisions.filter(d => inProj(d) && waitsYou(d)).length },
   runs: { get label() { return zhEn('试玩', 'Playtests'); }, icon: 'play', render: viewRuns, sub: () => '每一局试玩自动记下来的过程：每一步操作、停顿、帧时间',
-    tool: () => { const p = libProj(); return p && p.play && token() ? btn([icon('play'), '试玩主分支'], () => playBuild(p.id, ''), 'sm') : null; } },
+    tool: () => { const p = allProj() ? null : libProj(); return p && p.play && token() ? btn([icon('play'), '试玩主分支'], () => playBuild(p.id, ''), 'sm') : null; } },
   library: { label: '资料', icon: 'book', render: viewLibrary, sub: () => '设计文档、试玩记录、交接、风险、决策记录：仓库里的文档都在这里看' },
   team: { label: '岗位', icon: 'team', render: viewTeam, sub: () => '组织图、各岗位用的模型、路由规则' },
   models: { label: '模型', icon: 'models', render: viewModels, sub: () => 'Claude、ChatGPT、Kimi 各有哪些模型，每条路接没接通' },
@@ -3925,16 +3940,19 @@ let navWired = false;
 function buildNav() {   // 换语言时会再叫一次，所以先清空；点击事件只挂一回
   const nav = $('#nav'), bar = $('#tabbar'), m = $('#menu');
   nav.replaceChildren(); bar.replaceChildren(); m.replaceChildren(icon('menu'));
-  for (const k in VIEWS) nav.append(h('a', { href: '#' + k, data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label)));
-  for (const k of TABBAR) bar.append(h('a', { href: '#' + k, data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label)));
+  nav.append(h('div.navh#navproj'));
+  for (const k in VIEWS) { if (k === SHOP[0]) nav.append(h('div.navh', '整个工作室')); nav.append(h('a', { data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label))); }
+  for (const k of TABBAR) bar.append(h('a', { data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label)));
   if (navWired) return;
   navWired = true;
   m.addEventListener('click', () => $('#app').classList.toggle('menu-open'));
-  nav.addEventListener('click', () => $('#app').classList.remove('menu-open'));
+  for (const el of [nav, $('#projsel')]) el.addEventListener('click', () => $('#app').classList.remove('menu-open'));
 }
 function paintNav() {
+  { const p = allProj() ? null : projOf(S.proj); $('#navproj').textContent = p ? p.name : tr('全部项目'); }
   for (const el of [...$('#nav').children, ...$('#tabbar').children]) {
     const k = el.dataset.v, v = VIEWS[k]; if (!v) continue;
+    el.setAttribute('href', hashOf(k));
     if (k === U.view) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
     const n = v.badge ? v.badge() : 0;
     let b = el.querySelector('.n');
@@ -3957,11 +3975,11 @@ function paintBanner() {
 let lastView = '';
 function render() {
   paintBanner(); paintNav(); paintProjSel(); paintFoot(); paintQuick();
-  const v = VIEWS[U.view], view = $('#view'), p = allProj() ? null : projOf(S.proj);
-  $('#vt').textContent = tr(v.label);
-  $('#vsub').textContent = (p ? p.name + ' · ' : '') + tr(v.sub ? v.sub() : '');
+  const v = VIEWS[U.view], view = $('#view'), p = allProj() || SHOP.includes(U.view) || S.projects.length < 2 ? null : projOf(S.proj);
+  $('#vt').textContent = (p ? p.name + ' · ' : '') + tr(v.label);
+  $('#vsub').textContent = tr(v.sub ? v.sub() : '');
   $('#tools').replaceChildren(...(v.tool ? [v.tool()].filter(Boolean) : []));
-  document.title = tr(v.label) + ' · ' + BRAND + (LOCAL ? zhEn('（本地）', ' (local)') : '');
+  document.title = (p ? p.name + ' · ' : '') + tr(v.label) + ' · ' + BRAND + (LOCAL ? zhEn('（本地）', ' (local)') : '');
 
   // 重画前记下焦点和滚动位置
   const ae = document.activeElement;
@@ -3989,18 +4007,22 @@ function render() {
 }
 
 function route() {
-  // 井号后面第一段是哪一页；资料页后面还跟着文档的路径，比如 #library/docs/risks.md；试玩页后面跟着是哪一局
-  const hash = location.hash.replace(/^#/, ''), cut = hash.indexOf('/'), k = cut < 0 ? hash : hash.slice(0, cut);
-  let rest = cut < 0 ? '' : hash.slice(cut + 1); try { rest = decodeURIComponent(rest); } catch (e) { /* 原样用 */ }
-  if (k === 'play') { PLAY_ASK = rest; history.replaceState(null, '', location.pathname + location.search + '#home'); playAsk(); }   // “在新标签页打开”的试玩：地址换回工作台，游戏盖在上面
+  // 地址是 #项目/页面/再往下，比如 #qx/library/docs/risks.md、#qx/runs/<哪一局>。没写项目的（旧地址、面板里的短写）留在现在的项目，地址补全
+  const seg = location.hash.replace(/^#/, '').split('/'), known = x => VIEWS[x] || ['overview', 'roster', 'play', ''].includes(x);
+  if (!known(seg[0])) { const id = seg.shift(); setProj(id === 'all' || !S.projects.length || projOf(id) ? id : 'all'); }
+  const k = seg.shift() || ''; let rest = seg.join('/'); try { rest = decodeURIComponent(rest); } catch (e) { /* 原样用 */ }
+  if (k === 'play') { PLAY_ASK = rest; setProj(rest.split('/')[0]); playAsk(); }   // “在新标签页打开”的试玩：地址换回工作台，游戏盖在上面
   U.view = VIEWS[k] ? k : k === 'overview' ? 'home' : k === 'roster' ? 'team' : 'home';
   if (U.view === 'library' && U.lib.path !== rest) { U.lib.path = rest; U.resetScroll = true; }
   if (U.view === 'runs' && U.runs.id !== rest) { U.runs.id = rest; U.resetScroll = true; }   // #runs/<编号> 是点开的那一局
+  fixHash();
   if (U.sheet) closeSheet(true);
   $('#app').classList.remove('menu-open');
   paint();
   const then = U.then; U.then = null; if (then) then();
 }
+// 地址写成标准的样子，不多出一步“后退”
+function fixHash() { const r = U.view === 'library' ? libEnc(U.lib.path) : U.view === 'runs' ? encodeURIComponent(U.runs.id) : '', want = hashOf(U.view, r); if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want); }
 window.addEventListener('hashchange', route);
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; if ($('#palwrap')) closePalette(); else if (U.sheet) closeSheet(); else $('#app').classList.remove('menu-open'); });
 $('#scrim').addEventListener('click', () => closeSheet());
