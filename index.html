@@ -707,7 +707,7 @@ const I18N_EN = {
   '现在': 'Now', '近期': 'Soon', '不急': 'No rush',
   '刚刚': 'just now', '分钟前': 'min ago', '小时前': 'h ago', '天前': 'd ago', '分钟': 'min', '小时': 'h', '分': 'min', '秒': 's',
   '等开工': 'Queued', '云端会话中': 'In cloud session', '交回了': 'Handed back', '失败': 'Failed', '可能中断了': 'Possibly interrupted', '已停止': 'Stopped',
-  '低': 'Low', '中': 'Medium', '高': 'High', '很高': 'Very high', '最高': 'Max',
+  '低': 'Low', '中': 'Medium', '高': 'High', '超高': 'Extra high', '最高': 'Max',
 
   // —— 模型目录（10_store 的内置副本和 studio/models.json）——
   'GitHub 云端': 'GitHub cloud', '云端': 'Cloud', '你的电脑': 'Your PC', '本机': 'Local', 'Claude 云端会话': 'Claude cloud session', '会话': 'Session', 'API 额度': 'API credits',
@@ -1155,7 +1155,7 @@ const WEEK0 = new Date(Date.now() - 7 * 864e5).toISOString();
 
 // 模型目录（studio/models.json）：厂商 → 模型 → 思考强度，再加“在哪跑”。读不到时用这份最小的默认值；厂家新出的怎么自动加进来，见 11_catalog
 const MODELS0 = {
-  efforts: { low: '低', medium: '中', high: '高', xhigh: '很高', max: '最高' },
+  efforts: { low: '低', medium: '中', high: '高', xhigh: '超高', max: '最高' },
   vendors: [
     { id: 'claude', name: 'Claude', color: '#d97757', route: 'gh', routes: ['gh', 'cloud', 'local', 'api'], models: [
       { id: 'claude-opus-5-6', name: 'Opus 5.6', effort: 'high', efforts: ['low', 'medium', 'high', 'xhigh', 'max'] },
