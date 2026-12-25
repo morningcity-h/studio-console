@@ -732,6 +732,7 @@ const I18N_EN = {
   '工作室文件还没合并进 main（': 'Studio files are not merged into main yet (',
   '），有些部分暂时用默认值。': '), so some parts use defaults for now.',
   '收起这条说明': 'Dismiss this notice',
+  '面板有新版。放着三分钟不动，它会自己换上。': 'A newer version of this panel is out. It switches over by itself once the page has been idle for three minutes.', '现在换': 'Switch now',
   '这一页没画出来': 'This page failed to render',
   '把下面这行原样告诉 Claude：': 'Send the line below to Claude as it is:',
   '全': 'A', '全部项目': 'All projects', '项目': 'Project', '个项目': 'projects', '新项目': 'New project', '整个工作室': 'Whole studio', '令牌读不到': 'Token has no access', '开着的': 'Open', '在跑': 'Running', '等你': 'Waiting for you', '想让 AI 做什么？像聊天一样写。写清要做的事和做成什么样算好。': 'What should the AI do? Write it like a chat message: what you want and what a good result looks like.',
@@ -1694,7 +1695,6 @@ async function loadAll0() {
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
 }
-const decByIssue = id => S.decisions.find(d => d.proj + '-' + d.issue === id) || null;
 // 待批事项：卡上标了 ap: 并等 HH 的任务卡；还有没对上任务卡的开着的 PR（等你决定合不合并）
 function approvals(tasks) {
   const AP = { AP1: 'AP1 立项', AP2: 'AP2 支出', AP3: 'AP3 对外', AP4: 'AP4 方向', AP5: 'AP5 不可逆' };
@@ -4419,6 +4419,7 @@ function paintBanner() {
   const el = $('#banner');
   const msg = !token() ? ['', LOCAL ? (RUN.ok ? '本地执行器没有找到 GitHub 令牌。连上之后，这里显示的就是仓库里真实的任务卡。' : '正在连本地执行器…') : '还没连接 GitHub，所以现在看不到项目、任务和资料，也派不了活。连上之后，这里就是各仓库里真实的内容。', btn('连接 GitHub', openConnect, 'sm pri')]
     : S.err ? ['bad', '读 GitHub 出错：' + S.err, btn('重试', () => loadAll(), 'sm')]
+      : U.newer ? ['', '面板有新版。放着三分钟不动，它会自己换上。', btn('现在换', () => location.reload(), 'sm pri')]
       : S.missing.length ? ['', '工作室文件还没合并进 main（' + S.missing.join('、') + '），有些部分暂时用默认值。', null]
         : S.projects.some(p => p.locked) ? ['', '令牌读不到这些仓库：' + S.projects.filter(p => p.locked).map(p => p.repo.split('/')[1]).join('、') + '。在 GitHub 的令牌设置里把它们勾上就能看到，别的项目不受影响。',
           h('a.btn.sm.pri', { href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener' }, '去勾选仓库')]
@@ -4495,6 +4496,20 @@ setInterval(() => {
   if (Date.now() - lastLoad >= every) loadAll();
 }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && !S.busy && Date.now() >= restUntil && S.at && Date.now() - Date.parse(S.at) > 30000 && !U.sheetDirty) loadAll(); });
+// 面板一开常常就是几天，网上换了新版它不知道：看到的还是旧样子，旧版的读法还白费大家合用的 GitHub 次数（2026-12-25 下午就是这样用光的）。
+// 所以每十分钟问一句网上那一页是什么时候改的（只问个头，不算 GitHub 的次数），比手上这一页晚就在顶上说一声；三分钟没人碰、没开着卡、没在试玩，就自己换上。没写完的字存着，换了还在
+const PAGE_AT = Date.parse(document.lastModified) - (LOCAL ? 600e3 : 0);   // 本地面板那一页不带改动时间，这里拿到的是打开的时间；页面是执行器几分钟前取来的，所以往前让一点
+let touched = Date.now(), asked = Date.now();
+for (const k of ['pointerdown', 'pointermove', 'keydown', 'wheel']) document.addEventListener(k, () => { touched = Date.now(); }, { passive: true, capture: true });
+setInterval(async () => {
+  if (!LOCAL && !location.href.startsWith(WEB_URL)) return;
+  if (Date.now() - asked >= 600e3) {
+    asked = Date.now();
+    const r = await fetch(WEB_URL, { method: 'HEAD', cache: 'no-store' }).catch(() => null);
+    if (r && r.ok && Date.parse(r.headers.get('last-modified')) > PAGE_AT) { U.newer = true; U.bannerOff = false; paintBanner(); }
+  }
+  if (U.newer && !S.busy && !U.sheet && !$('#playwrap,#palwrap') && Date.now() - touched >= 180e3) { draftSave(); location.reload(); }
+}, 5000);
 
 </script>
 </body>
