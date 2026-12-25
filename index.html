@@ -870,6 +870,8 @@ const I18N_EN = {
   '用它的旗舰模型，思考强度不低于“超高”。': 'It uses that vendor\'s flagship model at Extra high effort or above.',
   '现在就开，可能和正在改的撞上，合并时要多核对一次。': 'Starting now may clash with changes in progress; the merge will need an extra check.', '就现在开': 'Start now',
   '等项目负责人核对': 'With the project lead', '没做完，等项目负责人处理': 'Unfinished, with the project lead', '先由它核对、合并，要你看的它会放到上面来': 'The lead checks and merges first, and moves up anything you need to see', '等它核对：': 'To check:',
+  'GitHub 这一小时的读写次数用完了，': 'GitHub\'s hourly request limit is used up until', '恢复。同一个账号一小时 5000 次，面板、电脑上的执行器和各款游戏的负责人合着用': 'when it resets. One account gets 5,000 requests an hour, shared by the panel, the runner on your PC and each game\'s lead',
+  'GitHub 嫌读写得太勤，过一分钟再试': 'GitHub says requests are coming too fast; try again in a minute',
   '给你看的意见': 'Notes for you', '直接写给你的原话。项目负责人同时在照着改，看不看都不挡进度。': 'Written straight to you, word for word. The project lead is already acting on them, so nothing waits on you reading them.',
   '写着谜底，点开看。': 'Contains answers; open it to read.', '看过了': 'Mark as read', '都看过了': 'Mark all as read', '，留了话': ', with a message', '份意见': 'notes', '在卡上记一句，然后关掉': 'Leaves a line on the card and closes it',
   '家里的电脑不在线，上线就接着排': 'The home PC is offline; it will be queued again once the PC is back', '不等了': 'Don\'t wait', '不看先后和同一份代码，现在就开': 'Ignore order and shared code, and start now',
@@ -1303,15 +1305,31 @@ const token = () => { try { return localStorage.getItem(TOKEN_KEY) || memToken; 
 
 // —— GitHub ——
 // raw：404 当成“没有”返回 null；text：要文件原文而不是 JSON（超过 1 MB 的文件，平常的取法不给内容）
+// GitHub 一小时只许同一个账号读写 5000 次，面板、电脑上的执行器、各款游戏的负责人合着用；面板开着每 20 秒读一轮，自己就能用掉一大半。
+// 所以读过的地址带着上次的记号（ETag）再问：没变的 GitHub 只回一句“没变”，不算次数，也不费流量。留最近用过的，一共不超过一千二百万字
+const SEEN = new Map(); let seenLen = 0, restUntil = 0;   // 地址 → { tag, txt }；restUntil：次数用完了，到这时候再接着读
+function seen(key, v) {
+  const o = SEEN.get(key); if (o) { SEEN.delete(key); seenLen -= o.txt.length; }
+  if (v) { SEEN.set(key, v); seenLen += v.txt.length; }
+  for (const [k, x] of SEEN) { if (seenLen <= 12e6) break; SEEN.delete(k); seenLen -= x.txt.length; }
+}
 async function api(method, path, body, raw, text) {
   const t = token(); if (!t) throw new Error('还没连接 GitHub');
-  const r = await fetch(path.startsWith('http') ? path : 'https://api.github.com' + path, {
+  const url = path.startsWith('http') ? path : 'https://api.github.com' + path, was = method === 'GET' && !text ? SEEN.get(url) : null;
+  const r = await fetch(url, {
     method, cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
-    headers: { authorization: 'Bearer ' + t, accept: text ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' } });
+    headers: Object.assign({ authorization: 'Bearer ' + t, accept: text ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' }, was ? { 'if-none-match': was.tag } : null) });
+  if (was && r.status === 304) { seen(url, was); return JSON.parse(was.txt); }
   if (r.status === 204 || (raw && r.status === 404)) return null;
-  if (text && r.ok) return r.text();
-  const j = await r.json().catch(() => null);
+  const txt = await r.text().catch(() => ''); if (text && r.ok) return txt;
+  let j = null; try { j = JSON.parse(txt); } catch (e) { /* 不是 JSON，当没有内容 */ }
+  if (r.ok && method === 'GET' && j) { const tag = r.headers.get('etag'); seen(url, tag ? { tag, txt } : null); }
   if (!r.ok) {
+    const none = r.headers.get('x-ratelimit-remaining') === '0', at = +r.headers.get('x-ratelimit-reset') * 1000;
+    if ((r.status === 403 || r.status === 429) && (none || /rate limit/i.test(str(j && j.message)))) {
+      restUntil = none && at ? at + 5000 : Date.now() + 60e3;
+      const e = new Error(none && at ? 'GitHub 这一小时的读写次数用完了，' + fmtClock(new Date(at).toISOString()) + ' 恢复。同一个账号一小时 5000 次，面板、电脑上的执行器和各款游戏的负责人合着用' : 'GitHub 嫌读写得太勤，过一分钟再试'); e.status = 429; throw e;
+    }
     const msg = r.status === 401 ? '令牌无效或过期了，请重新连接 GitHub' : r.status === 403 || r.status === 404 ? '令牌没有这个仓库的权限（' + path.split('?')[0] + '）' : (j && j.message) || ('HTTP ' + r.status);
     const e = new Error(msg); e.status = r.status; throw e;
   }
@@ -1580,7 +1598,7 @@ async function loadAll0() {
     // 令牌读不到的仓库（多半是新项目还没在令牌里勾上）只跳过它自己，别的项目照常；顶上的提示写明要勾哪个
     const one = p => { p.locked = false; return loadProj(p).catch(e => { if (e.status !== 403 && e.status !== 404) throw e; p.locked = true; p.stages = []; p.stage = null; p.prs = []; }); };
     const loadProj = async p => {
-      const since = new Date(Date.now() - 45 * 864e5).toISOString(), P = '/repos/' + p.repo + '/pulls?state=';
+      const since = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10) + 'T00:00:00Z', P = '/repos/' + p.repo + '/pulls?state=';
       // 开着的卡和 PR 单独读全：只读最新的几百条，早些时候开的会被后来的挤掉。评论最多两千条，够看一周多
       const [iss, cs0, open, recent, msf, logf] = await Promise.all([kept(p.repo, 'issues', [['state=open', 10], ['state=all', 5]]), kept(p.repo, 'issues/comments', [['sort=created&direction=desc&since=' + since, 20]]),
         pages(P + 'open', 3), pages(P + 'all&sort=updated&direction=desc', 1), getFile(p.repo, 'docs/milestones.md').catch(() => null), getFile(p.repo, 'decisions/log.md').catch(() => null)]);
@@ -1972,7 +1990,7 @@ async function playBuild(projId, ref) {
     here.show(head.text + REC_PRE + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n' + recPost() + '</body></html>', { proj: p.id, name: p.name, repo: p.repo, ref: ref || '', commit });
   } catch (e) { here.close(); toast('试玩没打开：' + e.message, 1, null, 8000); }
 }
-function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 存不了就只在这一次用 */ } S.me = ''; S.ready = false; S.tasks = []; S.decisions = []; KEPT.clear(); loadAll(); }
+function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 存不了就只在这一次用 */ } S.me = ''; S.ready = false; S.tasks = []; S.decisions = []; KEPT.clear(); SEEN.clear(); seenLen = 0; loadAll(); }
 
 // ---------- 11_catalog ----------
 // 模型清单自动跟上厂家（HH 2026-12-23：“我希望以后可以自动更新/识别厂家大模型的迭代”）。
@@ -4335,11 +4353,11 @@ buildNav(); route();
 (async () => { await bootLocal(); loadAll(); })();
 // 有活在跑时每 20 秒重读一次，平时每 2 分钟；切回这个页面时也重读。正在填表时不打断
 setInterval(() => {
-  if (document.hidden || !token() || S.busy || U.sheetDirty) return;
+  if (document.hidden || !token() || S.busy || U.sheetDirty || Date.now() < restUntil) return;
   const every = activeJobs().length ? 20000 : 120000;
   if (Date.now() - lastLoad >= every) loadAll();
 }, 5000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && !S.busy && S.at && Date.now() - Date.parse(S.at) > 30000 && !U.sheetDirty) loadAll(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && !S.busy && Date.now() >= restUntil && S.at && Date.now() - Date.parse(S.at) > 30000 && !U.sheetDirty) loadAll(); });
 
 </script>
 </body>
