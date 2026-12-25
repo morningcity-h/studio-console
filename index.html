@@ -169,6 +169,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:30px;background
 .row .main small{display:block;color:var(--tx3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .side{display:flex;gap:6px;align-items:center;flex:none}
 div.row{cursor:default}
+.row.wrap{flex-wrap:wrap} .row.wrap .main{flex:1 1 150px} .row .linkish{white-space:nowrap}
 .empty{color:var(--tx3);font-size:13px;padding:14px 8px;text-align:center}
 .hint{background:var(--sunk);border-radius:var(--r2);padding:10px 12px;font-size:13px;color:var(--tx2)}
 .hint b{color:var(--tx)}
@@ -343,6 +344,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .logl .it .md{font-size:13px;color:var(--tx2);max-height:220px;overflow:auto}
 .hand{display:flex;flex-direction:column;gap:8px;background:var(--sunk);border-radius:var(--r2);padding:10px 12px}
 .hand b{font-size:12.5px;color:var(--tx3)}
+.hand code,.md code,.ask code,.why code{font:.94em var(--mono)}
 .hand .risk b{color:var(--warn)} .hand .you b{color:var(--bad)}
 
 /* —— 提示、查找 —— */
@@ -487,6 +489,8 @@ a.row{text-decoration:none}
 #playwrap > header b{flex:1;min-width:0;font-size:13px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .playbody{flex:1;min-height:0;display:flex;background:#fff}
 .playbody iframe{flex:1;border:0;width:100%;height:100%;display:block}
+.playbody.text{display:block;overflow:auto;background:var(--panel);outline:0}
+.playbody.text .doc{max-width:860px;margin:0 auto}
 .playtip{margin:auto;padding:2em;color:#333;text-align:center}
 .recchip{display:none;align-items:center;gap:5px;font-size:12px;color:var(--tx2);white-space:nowrap;flex:none}
 .recchip.on,.recchip.saved,.recchip.fail{display:inline-flex}
@@ -737,7 +741,7 @@ const I18N_EN = {
   '关闭': 'Close', '你': 'You', '未指派': 'Unassigned', '工作流': 'Workflow',
 
   // —— 状态、时间 ——
-  '稍后': 'Later', '待派活': 'To dispatch', '进行中': 'In progress', '待你验收': 'Awaiting your review', '卡住了': 'Blocked', '完成': 'Done', '暂停': 'Paused',
+  '稍后': 'Later', '待派活': 'To dispatch', '进行中': 'In progress', '待你验收': 'Awaiting your review', '卡住了': 'Blocked', '完成': 'Done', '不做了': 'Dropped', '暂停': 'Paused',
   '现在': 'Now', '近期': 'Soon', '不急': 'No rush',
   '刚刚': 'just now', '分钟前': 'min ago', '小时前': 'h ago', '天前': 'd ago', '分钟': 'min', '小时': 'h', '分': 'min', '秒': 's',
   '排队中': 'Queued', '额度用完，先停着': 'Paused, out of quota', '云端会话中': 'In cloud session', '交回了': 'Handed back', '失败': 'Failed', '可能中断了': 'Possibly interrupted', '已停止': 'Stopped',
@@ -807,6 +811,7 @@ const I18N_EN = {
   '提交 studio/roster.json，并同步到各项目的 .studio/roster.json': 'Commit studio/roster.json and sync it to each project\'s .studio/roster.json',
   '没同步上：': 'failed to sync:', '提交 studio/routing.md，并同步到各项目': 'Commit studio/routing.md and sync it to each project', 
   '这个项目没有配置试玩。': 'Play is not configured for this project.', '试玩没打开：': 'Could not open the build:',
+  '文件': 'File', '网页': 'Web page', '文件没打开：': 'Could not open the file:', '这份文件在面板里打不开。': 'This file cannot be opened in the panel.',
 
   // —— 本地执行器、每条路接没接通 ——
   '不是本地面板': 'not the local panel', '这个端口上不是本地执行器': 'no local runner on this port',
@@ -1077,7 +1082,7 @@ const I18N_SKIP = ['半月工作室 · 总控', '工作室总控面板（', '手
   '[：:]\\s*([\\s\\S]+?)(?=\\n- (?:定了|时间|当时的问题|决策卡|备注|状态)[：:]|$)', '\\n- 决策卡[：:]\\s*#',
   '**合并**', '**先不合并**', '**批准**（', '**不批**（', '可以按上面写的做了。', '岗位：', '同步岗位：', '| 哪类卡 | 默认岗位 | 说明 | |---|---|---|', '（不派）', '路由规则：', '同步路由规则',
   '项目：', '接入 Game Studio OS：', '接入 Game Studio OS：project.yaml', '：项目规矩 先读 `.studio/AGENTS.md`（工作室规矩），再读这份。命令见 `project.yaml`。', '接入 Game Studio OS：AGENTS.md',
-  '正在从 GitHub 取', '主分支', '的源码，拼成一页…', '项目：新建「', '还没写职责。', '改文件，开分支和 PR', '合并进 main', '花钱、对外发布', '给别的岗位派活',
+  '正在从 GitHub 取', '主分支', '的源码，拼成一页…', '里没有', '看', '项目：新建「', '还没写职责。', '改文件，开分支和 PR', '合并进 main', '花钱、对外发布', '给别的岗位派活',
   '换了模型，要重新试', '想', '做', '说', '错', '完', '先读', '，然后：', '[图：', '写到', '上', '中文',
   '一般', '不想', '试玩记录：', '胜', '败', '（第', '回合）', '中途退出', '试玩记录：开分支', '# 试玩记录（原始数据） 总控面板自动存的，一局一个文件，格式见 game-studio-os 的 console/README.md“试玩记录”。给人读的那一份在 main 的 playtests/。',
   '照你电脑（', '）上登录的账号现在能选的，', '读的。', '照官方公开的模型名单，', '读的，每六小时重读一次。',   // 整句在 I18N_RE 里对
@@ -1340,7 +1345,8 @@ const b64e = s => { const b = new TextEncoder().encode(s); let o = ''; for (let 
 async function getFile(repo, path, ref) {
   const j = await api('GET', '/repos/' + repo + '/contents/' + encodeURI(path) + (ref ? '?ref=' + encodeURIComponent(ref) : ''), null, true);
   if (!j || Array.isArray(j)) return j ? { list: j } : null;
-  return { text: b64d(j.content || ''), sha: j.sha };
+  const b = !j.content && num(j.size) ? await api('GET', '/repos/' + repo + '/git/blobs/' + j.sha) : j;   // 超过 1 MB 的，上面只给个头，正文要另取
+  return { text: b64d(b.content || ''), sha: j.sha };
 }
 async function putFile(repo, path, text, msg) {
   const old = await getFile(repo, path).catch(() => null);
@@ -1433,7 +1439,7 @@ function toTask(p, iss, cs) {
     sent: L.some(l => l.startsWith('run:')) || st === 'doing', needs: L.includes('needs:hh'), ap: lab(L, 'ap:'), run: lab(L, 'run:'),
     up: '', subs: [], wait: '', ord: num(meta.ord) || iss.number * 10, why: sec['为什么'] || sec['目标'] || '',
     dod: str(sec['验收标准']).split('\n').map(x => x.replace(/^\s*[-*]\s*(\[[ xX]\]\s*)?/, '').trim()).filter(x => x && !/^（原卡没写/.test(x)),
-    deps: (str(sec['依赖']).match(/#\d+/g) || []).map(x => +x.slice(1)), body: str(iss.body), url: iss.html_url, ua: str(iss.updated_at), log: [], hand: null, prs: [], by: '',
+    deps: (str(sec['依赖']).match(/#\d+/g) || []).map(x => +x.slice(1)), body: str(iss.body), url: iss.html_url, ua: str(iss.updated_at), log: [], hand: null, prs: [], by: '', drop: st === 'done' && iss.state_reason === 'not_planned',
   };
   const pm = PARENT_RE.exec(t.body); if (pm) t.up = p.id + '-' + pm[1];
   t.jobs = []; t.disp = null; let waited = '';
@@ -1650,7 +1656,7 @@ async function loadAll0() {
     S.feed = feed.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 30).map(f => { const t = taskById(f.task) || decByIssue(f.task); return { at: f.at, proj: f.proj, task: t && t.st != null && !t.opts ? f.task : '', by: whoOf({ user: { login: f.login }, body: f.body }, t), x: (t ? (t.code + ' ') : '') + firstLine(f.body).slice(0, 80) }; });
     for (const r of S.roles) { const rs = runs.filter(x => x.role === r.id && x.at >= WEEK0); r.week = { runs: rs.length, usd: rs.reduce((m, x) => m + num(x.cost), 0) }; }
     S.at = nowISO(); S.ready = true; lastLoad = Date.now();
-    playAsk(); recResume();
+    openAsk(); recResume();
     { const lp = libProj(); if (lp) libLoad(lp); }   // 资料页的目录顺手读一遍（两分钟内读过就不再读），查找里也能搜到文档
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
@@ -1726,7 +1732,7 @@ function leadSay(s) {
   if (LANG === 'en') return tr(s).replace(/project lead/gi, tr(n));
   return str(s).replace(/项目负责人/g, (m, i) => (i && cjk.test(s[i - 1]) && !cjk.test(n[0]) ? ' ' : '') + n + (cjk.test(s[i + m.length] || '') && !cjk.test(n[n.length - 1]) ? ' ' : ''));
 }
-const stText = t => (isOpinion(t) ? '给你看的意见' : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : ST[t.st]);
+const stText = t => (isOpinion(t) ? '给你看的意见' : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : t.drop ? '不做了' : ST[t.st]);
 const isTrial = pr => str(pr.body).includes('<!-- studio-trial -->');   // 试验的 PR：只给你试玩比较，从不合并（执行器写的记号）
 const mergeable = t => t.prs.filter(pr => pr.state === 'open' && !isTrial(pr));
 function waitCount(projId) {
@@ -1973,8 +1979,15 @@ async function initRepo(p) {
 // 游戏那一页关在隔离的框里（20_ui 的 playHere）：它读不到面板存在浏览器里的 GitHub 令牌，也碰不到面板的页面。
 // 分支里的代码是各家模型写的，验收之前不该拿得到令牌（HH 2026-12-22 定）。所以不再开“和面板同一个来源”的新窗口；
 // 想单独占一个标签页，点顶上的“在新标签页打开”，那一页还是面板，只是直接盖上游戏（地址 #play/项目/分支）。
-let PLAY_ASK = '';   // 地址里带着 #play/… 进来时先记下，等项目清单读到了再开
-function playAsk() { if (!PLAY_ASK || !S.ready) return; const a = PLAY_ASK.split('/'); PLAY_ASK = ''; playBuild(a[0], a.slice(1).join('/')); }
+let OPEN_ASK = '';   // 地址里带着 #play/… 或 #page/… 进来时先记下，等项目清单读到了再开
+function openAsk() {
+  if (!OPEN_ASK || !S.ready) return;
+  const [k, id, ...a] = OPEN_ASK.split('/'); OPEN_ASK = '';
+  if (k === 'play') return playBuild(id, a.join('/'));
+  const pr = +a.shift() || '', t = pr && S.tasks.find(x => x.proj === id && x.prs.some(y => y.number === pr));
+  if (t) openTask(t.id);   // 看完关掉，下面就是那张卡，验收不用再找
+  pageOpen(id, pr, a.join('/'));
+}
 async function playBuild(projId, ref) {
   const p = projOf(projId), cfg = p && p.play; if (!cfg) return toast('这个项目没有配置试玩。', 1);
   const wait = zhEn('正在从 GitHub 取 ' + (ref || '主分支') + ' 的源码，拼成一页…', 'Fetching the source of ' + (ref || 'the main branch') + ' from GitHub and assembling one page…');
@@ -1989,6 +2002,30 @@ async function playBuild(projId, ref) {
     // 游戏脚本前后各加一段记录器（21_rec）：游戏的源码一个字不动
     here.show(head.text + REC_PRE + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n' + recPost() + '</body></html>', { proj: p.id, name: p.name, repo: p.repo, ref: ref || '', commit });
   } catch (e) { here.close(); toast('试玩没打开：' + e.message, 1, null, 8000); }
+}
+// —— 看一份文件：网页（.html，图和对照表这类）和文字（.md），盖一层来看，没合并的也能看 ——
+// 网页和游戏一样是各家模型写的，关在同样隔离的框里。地址是 #page/项目/哪一版/路径：哪一版写 PR 号（分支删了也还在），主分支写 main。
+const isPage = f => /\.html?$/i.test(f), isDoc = f => /\.md$/i.test(f) || (isPage(f) && !/^(game|console)\//.test(f));   // 游戏和旧管理台的页面不算文档
+const pageAt = (id, pr, f) => ({ href: '#page/' + [id, pr || 'main'].concat(f.split('/')).map(encodeURIComponent).join('/'),
+  onclick: e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); pageOpen(id, pr, f); } } });   // 直接盖上，不动地址：关掉还在原来那张卡上
+const docAt = (id, pr) => f => (isDoc(f) && !/[\s*<>{}:]|^\/|(^|\/)\.\.\//.test(f) ? pageAt(id, pr, f) : null);
+const docCtx = (id, pr, base) => ({ link: u => docHref(base || '', u, docAt(id, pr)), code: f => (f.includes('/') ? docAt(id, pr)(f) : null) });   // 给 22_md：代码样式里的只认写全了路径的
+// 一张卡上写到的文件：PR 还没合并就看它那一版，合并了的、没有 PR 的看主分支
+const docPr = t => (arr(t.prs).find(x => x.state === 'open') || {}).number || '', docLinks = t => docCtx(t.proj, docPr(t));
+// 交接和 PR 里写到的网页，在 PR 那一行给个按钮
+const prPages = (t, pr) => [...new Set((str(pr.body) + (pr.number === docPr(t) ? Object.values(t.hand || {}).flat().join('\n') : '')).match(/`[^`\s:*<>{}]+\/[^`\s:*<>{}]+\.html?`/gi) || [])].map(x => x.slice(1, -1)).filter(f => isDoc(f) && f[0] !== '/').slice(0, 4);
+const docName = f => f.slice(f.lastIndexOf('/') + 1).replace(/\.(md|html?)$/i, '');
+// 框里的网页没有自己的地址，点“#小节”会把框带到面板的地址去：替它滚过去。外面的链接一律开新标签页，别把这份文件顶掉
+const PAGE_POST = '<script>addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;const u=a.getAttribute("href");if(/^https?:/i.test(u)){a.target="_blank";a.rel="noopener";return}e.preventDefault();if(u[0]!=="#")return;const id=decodeURIComponent(u.slice(1)),n=id?document.getElementById(id)||document.getElementsByName(id)[0]:document.documentElement;if(n)n.scrollIntoView()})<\/script>';
+async function pageOpen(id, pr, f) {
+  const p = projOf(id); if (!p || !isDoc(f)) return toast('这份文件在面板里打不开。', 1);
+  const here = playHere(docName(f) + (pr ? ' · PR #' + pr : ''), zhEn('正在从 GitHub 取 ' + f + '…', 'Fetching ' + f + ' from GitHub…'), pageAt(id, pr, f).href, true);
+  try {
+    const x = await getFile(p.repo, f, pr ? 'refs/pull/' + pr + '/head' : '');
+    if (!x || x.text == null) throw new Error(zhEn((pr ? 'PR #' + pr + ' ' : '主分支') + '里没有 ' + f, f + ' is not in ' + (pr ? 'PR #' + pr : 'the main branch')));
+    if (isPage(f)) here.show(x.text + PAGE_POST);
+    else here.put(h('article.doc', mdBlocks(x.text, docCtx(id, pr, f))));
+  } catch (e) { here.close(); toast('文件没打开：' + e.message, 1, null, 8000); }
 }
 function setToken(v) { try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) { /* 存不了就只在这一次用 */ } S.me = ''; S.ready = false; S.tasks = []; S.decisions = []; KEPT.clear(); SEEN.clear(); seenLen = 0; loadAll(); }
 
@@ -2320,13 +2357,6 @@ function fseg(f, key, opts, onchange) {
 }
 function copyText(text) { try { navigator.clipboard.writeText(text).then(() => toast('已复制。'), () => toast('没复制上，请手动选中再复制。', 1)); } catch (e) { toast('没复制上，请手动选中再复制。', 1); } }
 // 一行可以复制的话
-// 交接里的 [文字](链接) 和裸链接显示成可点的链接，其余原样（是别人写的内容，不过翻译，所以用 raw）
-function mdLinks(t) {
-  const out = []; let last = 0; const re = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|(https:\/\/[^\s)<>，。]+)/g; let m;
-  t = str(t);
-  while ((m = re.exec(t))) { out.push(raw(t.slice(last, m.index)), h('a', { href: m[2] || m[3], target: '_blank', rel: 'noopener' }, raw(m[1] || m[3]))); last = re.lastIndex; }
-  out.push(raw(t.slice(last))); return out;
-}
 
 // —— 在面板里盖一层来试玩（见 10_store 的 playBuild）——
 // 游戏放在一个隔离的框里：sandbox 不给 allow-same-origin，浏览器就把它当成另一个来源的页面。它读不到面板的 localStorage
@@ -2334,19 +2364,21 @@ function mdLinks(t) {
 // 给了它：跑脚本、弹对话框、全屏、出声、手柄、往剪贴板写（“复制数据”要用）。上网取字体这类不受影响。
 // 框里没有 localStorage：游戏要留数据，得发消息给面板、由面板代存。试玩记录就是这样存的（21_rec）。
 function closePlay() { recClose(); const w = $('#playwrap'); if (w) w.remove(); }
-function playHere(title, wait, link) {
+// doc：盖上来的是一份文件，不是游戏（10_store 的 pageOpen）。一样隔离，只多给一样：点得开外面的链接（开成普通的新标签页）；不录操作
+function playHere(title, wait, link, doc) {
   closePlay();
   const body = h('div.playbody', h('p.playtip', raw(wait))), name = h('b', raw(title));
-  const wrap = h('div#playwrap', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '试玩' },
-    h('header', icon('play'), name, recBar(name),
+  const wrap = h('div#playwrap' + (doc ? '.isdoc' : ''), { role: 'dialog', 'aria-modal': 'true', 'aria-label': doc ? '文件' : '试玩' },
+    h('header', icon(doc ? 'book' : 'play'), name, doc ? null : recBar(name),
       STANDALONE ? null : h('a.btn.sm.ghost', { href: link, target: '_blank', rel: 'noopener', title: '在新标签页打开', 'aria-label': '在新标签页打开' }, icon('ext')),
-      btn([icon('x'), '关闭试玩'], closePlay, 'sm playx')), body);
+      btn([icon('x'), doc ? '关闭' : '关闭试玩'], closePlay, 'sm playx')), body);
   document.body.append(wrap);
   return {
     show(html, meta) {   // sandbox 要在放进内容之前就定好；内容用 srcdoc 直接给，不经过任何地址
-      const fr = h('iframe', { title: '试玩', sandbox: 'allow-scripts allow-modals', allow: 'autoplay; fullscreen; gamepad; clipboard-write' });
+      const fr = h('iframe', { title: doc ? '文件' : '试玩', sandbox: 'allow-scripts allow-modals' + (doc ? ' allow-popups allow-popups-to-escape-sandbox' : ''), allow: doc ? null : 'autoplay; fullscreen; gamepad; clipboard-write' });
       fr.srcdoc = html; body.replaceChildren(fr); if (wrap.isConnected) recBegin(fr, meta); fr.focus();
     },
+    put(el) { body.classList.add('text'); body.replaceChildren(el); body.tabIndex = -1; body.focus(); },   // 文字文档由面板自己画，不用框
     close() { wrap.remove(); },   // 只关自己这一层：取源码的工夫里人可能已经关掉又开了另一局
   };
 }
@@ -2719,7 +2751,8 @@ function recAsk(R) {
 // 把仓库里的 Markdown 文档画出来（资料页用）。只做文档里用得到的那部分：
 // 标题、段落、有序和无序列表（可嵌套、可带勾选框）、表格、引用、代码、分隔线、加粗、斜体、删除线、链接。
 // 文档内容一律当文本放进去，不会变成标签；也不经过界面翻译（raw）。
-// ctx.link(地址) 由调用方决定链接怎么处理：返回给 <a> 的属性，或者 null（当普通文字）。
+// ctx.link(地址) 由调用方决定链接怎么处理：返回给 <a> 的属性，或者 null（当普通文字）。ctx.code(字) 也一样：代码样式里写的是文件路径时，让它能点。
+// 交接、评论、决策卡的话用 mdInline 一段一段画（粗体、代码、链接）；ctx 用 10_store 的 docLinks。
 const raw = s => document.createTextNode(str(s));
 const MD_ENT = { '&nbsp;': '\u00a0', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 const MD_INL = new RegExp([
@@ -2737,7 +2770,7 @@ const MD_INL = new RegExp([
 function mdInline(src, ctx, depth) {
   const out = [], re = new RegExp(MD_INL.source, 'gi'); let last = 0, m;
   const text = s => { if (s) out.push(raw(s.replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, e => MD_ENT[e]))); };
-  const inner = s => ((depth || 0) < 6 ? mdInline(s, ctx, (depth || 0) + 1) : [raw(s)]);
+  const inner = (s, c) => ((depth || 0) < 6 ? mdInline(s, c || ctx, (depth || 0) + 1) : [raw(s)]);
   const link = (label, url) => {
     const a = ctx && ctx.link ? ctx.link(url.replace(/^<|>$/g, '')) : (/^https:\/\//i.test(url) ? { href: url, target: '_blank', rel: 'noopener' } : null);
     return a ? h('a', a, label) : h('span', label);
@@ -2745,9 +2778,9 @@ function mdInline(src, ctx, depth) {
   src = str(src);
   while ((m = re.exec(src))) {
     text(src.slice(last, m.index)); last = re.lastIndex;
-    if (m[1]) out.push(h('code', raw(m[2].replace(/^ (?=[\s\S]*[^ ])([\s\S]*) $/, '$1'))));
+    if (m[1]) { const s = m[2].replace(/^ (?=[\s\S]*[^ ])([\s\S]*) $/, '$1'), a = ctx && ctx.code && ctx.code(s), c = h('code', raw(s)); out.push(a ? h('a', a, c) : c); }
     else if (m[4] != null && m[3] != null) out.push(link([raw('[图：' + (m[3] || m[4]) + ']')], m[4]));
-    else if (m[6] != null) out.push(link(inner(m[5]), m[6]));
+    else if (m[6] != null) out.push(link(inner(m[5], Object.assign({}, ctx, { code: null })), m[6]));   // 链接里的代码不再套一层链接
     else if (m[7] != null) out.push(h('strong', inner(m[7])));
     else if (m[8] != null) out.push(h('del', inner(m[8])));
     else if (m[9] != null) out.push(h('em', inner(m[9])));
@@ -3463,11 +3496,11 @@ function openJob(j0) {
           steps.length ? h('div.tl', steps.map(s => h('div.ev', h('span.tm', s.t), h('span.k', '•'), h('span.x', s.x)))) : h('div.hint', j.st === 'queued' ? ['还没开工。', waitOf(j).why] : '这次运行没有留下进度。'),
           j.route === 'gh' ? h('div.hint', '完整的每一步在 GitHub 的运行日志里（上面的按钮）。') : j.route === 'cloud' ? h('div.hint', '这件活在 Claude 云端会话里做：点上面的按钮，到 Claude 应用（网页、桌面、手机都行）里实时看它想什么、做到哪一步，还能插话。')
             : on ? h('div.hint', PHONE ? '实时的过程在家里电脑的“实时画面”里；Claude 的活在手机上也能实时看，点上面的按钮。' : '想实时看它想什么、做什么，点上面的按钮（“实时画面”、ChatGPT 和 Kimi 的应用要在家里那台电脑上打开）。') : null),
-        t.hand && !on ? h('div.sblock', h('h4', '交接'), handBlock(t.hand)) : null)];
+        t.hand && !on ? h('div.sblock', h('h4', '交接'), handBlock(t.hand, docLinks(t))) : null)];
   }, { key, get: () => { const j = find(), r = runnerJob(j) || {}; return [j.st, r.st, j.n, j.now, r.now, r.thread, r.session, arr(j.steps).length]; }, reopen: () => openJob(j0) });
 }
-function handBlock(hd) {
-  const row = (label, list, cls) => (arr(list).length ? h('div' + (cls ? '.' + cls : ''), h('b', label), h('ul.bul', list.map(x => h('li', ...mdLinks(x))))) : null);
+function handBlock(hd, ctx) {
+  const row = (label, list, cls) => (arr(list).length ? h('div' + (cls ? '.' + cls : ''), h('b', label), h('ul.bul', list.map(x => h('li', mdInline(x, ctx))))) : null);
   return h('div.hand', row('做了什么', hd.did), row('证据', hd.proof), row('没做完', hd.gap), row('不同意与风险', hd.risk, 'risk'), row('要你做', hd.you, 'you'), row('下一步', hd.next));
 }
 
@@ -3485,7 +3518,7 @@ function trow(t, acts) {
     onclick: e => { if (!e.target.closest('button,a')) openTask(t.id); },
     onkeydown: e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openTask(t.id); } },
   },
-    aj ? vav(aj.vendor, 1) : h('span', { style: { width: '22px', display: 'grid', placeItems: 'center', flex: 'none' } }, h('i.dot.' + ({ review: 'warn', blocked: 'bad', doing: 'info', done: 'ok' }[t.st] || 'x'))),
+    aj ? vav(aj.vendor, 1) : h('span', { style: { width: '22px', display: 'grid', placeItems: 'center', flex: 'none' } }, h('i.dot.' + ({ review: 'warn', blocked: 'bad', doing: 'info', done: t.drop ? 'x' : 'ok' }[t.st] || 'x'))),
     h('span.tt', h('b', t.title), h('small', sub.map(x => h('span', x)))),
     h('span.side', pchip(t.proj), aj ? (c => (c.classList.add('run'), c))(chip((JST[aj.st] || [''])[0] + ' · ' + modelName(aj.vendor, aj.model), JST[aj.st] ? JST[aj.st][1] : 'mute', aj.st === 'running')) : rchip(holder(t), t.withYou), acts || null));
   return row;
@@ -3580,7 +3613,7 @@ function openTask(id, preset) {
     const body = h('div.body',
       isNew ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name])))
         : h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-          chip(stText(t), t.st === 'review' ? 'warn' : t.st === 'doing' ? 'info' : t.st === 'done' ? 'ok' : t.st === 'blocked' ? 'bad' : 'mute'), pchip(t.proj),
+          chip(stText(t), t.st === 'review' ? 'warn' : t.st === 'doing' ? 'info' : t.st === 'done' && !t.drop ? 'ok' : t.st === 'blocked' ? 'bad' : 'mute'), pchip(t.proj),
           t.legacy ? chip('原 ' + t.legacy, 'mute') : null, t.ap ? chip('待批 ' + t.ap, 'bad') : null, r ? rchip(r.id) : null,
           h('a.linkish', { href: t.url, target: '_blank', rel: 'noopener', style: { marginLeft: 'auto' } }, '在 GitHub 打开 ›')),
       aj ? h('div.card.flat', { style: { padding: '4px 8px' } }, jobRow(aj)) : null,
@@ -3588,14 +3621,15 @@ function openTask(id, preset) {
         runPicker(pk, t.proj),
         Array.isArray(more.files) || arr(more.after).length || more.trial ? h('p.small.tx2', Array.isArray(more.files) ? [more.files.length ? '只改：' : '不改现有的文件。', raw(more.files.join('、')), more.files.length ? '。' : ''] : null, arr(more.after).length ? ['先等：', raw(more.after.map(x => (/#/.test(x) ? x : '#' + x)).join('、')), '。'] : null, more.trial ? '试验，做完不合并。' : null) : null) : null,
       fld(isNew ? '备注' : '写给执行者的话', farea(f, 'say', 2, isNew ? '可不写' : t.st === 'review' ? '验收意见，或退回的原因' : '这次要它注意什么（会写在派活评论里）')),
-      !isNew && t.prs.length ? h('div.sblock', h('h4', 'PR'), h('div.rows', t.prs.map(pr => h('div.row', h('span.code', '#' + pr.number), h('span.main', h('b', pr.title), h('small', str(pr.head && pr.head.ref))),
+      !isNew && t.prs.length ? h('div.sblock', h('h4', 'PR'), h('div.rows', t.prs.map(pr => h('div.row.wrap', h('span.code', '#' + pr.number), h('span.main', h('b', pr.title), h('small', str(pr.head && pr.head.ref))),
         chip(pr.merged_at ? '已合并' : pr.state === 'open' ? '开着' : '已关', pr.state === 'open' ? 'warn' : 'mute'),
+        prPages(t, pr).map(f => btn([icon('eye'), zhEn('看', 'View '), raw(docName(f))], () => pageOpen(t.proj, pr.merged_at ? '' : pr.number, f), 'sm')),
         p.play && pr.state === 'open' ? btn([icon('play'), '试玩'], () => playBuild(t.proj, pr.head.ref), 'sm') : null, h('a.linkish', { href: pr.html_url, target: '_blank', rel: 'noopener' }, '看改动'))))) : null,
-      !isNew && t.hand ? h('div.sblock', h('h4', '交接'), handBlock(t.hand)) : null,
+      !isNew && t.hand ? h('div.sblock', h('h4', '交接'), handBlock(t.hand, docLinks(t))) : null,
       !isNew && t.jobs.some(j => j !== aj) ? h('div.sblock', h('h4', '运行记录'), h('div', t.jobs.filter(j => j !== aj).reverse().slice(0, 8).map(j => jobRow(j, { short: true, cost: true })))) : null,
       hr ? h('div.sblock', h('h4', '汇报线'), h('div', chainLine(hr.id), t.up && taskById(t.up) ? h('button.linkish', { type: 'button', onclick: () => openTask(t.up), style: { marginLeft: '10px' } }, '父卡 ' + taskById(t.up).code) : null)) : null,
       !isNew && arr(t.subs).length ? h('div.sblock', h('h4', '子卡'), h('div.rows', arr(t.subs).map(taskById).filter(Boolean).map(x => h('button.row', { type: 'button', onclick: () => openTask(x.id) },
-        h('span.code', x.code), h('span.main', h('b', x.title)), rchip(x.role), chip(ST[x.st], x.st === 'done' ? 'ok' : 'warn'))))) : null,
+        h('span.code', x.code), h('span.main', h('b', x.title)), rchip(x.role), chip(x.drop ? '不做了' : ST[x.st], x.drop ? 'mute' : x.st === 'done' ? 'ok' : 'warn'))))) : null,
       blk.length ? h('div.hint.warn', '在等：' + blk.map(b => b.code + ' ' + b.title).join('；')) : null,
       h('details', { open: isNew }, h('summary', { style: { cursor: 'pointer', fontWeight: 600, fontSize: '13px', color: 'var(--tx2)' } }, isNew ? zhEn('任务', 'Task') : '改卡：标题、岗位、目标、验收标准'),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '12px' } },
@@ -3603,7 +3637,7 @@ function openTask(id, preset) {
           h('div.frow', fld('执行岗位（可不指定）', fsel(f, 'role', roleOpts)), fld('分量', fseg(f, 'pri', [['0', 'P0 必须'], ['1', 'P1 应该'], ['2', 'P2 可砍']]))),
           fld('目标', farea(f, 'why', 3, '为什么做这件事')),
           fld('验收标准', farea(f, 'dod', 4, '做到什么算完'), '一行一条。执行者交回时逐条对照。'))),
-      !isNew && t.log.length ? h('div.sblock', h('h4', '记录'), h('div.logl', t.log.slice().reverse().slice(0, U.logAll === t.id ? 200 : 8).map(l => h('div.it', h('small', fmtStamp(l.at) + ' · ' + roleName(l.by)), h('div.md', ...mdLinks(l.x.length > 1500 ? l.x.slice(0, 1500) + '…' : l.x))))),
+      !isNew && t.log.length ? h('div.sblock', h('h4', '记录'), h('div.logl', t.log.slice().reverse().slice(0, U.logAll === t.id ? 200 : 8).map(l => h('div.it', h('small', fmtStamp(l.at) + ' · ' + roleName(l.by)), h('div.md', mdInline(l.x.length > 1500 ? l.x.slice(0, 1500) + '…' : l.x, docLinks(t)))))),
         t.log.length > 8 && U.logAll !== t.id ? btn('其余 ' + (t.log.length - 8) + ' 条', () => { U.logAll = t.id; openTask(id); }, 'ghost sm') : null) : null);
     const mgr = !isNew && t.st !== 'done' && t.st !== 'review' && t.st !== 'blocked' ? mgrFor(t) : null;
     const foot = isNew ? h('footer', btn('开卡', save, 'pri'), h('span.small.muted', '开了卡先在“待派活”，选一家模型派出去才开始。'))
@@ -3660,10 +3694,10 @@ function dcard(d) {
   return h('div.card.dcard', { id: 'dc-' + d.id },
     h('div.dh', h('span.code', d.code), isAp ? chip(d.ap, 'bad') : chip(d.st === 'default' ? '按建议在走' : '等你定', d.st === 'default' ? 'mute' : 'warn'), pchip(d.proj),
       d.st === 'pending' && URG[d.urg] ? chip(URG[d.urg], d.urg === 'now' ? 'bad' : 'mute') : null),
-    h('h3', d.title), d.ask ? h('p.ask', ...mdLinks(d.ask)) : null,
+    h('h3', d.title), d.ask ? h('p.ask', mdInline(d.ask, docLinks(d))) : null,
     d.prev ? h('div.hint', { style: { marginBottom: '10px' } }, '这件事定过，又撤回了。原来选的和写的都在下面：点“定了”就恢复，或者改了再定。') : null,
     opts.length ? h('div.opts', opts.map(o => opt(o.k, o.k, o.t, d.rec === o.k ? [' ', chip('建议', 'acc')] : null)), opt(OTHER, icon('pen'), '其他：不选上面的，按我写的定')) : null,
-    d.why ? h('div.why', d.why) : null,
+    d.why ? h('div.why', d.pr ? d.why : mdInline(d.why, docLinks(d))) : null,
     darea('dn-' + d.id, isAp ? '补充，或者不批的理由' : own ? '写下你的决定' : pick ? '补充（可不写）' : '补充。上面都不合适就不用选，写在这里，按你写的定', own ? 2 : 1, dnoteOf(d), off),
     h('div.dacts', busy ? chip('正在写进 GitHub…', 'info', true) : null,
       isAp ? [btn(d.pr ? '合并' : '批准', () => approveIt(d, true), 'ok', off), btn(d.pr ? '先不合并' : '不批', () => approveIt(d, false), '', off)] : btn(d.st === 'default' ? '就按这个定' : zhEn('定了', 'Decide'), () => decideIt(d), 'pri', off),
@@ -3964,7 +3998,7 @@ const libProj = () => (allProj() ? S.projects[0] : projOf(S.proj)) || null;
 const libEnc = path => path.split('/').map(encodeURIComponent).join('/');
 const libHref = path => hashOf('library', path ? libEnc(path) : '', (libProj() || {}).id);
 const libDir = path => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
-const libBase = path => path.slice(path.lastIndexOf('/') + 1).replace(/\.md$/i, '');
+const libBase = docName;
 // 各项目都有的那几份英文名文件，列表里用平常的名字；其余照文件名
 const LIB_NAMES = { project: '项目概况', risks: '风险清单', departments: '部门和岗位', milestones: '阶段和过关条目', log: '决策日志', setup: '安装和设置', routing: '路由规则', AGENTS: '给执行者的规矩（AGENTS）', MIGRATION: '迁移记录（MIGRATION）' };
 const libLabel = f => { const b = libBase(f.path); return /^readme$/i.test(b) && libDir(f.path) ? '目录和说明' : LIB_NAMES[b] || raw(b); };
@@ -3976,7 +4010,7 @@ function libLoad(p, force) {
   L.loading = true;
   api('GET', '/repos/' + p.repo + '/git/trees/HEAD?recursive=1').then(j => {
     const tree = objs(j && j.tree);
-    L.files = tree.filter(x => x.type === 'blob' && /\.md$/i.test(str(x.path))).map(x => ({ path: x.path, sha: x.sha, size: num(x.size) }));
+    L.files = tree.filter(x => x.type === 'blob' && isDoc(str(x.path))).map(x => ({ path: x.path, sha: x.sha, size: num(x.size) }));
     L.dirs = new Set(tree.filter(x => x.type === 'tree').map(x => x.path));
     L.err = j && j.truncated ? '仓库文件太多，目录没读全。' : ''; L.at = Date.now();
   }).catch(e => { L.err = e.message; L.at = Date.now() - 100000; }).then(() => { L.loading = false; paint(); });
@@ -3998,22 +4032,26 @@ function libSections(L) {
   for (const s of out) s.files.sort((a, b) => key(a).localeCompare(key(b), 'zh', { numeric: true }));
   return out;
 }
-// 文档里的链接：别的文档在面板里打开；仓库里别的文件去 GitHub 看；外面的网址开新页
-function libLink(p, L, base, url) {
+// 文档里的链接：外面的网址开新页；相对的算成仓库里的路径，怎么打开交给 open（返回给 <a> 的属性，或者 null）
+function docHref(base, url, open) {
   url = str(url).trim();
   if (/^https:\/\//i.test(url)) return { href: url, target: '_blank', rel: 'noopener' };
   if (!url || /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('#') || url.startsWith('//')) return null;
   let pth = url.split('#')[0].split('?')[0]; try { pth = decodeURIComponent(pth); } catch (e) { /* 原样用 */ }
   const st = pth.startsWith('/') ? [] : base.split('/').slice(0, -1);
   for (const x of pth.split('/')) { if (!x || x === '.') continue; if (x === '..') st.pop(); else st.push(x); }
-  const full = st.join('/'), has = x => L.files.some(f => f.path === x);
-  if (has(full)) return { href: libHref(full) };
+  return open(st.join('/'));
+}
+// 资料页里：别的文档在面板里打开；仓库里别的文件去 GitHub 看
+const libLink = (p, L, base, url) => docHref(base, url, full => {
+  const has = x => L.files.some(f => f.path === x);
+  if (has(full)) return isPage(full) ? pageAt(p.id, '', full) : { href: libHref(full) };
   const isDir = !full || L.dirs.has(full), readme = (full ? full + '/' : '') + 'README.md';
   if (isDir && has(readme)) return { href: libHref(readme) };
-  const inDir = isDir && full ? L.files.filter(f => libDir(f.path) === full).map(f => f.path).sort() : [];
+  const inDir = isDir && full ? L.files.filter(f => libDir(f.path) === full && !isPage(f.path)).map(f => f.path).sort() : [];
   if (inDir.length) return { href: libHref(inDir[0]) };   // 没有说明文件的文件夹，打开里面第一篇
   return { href: 'https://github.com/' + p.repo + '/' + (isDir ? 'tree' : 'blob') + '/HEAD/' + libEnc(full), target: '_blank', rel: 'noopener' };
-}
+});
 function libDocPane(p, L, f) {
   const D = libDoc(p, f);
   const ask = () => {
@@ -4030,13 +4068,8 @@ function libDocPane(p, L, f) {
   let body;
   if (D.text != null) {
     if (!D.node || D.key !== f.path + '@' + L.at) {
-      D.node = h('article.doc', mdBlocks(D.text, { link: u => libLink(p, L, f.path, u) })); D.key = f.path + '@' + L.at;
-      // 文档里用代码样式写的路径（比如 `docs/risks.md`、`playtests/`），认得的也做成能点的
-      for (const c of D.node.querySelectorAll('code')) {
-        if (c.closest('pre') || c.closest('a')) continue;
-        const a = libLink(p, L, '', c.textContent.trim().replace(/\/+$/, ''));
-        if (a && a.href.startsWith('#')) { const el = h('a', a); c.replaceWith(el); el.append(c); }
-      }
+      const code = x => { const a = libLink(p, L, '', x.trim().replace(/\/+$/, '')); return a && a.href.startsWith('#') ? a : null; };   // 代码样式写的路径（`docs/risks.md`、`playtests/`），认得的也能点
+      D.node = h('article.doc', mdBlocks(D.text, { link: u => libLink(p, L, f.path, u), code })); D.key = f.path + '@' + L.at;
     }
     body = D.node;
   } else if (D.err) body = h('div.empty', '这篇没读出来：', raw(D.err), ' ', btn('重试', () => { D.err = ''; paint(); }, 'sm'));
@@ -4051,7 +4084,7 @@ function viewLibrary() {
   if (allProj() && !U.lib.path) return h('div.page', projCards('library'));
   const L = libLoad(p), secs = libSections(L), q = U.lib.q.trim().toLowerCase();
   const at = x => L.files.find(f => f.path === x) || null;
-  const cur = U.lib.path ? at(U.lib.path) : at('docs/project.md') || at('README.md') || L.files[0] || null;
+  const cur = U.lib.path ? at(U.lib.path) : at('docs/project.md') || at('README.md') || L.files.find(f => !isPage(f.path)) || null;
   const list = h('aside.lib-list',
     h('input#libq.inp', { type: 'search', placeholder: '搜文件名', value: U.lib.q, oninput: e => { U.lib.q = e.target.value; paint(); } }),
     L.err ? h('div.hint.warn', '目录没读出来：', raw(L.err), ' ', btn('重试', () => { libLoad(p, true); paint(); }, 'sm')) : null,
@@ -4062,7 +4095,7 @@ function viewLibrary() {
       const open = q ? true : U.lib.open[s.dir] != null ? U.lib.open[s.dir] : s.main || !!(cur && libDir(cur.path) === s.dir);
       return h('section.lib-sec',
         h('button.lib-h', { type: 'button', 'aria-expanded': String(open), onclick: () => { U.lib.open[s.dir] = !open; paint(); } }, icon(open ? 'down' : 'chev'), h('b', libDirName(s.dir)), h('span.cnt', String(fs.length))),
-        open ? h('div.lib-files', fs.map(f => h('a' + (cur && cur.path === f.path ? '.on' : ''), { href: libHref(f.path) }, libLabel(f), libAnswer(p, f) ? chip('含谜底', 'mute') : null))) : null);
+        open ? h('div.lib-files', fs.map(f => h('a' + (cur && cur.path === f.path ? '.on' : ''), isPage(f.path) ? pageAt(p.id, '', f.path) : { href: libHref(f.path) }, libLabel(f), isPage(f.path) ? chip('网页', 'mute') : null, libAnswer(p, f) ? chip('含谜底', 'mute') : null))) : null);
     }),
     q && !secs.some(s => s.files.some(f => f.path.toLowerCase().includes(q))) ? h('div.empty', '没有文件名里带这几个字的文档。') : null);
   const doc = cur ? libDocPane(p, L, cur)
@@ -4329,10 +4362,11 @@ function render() {
 
 function route() {
   // 地址是 #项目/页面/再往下，比如 #qx/library/docs/risks.md、#qx/runs/<哪一局>。没写项目的（旧地址、面板里的短写）留在现在的项目，地址补全
-  const seg = location.hash.replace(/^#/, '').split('/'), known = x => VIEWS[x] || ['overview', 'roster', 'play', ''].includes(x);
+  const seg = location.hash.replace(/^#/, '').split('/'), known = x => VIEWS[x] || ['overview', 'roster', 'play', 'page', ''].includes(x);
   if (!known(seg[0])) { const id = seg.shift(); setProj(id === 'all' || !S.projects.length || projOf(id) ? id : 'all'); }
   const k = seg.shift() || ''; let rest = seg.join('/'); try { rest = decodeURIComponent(rest); } catch (e) { /* 原样用 */ }
-  if (k === 'play') { PLAY_ASK = rest; setProj(rest.split('/')[0]); playAsk(); }   // “在新标签页打开”的试玩：地址换回工作台，游戏盖在上面
+  if (k === 'play' || k === 'page') { OPEN_ASK = k + '/' + rest; setProj(rest.split('/')[0]); }   // 单独打开的一局试玩、一份文件：地址换回工作台，它盖在上面
+  if (k === 'library' && isPage(rest)) { OPEN_ASK = 'page/' + S.proj + '/main/' + rest; rest = ''; }   // 网页文档照资料页的写法来指，也打得开
   U.view = VIEWS[k] ? k : k === 'overview' ? 'home' : k === 'roster' ? 'team' : 'home';
   if (U.view === 'library' && U.lib.path !== rest) { U.lib.path = rest; U.resetScroll = true; }
   if (U.view === 'runs' && U.runs.id !== rest) { U.runs.id = rest; U.resetScroll = true; }   // #runs/<编号> 是点开的那一局
@@ -4341,11 +4375,12 @@ function route() {
   $('#app').classList.remove('menu-open');
   paint();
   const then = U.then; U.then = null; if (then) then();
+  openAsk();
 }
 // 地址写成标准的样子，不多出一步“后退”
 function fixHash() { const r = U.view === 'library' ? libEnc(U.lib.path) : U.view === 'runs' ? encodeURIComponent(U.runs.id) : '', want = hashOf(U.view, r); if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want); }
 window.addEventListener('hashchange', route);
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; if ($('#palwrap')) closePalette(); else if (U.sheet) closeSheet(); else $('#app').classList.remove('menu-open'); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; if ($('#playwrap')) { if ($('#playwrap.isdoc')) closePlay(); } else if ($('#palwrap')) closePalette(); else if (U.sheet) closeSheet(); else $('#app').classList.remove('menu-open'); });
 $('#scrim').addEventListener('click', () => closeSheet());
 window.__desk = { S, U, P, RUN };
 let lastLoad = 0;
