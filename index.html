@@ -343,7 +343,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .sblock{display:flex;flex-direction:column;gap:6px}
 .sblock > h4{font-size:12.5px;font-weight:650;color:var(--tx3);text-transform:none}
 /* 写给你看的那一段：一张卡最上面，字比别处大一点 */
-.plain{display:flex;flex-direction:column;gap:14px;font-size:14.5px;line-height:1.7}
+.plain{display:flex;flex-direction:column;gap:14px;font-size:14.5px;line-height:1.7} .plain,.hand{overflow-wrap:anywhere}
 .plain .lead{font-size:16.5px;font-weight:650;line-height:1.55}
 .plain h4{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:var(--tx3)} .plain .bul{gap:6px;color:var(--tx)}
 .plain .ask{background:var(--sunk);border-radius:var(--r2);padding:12px 14px;display:flex;flex-direction:column;gap:8px} .plain .ask small{color:var(--tx2);font-size:12.5px}
@@ -2066,7 +2066,7 @@ const isPage = f => /\.html?$/i.test(f), isDoc = f => /\.md$/i.test(f) || (isPag
 const pageAt = (id, pr, f) => ({ href: '#page/' + [id, pr || 'main'].concat(f.split('/')).map(encodeURIComponent).join('/'),
   onclick: e => { if (!e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); pageOpen(id, pr, f); } } });   // 直接盖上，不动地址：关掉还在原来那张卡上
 const docAt = (id, pr) => f => (isDoc(f) && !/[\s*<>{}:]|^\/|(^|\/)\.\.\//.test(f) ? pageAt(id, pr, f) : null);
-const docCtx = (id, pr, base) => ({ link: u => docHref(base || '', u, docAt(id, pr)), code: f => (f.includes('/') ? docAt(id, pr)(f) : null) });   // 给 22_md：代码样式里的只认写全了路径的
+const docCtx = (id, pr, base) => ({ card: n => taskById(id + '-' + n) && { href: '#', onclick: e => { e.preventDefault(); openTask(id + '-' + n); } }, link: u => docHref(base || '', u, docAt(id, pr)), code: f => (f.includes('/') ? docAt(id, pr)(f) : null) });   // 给 22_md：代码样式里的只认写全了路径的
 // 一张卡上写到的文件：PR 还没合并就看它那一版，合并了的、没有 PR 的看主分支
 const docPr = t => (openPr(t) || {}).number || '', docLinks = t => docCtx(t.proj, docPr(t));
 // 交接和 PR 里写到的网页，在 PR 那一行给个按钮
@@ -2832,7 +2832,11 @@ const MD_INL = new RegExp([
 ].join('|'), 'gi');
 function mdInline(src, ctx, depth) {
   const out = [], re = new RegExp(MD_INL.source, 'gi'); let last = 0, m;
-  const text = s => { if (s) out.push(raw(s.replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, e => MD_ENT[e]))); };
+  const text = s => {   // 写到别的任务卡（#106）的，点一下就到那张卡
+    if (!s) return; s = s.replace(/&(?:nbsp|amp|lt|gt|quot|#39);/g, e => MD_ENT[e]);
+    const l = ctx && ctx.card ? s.split(/(#\d{1,5})(?!\w)/) : [s];
+    l.forEach((x, i) => { const a = i % 2 && !/[\w/&]$/.test(l[i - 1]) && ctx.card(+x.slice(1)); if (x) out.push(a ? h('a', a, raw(x)) : raw(x)); });
+  };
   const inner = (s, c) => ((depth || 0) < 6 ? mdInline(s, c || ctx, (depth || 0) + 1) : [raw(s)]);
   const link = (label, url) => {
     const a = ctx && ctx.link ? ctx.link(url.replace(/^<|>$/g, '')) : (/^https:\/\//i.test(url) ? { href: url, target: '_blank', rel: 'noopener' } : null);
