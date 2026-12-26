@@ -360,7 +360,7 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .hand .risk b{color:var(--warn)} .hand .you b{color:var(--bad)}
 
 /* —— 提示、查找 —— */
-#toasts{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#toasts{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{pointer-events:auto;background:#1f2430;color:#f4f5f7;border-radius:10px;padding:9px 14px;box-shadow:var(--sh2);font-size:13.5px;display:flex;gap:10px;align-items:center;max-width:min(560px,92vw)}
 .toast.bad{background:var(--bad);color:#fff}
 #palwrap{position:fixed;inset:0;z-index:50;background:rgba(15,18,25,.3);display:flex;justify-content:center;padding-top:12vh}
@@ -806,8 +806,6 @@ const I18N_EN = {
   '定了': 'Decided', '时间': 'Time', '哪类卡': 'Card type', '游戏': 'Game',
   'AP1 立项': 'AP1 New project', 'AP2 支出': 'AP2 Spending', 'AP3 对外': 'AP3 Public release', 'AP4 方向': 'AP4 Direction', 'AP5 不可逆': 'AP5 Irreversible',
   '合并 PR': 'Merge PR', '这个 PR 没有对上任务卡。': 'This PR is not linked to a task card.', '分支': 'Branch', '。批准就是合并进': '. Approving merges it into',
-  '制作': 'Production', '策划': 'Design', '美术': 'Art', '程序': 'Engineering', '交互与界面': 'UX and UI', '音频': 'Audio', '测试与数据': 'QA and data',
-  '发行与市场': 'Publishing and marketing', '商务与合规': 'Business and compliance', 
   '：已写进 GitHub': ': written to GitHub', '（失败）': '(failed)', '没成功：': 'failed:',
   '· 思考强度': '· effort', '派活': 'Dispatch', '在': 'In', '写派活评论': 'write the dispatch comment', '，挂上': ', add label',
   '先选一个项目。': 'Pick a project first.', '先写一句要做什么。': 'Write what you want done first.', '那张任务卡找不到了。': 'That task card can no longer be found.',
@@ -946,7 +944,8 @@ const I18N_EN = {
   '没有。': 'None.', '没有符合的任务卡。': 'No matching task cards.', '先写一句任务是什么。': 'Write what the task is first.',
   '不指定': 'Unspecified', '你自己': 'Yourself', '在 GitHub 打开 ›': 'Open on GitHub ›',
   '再派一次（换一家或换个模型）': 'Dispatch again (another vendor or model)', '退回后交给谁接着改': 'Who continues after sending back', '派给哪一家模型': 'Which model to dispatch to',
-  '备注': 'Note', '写给执行者的话': 'Message to the agent', '可不写': 'Optional', '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做': 'What you are not happy with. Small things: accept and open a new card for them. Wrong direction: send it back', '你写的那句，要另开一张任务卡去改吗？': 'Open a new card for what you wrote?', '开一张': 'Open one',
+  '备注': 'Note', '写给执行者的话': 'Message to the agent', '可不写': 'Optional', '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做': 'What you are not happy with. Small things: accept and open a new card for them. Wrong direction: send it back', '上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡去改吗？': 'has your note, but nobody will act on it: this game has no project lead. Open a new card for it?', '开一张': 'Open one',
+  '这款游戏没有项目负责人，你留的这句还没人接着办：': 'This game has no project lead, so nobody is acting on what you left here: ', '另开一张卡去改': 'Open a new card for it',
   '这次要它注意什么（会写在派活评论里）': 'What it should watch for this time (goes into the dispatch comment)',
   '已合并': 'Merged', '开着': 'Open', '已关': 'Closed', '试玩': 'Play', '看改动': 'View changes', '运行记录': 'Run history', '汇报线': 'Reporting line',
   '父卡': 'Parent card', '子卡': 'Sub-cards', '在等：': 'Waiting on:', '改卡：标题、岗位、目标、验收标准': 'Edit card: title, role, goal, acceptance criteria',
@@ -1095,7 +1094,7 @@ const I18N_EN = {
   '其间打了标记': 'Marks placed meanwhile:', '当时：': 'At that time:', '之后：': 'After:', '开局之前': 'Before the start', '再来一局：': 'Play again:',
 };
 // 只写进 GitHub 或只用来解析、不会显示在界面上的字，不用翻（tools/i18n.cjs 核对时跳过）
-const I18N_SKIP = ['接着', '」。HH 验收通过时写的：', '半月工作室 · 总控', '工作室总控面板（', '手机', '）：读写任务卡、决策卡和岗位表', '月', '日', '要 HH 做什么', '### 交接', '@工作流', '群雄逐鹿', '鹿', '项', '--> **派活**：交给', '这一家要手动接卡：在它的应用里打开这个仓库，说“接任务卡 #',
+const I18N_SKIP = ['接着', '」。HH 写的：', '**另开了 #', '去改。**', '半月工作室 · 总控', '工作室总控面板（', '手机', '）：读写任务卡、决策卡和岗位表', '月', '日', '要 HH 做什么', '### 交接', '@工作流', '群雄逐鹿', '鹿', '项', '--> **派活**：交给', '这一家要手动接卡：在它的应用里打开这个仓库，说“接任务卡 #',
   '## 要做什么', '## 验收标准 - [ ] 按上面的要求做完，交接里写清证据 _从总控面板的工作台直接派的活。_', '请按路由规则拆卡或直接派给合适的岗位', '（HH 预选的执行岗位是「', '，做完汇总向 HH 汇报。',
   '**验收通过**', '（已合并', '**退回重做**：', '请在原来的分支和 PR 上接着改。', '## 为什么', '## 验收标准', '- [ ] 按上面的要求做完，交接里写清证据',
   '**决定：', '# 决策日志', '- 定了：', '- 时间：', '- 决策卡：#', '- 备注：', '决策日志：', '改主意：标回待定。decisions/log.md 里原来那条标了“已撤回”，重新定了会再记一条。', '- 状态：已撤回（', '），等重新定', '撤回，等重新定', '决策卡', '状态',
@@ -1458,13 +1457,15 @@ const firstLine = s => str(s).replace(META_RE, '').replace(/[*_`>#]/g, '').trim(
 // 评论是谁写的：你、某个岗位、或者某个执行者
 function whoOf(c, t) {
   const login = c.user && c.user.login || '';
-  if (S.me && login === S.me) { const m = marker(c.body); return m && m.kind === 'dispatch' ? 'you' : 'you'; }
+  if (S.me && login === S.me) return 'you';
   if (/claude/i.test(login)) return t && t.role && t.role !== 'you' ? t.role : '@Claude';
   if (/kimi/i.test(login)) return '@Kimi';
   if (/codex|openai/i.test(login)) return t && t.role && t.role !== 'you' ? t.role : '@Codex';
   if (login === 'github-actions[bot]') { const m = marker(c.body); return m && m.role ? m.role : '@工作流'; }
   return '@' + login;
 }
+// 你自己写的话：不是照按钮写的（**验收通过** 之类），也不是执行者、线程借你的账号写的（带记号、标题或署名）
+const byHand = c => !!S.me && obj(c.user).login === S.me && !/<!--|Generated by|^\s*(\*\*|#|🔔|本地执行器|已开 Claude)/.test(str(c.body));
 
 function toTask(p, iss, cs) {
   const L = labelsOf(iss), sec = sections(iss.body), meta = marker(iss.body) || {};
@@ -1485,6 +1486,7 @@ function toTask(p, iss, cs) {
   const jobOf = run => t.jobs.find(j => j.run && j.run === run);
   for (const c of arr(cs)) {
     const m = marker(c.body);
+    t.left = byHand(c) ? str(c.body).trim() : '';   // 你留的话，后面还没有别人写过东西
     // 执行者的三种记号：接卡（start）、进度（progress，会被反复改写）、收工记账（run）
     if (m && m.kind === 'start') { t.jobs.push(Object.assign({ st: 'running', steps: [], n: 0, now: '', task: t.id, proj: p.id }, m, { at: m.at || c.created_at })); continue; }
     if (m && m.kind === 'progress') {
@@ -1721,7 +1723,6 @@ const labelsFor = t => [t.st !== 'done' ? 'status:' + t.st : '', t.role && t.rol
 
 // —— 取数的小工具（页面只通过它们读编制）——
 const DEPT_IDS = ['prod', 'design', 'art', 'eng', 'ux', 'audio', 'qa', 'pub', 'biz'];
-const DEPTS = [['prod', '制作'], ['design', '策划'], ['art', '美术'], ['eng', '程序'], ['ux', '交互与界面'], ['audio', '音频'], ['qa', '测试与数据'], ['pub', '发行与市场'], ['biz', '商务与合规']].map(([id, name]) => ({ id, name }));
 const projOf = id => S.projects.find(p => p.id === id) || null;
 const roleOf = id => S.roles.find(r => r.id === id) || null;
 const chiefOf = () => obj(obj(S.files.roster).chief);   // 总负责人：项目聊天里的 Claude，不是派得动的岗位
@@ -1901,16 +1902,17 @@ function acceptTask(id, say) {
   return handled([t], op('验收通过 ' + t.code, open.length ? '合并 ' + open.map(pr => 'PR ' + pr.number).join('、') + '，任务卡随之关闭' : '关闭 ' + cardRef(t), async () => {
     for (const pr of open) await api('PUT', '/repos/' + repoOf(t) + '/pulls/' + pr.number + '/merge', { merge_method: 'squash' });
     await shutCard(t, '**验收通过**' + (say ? '：' + say : '') + (open.length ? '（已合并 ' + open.map(pr => '#' + pr.number).join('、') + '）' : ''));
-  }, t)).then(ok => {   // 先通过、不满意的另开卡改：有项目负责人的，它照留的话开（skills/producer.md）；没有的，问一句，替你开好
-    if (ok && say && !leadOf(t.proj)) toast('你写的那句，要另开一张任务卡去改吗？', 0, { label: '开一张', on: () => newTask({ proj: t.proj, dept: t.dept, pri: String(num(t.pri)), role: t.role, title: firstLine(say).slice(0, 60), why: '接着 ' + t.code + '「' + t.title + '」。HH 验收通过时写的：' + say, dod: '', say: '' }) }, 20000);
-    return ok;
-  });
+  }, t)).then(ok => { if (ok) askMore(t, say || t.left); return ok; });
 }
+// 你在卡上写的话，有常驻项目负责人的游戏由它照着办（skills/producer.md）。没有的，没人接着办：问一句，替你另开一张等你派，原来那张上记下开到了哪
+const noLead = t => !!t.left && !leadOf(t.proj);
+const followUp = (t, say) => newTask({ proj: t.proj, dept: t.dept, pri: String(num(t.pri)), role: t.role, title: firstLine(say).slice(0, 60), why: '接着 ' + t.code + '「' + t.title + '」。HH 写的：' + say, dod: '', say: '' }, id => comment(t, '**另开了 #' + id.split('-').pop() + ' 去改。**'));
+const askMore = (t, say) => { if (say && !leadOf(t.proj)) toast(leadSay(t.code + ' 上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡去改吗？'), 0, { label: '开一张', on: () => followUp(t, say) }, 20000); };
 // 玩一局看完的一堆，一次通过：只收不用再合并的（做的东西已经在主分支里），再问一句才写
 function acceptPile(ts) {
   toast('这 ' + ts.length + ' 张一起通过、关掉？', 0, { label: '都通过', on: () => handled(ts, op('验收通过 ' + ts.map(t => t.code).join('、'), '关闭这 ' + ts.length + ' 张卡', async () => {
     for (const t of ts) await shutCard(t, '**验收通过**（和 ' + ts.filter(x => x !== t).map(x => x.code).join('、') + ' 一起，在面板上一次通过的）');
-  }, ts[0])) });
+  }, ts[0])).then(ok => { if (ok) for (const t of ts) askMore(t, t.left); }) });
 }
 // 意见看过了：记一句、关卡，可以一次几张。没有要项目负责人做的事，所以不敲门铃；你留了话的才敲
 function readOpinions(list, say) {
@@ -1946,11 +1948,11 @@ function newTask(f, done) {
     const ms = p.stage && p.prs ? await api('GET', '/repos/' + p.repo + '/milestones?state=open').then(l => (l.find(m => str(m.title).startsWith(p.stage.code)) || {}).number).catch(() => undefined) : undefined;
     const iss = await api('POST', '/repos/' + p.repo + '/issues', { title: f.title.trim(), body: composeBody(f.say.trim() ? '_' + f.say.trim() + '_' : '', f.why.trim(), lines(f.dod)), milestone: ms,
       labels: ['type:task', 'status:todo', 'dept:' + f.dept, 'P' + f.pri].concat(role === 'you' ? ['who:hh'] : role ? ['role:' + role] : []) });
-    x.no = iss.number; if (done) done(p.id + '-' + iss.number);
+    x.no = iss.number; if (done) await done(p.id + '-' + iss.number);
   }, x);
 }
 function saveTask(t, f, ch) {
-  op('改任务卡 ' + t.code + (ch.length ? '：' + ch.join('、') : '，加了一句话'), '改 ' + cardRef(t), async () => {
+  return op('改任务卡 ' + t.code + (ch.length ? '：' + ch.join('、') : '，加了一句话'), '改 ' + cardRef(t), async () => {
     if (ch.some(x => x === '标题' || x === '目标' || x === '验收标准')) await api('PATCH', issuePath(t), { title: f.title.trim(), body: composeBody(t.body, f.why.trim(), lines(f.dod)) });
     if (ch.includes('执行岗位') || ch.includes('分量')) await setLabels(t, L => without(L, 'role:', 'who:hh', 'P0', 'P1', 'P2', 'run:').concat('P' + f.pri, f.role === 'you' ? 'who:hh' : f.role ? 'role:' + f.role : []).flat());
     if (f.say.trim()) await comment(t, f.say.trim());
@@ -3692,7 +3694,7 @@ function openTask(id, preset) {
     if (JSON.stringify(dod) !== JSON.stringify(t.dod)) ch.push('验收标准');
     closeSheet(true);
     if (!ch.length && !say) return;
-    saveTask(t, f, ch);
+    saveTask(t, f, ch).then(ok => { if (ok && (t.st === 'review' || t.st === 'blocked')) askMore(t, say); });
   }
   const go2 = () => {
     const say = f.say.trim(); closeSheet(true);
@@ -3730,6 +3732,7 @@ function openTask(id, preset) {
       aj ? h('div.card.flat', { style: { padding: '4px 8px' } }, jobRow(aj)) : null,
       t.plain ? plainBlock(t) : rev ? [h('div.hint', '这张卡没有写给你看的说明，下面是执行者之间交接的原话。看不明白就退回，让它补一段。'), hand] : null,
       canRun && !rev ? h('div.sblock' + (preset && preset.focusRun ? '.focus' : ''), h('h4', aj ? '再派一次（换一家或换个模型）' : '派给哪一家模型'), pick) : null,
+      rev && noLead(t) ? h('div.hint.warn', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, h('span', { style: { flex: 1 } }, leadSay('这款游戏没有项目负责人，你留的这句还没人接着办：'), raw(firstLine(t.left).slice(0, 80) + (t.left.length > 80 ? '…' : ''))), btn('另开一张卡去改', () => { closeSheet(true); followUp(t, t.left); }, 'sm')) : null,
       fld(isNew ? '备注' : rev ? '你的话' : '写给执行者的话', farea(f, 'say', 2, isNew || isOpinion(t) ? '可不写' : rev ? '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做' : '这次要它注意什么（会写在派活评论里）')),
       blk.length ? h('div.hint.warn', '在等：' + blk.map(b => b.code + ' ' + b.title).join('；')) : null,
       !isNew && arr(t.subs).length ? h('div.sblock', h('h4', '子卡'), h('div.rows', arr(t.subs).map(taskById).filter(Boolean).map(x => h('button.row', { type: 'button', onclick: () => openTask(x.id) },
