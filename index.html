@@ -2811,7 +2811,7 @@ function recSum(R, bytes) {
     if (m.k === 'run') { Object.assign(s, { proj: m.proj, ref: m.ref || undefined, commit: str(m.commit).slice(0, 7) || undefined, at: m.at, tz: m.tz, where: m.where }); continue; }
     if (m.k === 'hello') { s.ver = m.ver; continue; }
     if (Number.isFinite(m.t)) { if (m.k === 'new' && t0 == null) t0 = m.t; if (m.t > t1) t1 = m.t; }
-    if (m.k === 'act' && !m.in) s.acts++;
+    if ((m.k === 'act' && !m.in) || m.k === 'drop') s.acts++;   // 拖动、点场上也是动手：《落点战线》全靠这两样
     else if (m.k === 'mark') s.marks++;
     else if (m.k === 'ask') s.ask = m.v;
     else if (m.k === 'end') s.end = m.why;
@@ -4531,7 +4531,7 @@ function runBody(p, s, D) {
   const fact = (k, ...v) => h('div.fact', h('small', k), h('b', v));
   const sg = D.segs[D.segs.length - 1], done = D.res && D.fin != null;
   const facts = h('section.card.run-facts',
-    fact('结果', done ? [D.res.win ? zhEn('胜', 'Won') : zhEn('败', 'Lost'), '，第 ' + D.round + ' 回合'] : [D.end === 'interrupted' ? '中断' : D.end ? zhEn('中途退出', 'Quit midway') : '没打完', D.t0 == null ? '，没有开局' : ['，停在第 ' + D.round + ' 回合', ' ', raw(sg ? D.phase(sg.ph) : '')]]),
+    fact('结果', done ? [D.res.win ? zhEn('胜', 'Won') : zhEn('败', 'Lost'), D.round ? '，第 ' + D.round + ' 回合' : ''] : [D.end === 'interrupted' ? '中断' : D.end ? zhEn('中途退出', 'Quit midway') : '没打完', D.t0 == null ? '，没有开局' : [D.round ? '，停在第 ' + D.round + ' 回合' : '', ' ', raw(sg ? D.phase(sg.ph) : '')]]),
     fact('从开局算起', runSec(D.ms), D.away ? h('small', '其中切到别处 ' + runSec(D.away)) : null),
     fact('终局一问', done ? runsAsk(D.ask) || '没有答' : '没打完，没有问'),
     fact('动手', '操作 ' + n('act') + ' 次', h('small', '拖动 ' + n('drag') + ' · 拿起又放下 ' + n('back') + ' · 被拒绝 ' + n('no') + ' · 点空 ' + n('miss') + ' · 标记 ' + n('mark') + (n('err') ? ' · 报错 ' + n('err') : ''))),
@@ -4620,7 +4620,7 @@ function viewRuns() {
     L.err ? h('div.hint.warn', '记录清单没读出来：', raw(L.err), ' ', btn('重试', () => { runsLoad(p, true); paint(); }, 'sm')) : null,
     L.list.length ? h('div.rows', L.list.map(s => h('a.row', { href: runsHref(s.id) }, runsChip(s),
       h('span.main', h('b', fmtStamp(s.at), ' · ', runsRef(s)),
-        h('small', runsDots([s.round ? '第 ' + s.round + ' 回合' : null, s.ms ? runSec(s.ms) : null, s.acts + ' 次操作', s.ver ? raw(s.ver) : null, RUN_WHERE[s.where] || null]))),
+        h('small', runsDots([s.round ? '第 ' + s.round + ' 回合' : null, s.ms ? runSec(s.ms) : null, s.acts ? s.acts + ' 次操作' : null, s.ver ? raw(s.ver) : null, RUN_WHERE[s.where] || null]))),
       h('span.side', s.marks ? chip('标记 ' + s.marks, 'acc') : null, runsAsk(s.ask) ? chip(['再来一局：', runsAsk(s.ask)], s.ask === 'yes' ? 'ok' : 'mute') : null))))
       : L.err ? null : h('div.empty', L.loading || !L.at ? '正在读…' : '还没有记录。点右上角的“试玩主分支”打一局，关掉之后这里就有了。')));
 }
