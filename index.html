@@ -993,7 +993,7 @@ const I18N_EN = {
   '这一局的记录太大，后面的没有再记。': 'The record of this run got too large; the rest was not recorded.', '上次没传完的一局试玩记录已经补传到 GitHub。': 'A play record left over from last time has now been uploaded to GitHub.',
   '试玩记录没传上 GitHub，已经存在这台设备上，下次打开面板会再传。原因：': 'The play record did not reach GitHub. It is saved on this device and will be uploaded the next time the panel opens. Reason:',
   '有一局试玩记录还没传上 GitHub，先留在这台设备上，过一阵再试。原因：': 'One play record has not reached GitHub yet. It stays on this device and will be retried later. Reason:',
-  '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话。': 'Play is recorded automatically: from the start of a run until you close it, every action, what changed afterwards, how the pointer moved and the frame times of each phase are saved to the playtest-data branch of the project repository, one file per run, so there is nothing to copy by hand. Use "Mark this moment" at the top to flag anything that feels off, and add a note if you like.',
+  '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。不到 30 秒、没点几下就退出的不记。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话；打过记号的，再短也记。': 'Play is recorded automatically: from the start of a run until you close it, every action, what changed afterwards, how the pointer moved and the frame times of each phase are saved to the playtest-data branch of the project repository, one file per run, so there is nothing to copy by hand. A run you leave within 30 seconds after only a few taps is not kept. Use "Mark this moment" at the top to flag anything that feels off, and add a note if you like; a marked run is kept however short.',
   '这件活': 'This job', '折算约 $': 'est. $', '停下': 'Stop',
   '实时的过程在家里电脑的“实时画面”里；Claude 的活在手机上也能实时看，点上面的按钮。': 'The live view is on your home PC. Claude jobs can also be watched live on the phone: use the button above.',
   '想实时看它想什么、做什么，点上面的按钮（“实时画面”、ChatGPT 和 Kimi 的应用要在家里那台电脑上打开）。': 'To watch its thinking and steps live, use the buttons above (the live view and the ChatGPT and Kimi apps open only on your home PC).',
@@ -1143,7 +1143,7 @@ const I18N_EN = {
   '连上 GitHub 之后，这里能看每一局试玩的记录': 'Once GitHub is connected, the record of every playtest is readable here',
   '每次点“试玩”，从开局到关掉自动记下来。这里列出每一局，点开能看每一步操作、停顿和帧时间。': 'Every time you press "Play", the run is recorded from the start until you close it. Each run is listed here; open one to see every action, the pauses and the frame times.',
   '每一局': 'Runs', '刷新': 'Refresh',
-  '每次点“试玩”都自动记一份，没打完的也记。点开一局，看每一步、停顿和帧时间。给人读的那一份在资料页的“试玩记录”里。': 'Every "Play" is recorded automatically, unfinished runs too. Open a run to see every step, the pauses and the frame times. The write-ups meant for people are under "Playtests" on the Docs page.',
+  '每次点“试玩”都自动记一份，没打完的也记；不到 30 秒、没点几下就退出的不记。点开一局，看每一步、停顿和帧时间。给人读的那一份在资料页的“试玩记录”里。': 'Every "Play" is recorded automatically, unfinished runs too; one you leave within 30 seconds after only a few taps is not. Open a run to see every step, the pauses and the frame times. The write-ups meant for people are under "Playtests" on the Docs page.',
   '记录清单没读出来：': 'Could not load the list of records:', '没有这一局：': 'No such run:', '这一局没读出来：': 'Could not load this run:', '正在读这一局…': 'Loading this run…', '分支里没有这个文件': 'The branch has no such file',
   '还没有记录。点右上角的“试玩主分支”打一局，关掉之后这里就有了。': 'No records yet. Press "Play the main branch" at the top right and play a run; it shows up here after you close it.', '‹ 全部记录': '‹ All records', '派活读这一局': 'Dispatch a reading of this run',
   '回到工作台，派活框里先写好一句，这一局的文字版附在卡上': 'Go to the Workbench with a sentence already in the dispatch box and the text version of this run attached to the card', '复制文字版': 'Copy text version',
@@ -2689,7 +2689,9 @@ const recPost = () => '<script>"use strict";(' + playRec.toString() + ')();<\/sc
 const REC_BRANCH = 'playtest-data', REC_MAX = 3e6, REC_LINE = 2e5;
 // 游戏那一页能发来的只有这些种类。面板自己写的（run、mark、ask、end、full）它冒充不了
 const REC_KINDS = new Set(['hello', 'new', 'phase', 'act', 'chg', 'pd', 'drop', 'undrag', 'pm', 'hov', 'miss', 'toast', 'key', 'vis', 'size', 'err', 'keep', 'fps', 'stat', 'jank']);
-const REC = { cur: null, win: null, meta: null, off: null, hello: '', generic: false, ask: null, marks: 0, state: '', busy: false };
+// 没怎么玩就退出的不存（HH 2026-12-28）：见 recBrief。两个数照四款游戏 47 份真实记录定的：不值得留的最长 15 秒、最多点了 10 下，
+// 值得留的最短一局 18 秒、点了 22 下（HH 玩完它就写了“交战中部队动不了”），所以不能只看时间
+const REC = { cur: null, win: null, meta: null, off: null, hello: '', generic: false, ask: null, marks: 0, state: '', busy: false, min: { ms: 30e3, n: 15 } };
 const recSlug = s => str(s).replace(/[^\w.-]+/g, '~').slice(0, 40);
 const recTouch = R => { R.ver++; R.dirty = true; };
 const recNew = meta => ({ id: '', proj: meta.proj, name: meta.name, repo: meta.repo, ref: meta.ref, commit: meta.commit, path: '', lines: [], bytes: 0, ver: 0, sent: 0, sha: '', beat: 0, started: false, done: false, full: false, fin: false, res: null, round: 0 });
@@ -2724,10 +2726,12 @@ window.addEventListener('message', e => {
 function recTake(m) {
   let R = REC.cur; if (!R) return;
   if (m.k === 'hello') { const s = JSON.stringify(m); if (s.length < 600) REC.hello = s; REC.generic = !m.game; return; }   // 这一页的基本情况，每一局的文件里都抄一份
-  // 开局：游戏说换了一局；认不出的游戏，从第一次按下算起
-  if (m.k === 'new' || (!R.started && REC.generic && (m.k === 'pd' || m.k === 'key'))) {
+  // 开局：游戏说换了一局；认不出的游戏，从第一次按下算起。它随后自己说了开局的，前面选牌、翻说明那一段算这一局的“开局之前”，不另成一局
+  const seed = m.k === 'new' ? str(m.seed).slice(0, 20) : '';
+  if (m.k === 'new' && R.lead) { R.lead = false; R.lines[0] = JSON.stringify(Object.assign(JSON.parse(R.lines[0]), { seed })); }
+  else if (m.k === 'new' || (!R.started && REC.generic && recTap(m))) {
     if (R.started) { recEnd('again'); R = REC.cur = recNew(REC.meta); }
-    recStart(R, m.k === 'new' ? str(m.seed).slice(0, 20) : '');
+    recStart(R, seed); R.lead = m.k !== 'new';
   }
   if (!recPush(R, m)) return;
   // 胜负和回合从局面里认（群雄逐鹿的 over 和 round），只用来写提交说明
@@ -2735,8 +2739,19 @@ function recTake(m) {
   if (ch.over && typeof ch.over === 'object') R.res = { win: !!ch.over.win };
   if (Number.isFinite(ch.round)) R.round = ch.round;
   if (kept) { R.res = { win: !!kept.win }; R.round = +kept.round || R.round; }
-  // 一局打完：游戏交了它自己的那份记录，或者进了终局画面。这时先传一次，再问那一句
-  if ((kept || (m.k === 'phase' && m.to === 'end')) && R.started && !R.fin) { R.fin = true; recSave(R); recAsk(R); }
+  // 一局打完：游戏交了它自己的那份记录，或者进了终局画面。这时先传一次，再问那一句；一开局就认输的，不传也不问
+  if ((kept || recFin(m)) && R.started && !R.fin) { R.fin = true; if (!recBrief(R)) { recSave(R); recAsk(R); } }
+}
+const recTap = m => m.k === 'pd' || m.k === 'key', recFin = m => m.k === 'keep' || (m.k === 'phase' && m.to === 'end');
+// 这一局是不是没怎么玩：从第一下点到退出（打完的算到终局），真正开着不满 30 秒、又没点满 15 下；一下都没再点的，开多久都算。
+// 打过标记、游戏报了错的不算：那多半是有事要说
+function recBrief(R) {
+  const a = R.lines.map(s => { try { return JSON.parse(s); } catch (e) { return {}; } });
+  if (a.some(m => m.k === 'mark' || m.k === 'err')) return false;
+  const i = a.findIndex(m => m.k === 'new' || recTap(m)), z = a.findIndex((m, j) => j > i && recFin(m)), play = a.slice(i, z < 0 ? a.length : z + 1), n = play.slice(1).filter(recTap).length;
+  let ms = play[play.length - 1].t - play[0].t, hid = null;
+  for (const m of play) if (m.k === 'vis') { if (m.v === 'hidden') hid = m.t; else if (hid != null) { ms -= m.t - hid; hid = null; } }   // 切到别处的那一段不算
+  return n < REC.min.n && (!n || ms < REC.min.ms);
 }
 function recPush(R, m) {
   if (R.full) return false;
@@ -2751,6 +2766,7 @@ function recEnd(why) {
   const R = REC.cur; REC.cur = null; if (!R || !R.started) return;   // 连局都没开的不存
   if (why === 'again' && REC.ask && REC.ask.R === R) recAskOff();   // 人已经点了游戏里的“再来一局”，那一句就不用问了
   R.lines.push(JSON.stringify({ t: recNow(), k: 'end', why })); R.done = true; recTouch(R); if (R.free) R.free();
+  if (recBrief(R)) return void recIdb('readwrite', s => s.delete(R.id));   // 没怎么玩：本机暂存的那份也丢掉
   recStore(R, true); recSave(R);
 }
 function recClose() { recAskOff(); recEnd('closed'); REC.win = null; }
@@ -2800,7 +2816,7 @@ function recSum(R, bytes) {
     else if (m.k === 'ask') s.ask = m.v;
     else if (m.k === 'end') s.end = m.why;
     else if (m.k === 'full') s.full = 1;
-    if (fin == null && (m.k === 'keep' || (m.k === 'phase' && m.to === 'end'))) fin = m.t;
+    if (fin == null && recFin(m)) fin = m.t;
   }
   s.ms = t0 == null ? 0 : Math.max(0, (fin == null ? t1 : fin) - t0);   // 时长：开局到终局；没打完的到最后一条
   if (R.res) s.win = R.res.win ? 1 : 0;
@@ -2858,6 +2874,7 @@ async function recResume() {
       const go = async () => {
         const R = await recIdb('readonly', s => s.get(P.id)); if (!R) return;   // 别的标签页刚传完
         if (!R.done) { let t = 0; try { t = +JSON.parse(R.lines[R.lines.length - 1]).t || 0; } catch (e) { /* 末一行读不出就记 0 */ } R.lines.push(JSON.stringify({ t, k: 'end', why: 'interrupted' })); R.done = true; R.ver++; }
+        if (recBrief(R)) return void await recIdb('readwrite', s => s.delete(R.id));
         try { await recPut(R); await recIdb('readwrite', s => s.delete(R.id)); toast('上次没传完的一局试玩记录已经补传到 GitHub。'); }
         catch (e) {
           R.tries = (R.tries || 0) + 1; R.next = Date.now() + Math.min(6 * 3600e3, 60e3 * 2 ** R.tries); R.beat = Date.now(); await recIdb('readwrite', s => s.put(recPlain(R)));
@@ -4309,7 +4326,7 @@ function howTo() {
     h('div', h('b', '装到手机上'), ul(['iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。',
       '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。',
       '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。'])),
-    h('div', h('b', '验收'), ul(['交回的活出现在“等你处理”。点开，最上面用大白话写着做成了什么、要你做什么；玩过、看过就点“验收通过”，不行就写原因“退回重做”，接着自动翻到下一张。', '试玩在面板里盖一层打开，玩完点“关闭试玩”。游戏那一页是隔离的，读不到你存在这个浏览器里的 GitHub 令牌。', '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话。', '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。'])));
+    h('div', h('b', '验收'), ul(['交回的活出现在“等你处理”。点开，最上面用大白话写着做成了什么、要你做什么；玩过、看过就点“验收通过”，不行就写原因“退回重做”，接着自动翻到下一张。', '试玩在面板里盖一层打开，玩完点“关闭试玩”。游戏那一页是隔离的，读不到你存在这个浏览器里的 GitHub 令牌。', '试玩会自动记录：从开局到关掉，每一步操作、之后局面变了什么、指针怎么动的、每个阶段的帧时间都记下来，存进项目仓库的 playtest-data 分支，一局一个文件，不用再手动复制。不到 30 秒、没点几下就退出的不记。顶上的“标记此刻”给觉得不对劲的地方打个记号，还能补一句话；打过记号的，再短也记。', '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。'])));
 }
 // GitHub 的建令牌页认地址里的参数：名字、说明、有效期和五项权限先替人填好。仓库它不让预选，要自己勾。
 // 名字里带设备和日期：每台设备各建一把，以后在 GitHub 上一眼认得出，丢了哪台就删哪把。
@@ -4456,11 +4473,15 @@ function runSum(msg) {
   return { id: j.id, path: j.path, n: num(j.n), kb: num(j.kb), acts: num(j.acts), marks: num(j.marks), ref: str(j.ref).slice(0, 80), at: str(j.at).slice(0, 30), tz: num(j.tz), where: str(j.where).slice(0, 10), ver: str(j.ver).slice(0, 40),
     ask: str(j.ask).slice(0, 8), end: str(j.end).slice(0, 16), ms: num(j.ms), win: j.win == null ? null : !!j.win, round: num(j.round) };
 }
+// 清掉的（没怎么玩就退出的，21_rec 的 recBrief）：删文件的那次提交，说明里有一行 studio-rec-gone 加编号。它在后面，先读到
 const runsLoad = (p, force) => { const L = RUNS[p.id] || (RUNS[p.id] = { at: 0, list: [], loading: false, err: '' }); return lazy(L, 60e3, async () => {
-  const by = new Map();
+  const by = new Map(), gone = new Set();
   for (let pg = 1; pg <= 3; pg++) {   // 分支还没有（一局都没记过）时这里是 404，当成空的
     const cs = arr(await api('GET', '/repos/' + p.repo + '/commits?sha=' + REC_BRANCH + '&per_page=100&page=' + pg, null, true));
-    for (const c of cs) { const s = runSum(obj(obj(c).commit).message); if (s && !by.has(s.id)) by.set(s.id, s); }   // 新的提交在前：同一局传过几次，留最新的那次
+    for (const c of cs) {
+      const msg = str(obj(obj(c).commit).message), s = runSum(msg); ((/^studio-rec-gone (.+)$/m.exec(msg) || [])[1] || '').split(' ').forEach(id => gone.add(id));
+      if (s && !by.has(s.id) && !gone.has(s.id)) by.set(s.id, s);   // 新的提交在前：同一局传过几次，留最新的那次
+    }
     if (cs.length < 100) break;
   }
   L.list = [...by.values()].sort((a, b) => (a.id < b.id ? 1 : -1));
@@ -4595,7 +4616,7 @@ function viewRuns() {
   if (U.runs.id) return runPage(p, L, L.list.find(x => x.id === U.runs.id) || null);
   return h('div.page', h('section.card',
     sec('每一局', L.list.length || null, h('button.more', { type: 'button', onclick: () => { runsLoad(p, true); paint(); } }, L.loading ? '正在读…' : '刷新')),
-    h('p.small.tx2', { style: { marginBottom: '8px' } }, '每次点“试玩”都自动记一份，没打完的也记。点开一局，看每一步、停顿和帧时间。给人读的那一份在资料页的“试玩记录”里。'),
+    h('p.small.tx2', { style: { marginBottom: '8px' } }, '每次点“试玩”都自动记一份，没打完的也记；不到 30 秒、没点几下就退出的不记。点开一局，看每一步、停顿和帧时间。给人读的那一份在资料页的“试玩记录”里。'),
     L.err ? h('div.hint.warn', '记录清单没读出来：', raw(L.err), ' ', btn('重试', () => { runsLoad(p, true); paint(); }, 'sm')) : null,
     L.list.length ? h('div.rows', L.list.map(s => h('a.row', { href: runsHref(s.id) }, runsChip(s),
       h('span.main', h('b', fmtStamp(s.at), ' · ', runsRef(s)),
