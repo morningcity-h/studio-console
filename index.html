@@ -77,7 +77,12 @@ a{color:var(--acc)}
 .pj[aria-current]{background:var(--panel);border-color:var(--line);color:var(--tx);box-shadow:var(--sh)}
 .pj[aria-current] .pjm{background:var(--acc);color:var(--panel)}
 .pjm{width:26px;height:26px;border-radius:7px;background:var(--acc-bg);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
-.pj.ice:not([aria-current]) .pjm{background:var(--sunk);color:var(--tx3)} .pj.ice:not([aria-current]) b{color:var(--tx3);font-weight:500}
+/* 冻结的收成一行，点一下展开 */
+:is(#icet,#icebox .pj):not([aria-current]) .pjm{background:var(--sunk);color:var(--tx3)} :is(#icet,#icebox .pj):not([aria-current]) b{color:var(--tx3);font-weight:500}
+#icet{width:100%;background:none;text-align:left;cursor:pointer} #icet:hover{background:var(--hover)} #icet[aria-current]{background:var(--panel)}
+#icet .ic{transition:transform .2s} #icet[aria-expanded=true] .ic{transform:rotate(90deg)}
+#icebox{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease,visibility 0s .22s} #icebox.on{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+#icebox > div{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
 .icel{margin-top:-8px} .icel a{font-size:inherit}
 .pj .t,.pjcard .t,.pjhead .t{flex:1;min-width:0}
 .pj .nm{display:flex;align-items:center;gap:6px}
@@ -1061,7 +1066,7 @@ const I18N_EN = {
   '执行器靠它判断能不能和别的活同时做。派活时单独写了的，照派活的。': 'The runner uses this to decide what can run at the same time. If a dispatch names its own files, that wins.',
   '你的电脑，看余量挑': 'Your PC, picked by quota', 'GitHub 云端，只用首选': 'GitHub cloud, first choice only',
   '有新版': 'Newer:', '模型选不到了': 'Model unavailable',
-  '已冻结': 'Frozen', '已冻结：': 'Frozen: ', '（已冻结）': ' (frozen)', '个冻结': 'frozen', '这款冻结着。写在这里，照样会马上派出去做。': 'This game is frozen. Anything you write here is still sent out right away.', '冻结着的游戏不画。': 'Frozen games are not shown.', '起不派新活。做好的照样能看、能玩。想重开，在“通用”里说一句。': '· frozen, no new work. What is done can still be viewed and played. To restart it, say so in "General".',
+  '已冻结': 'Frozen', '已冻结：': 'Frozen: ', '（已冻结）': ' (frozen)', '这款冻结着。写在这里，照样会马上派出去做。': 'This game is frozen. Anything you write here is still sent out right away.', '冻结着的游戏不画。': 'Frozen games are not shown.', '起不派新活。做好的照样能看、能玩。想重开，在“通用”里说一句。': '· frozen, no new work. What is done can still be viewed and played. To restart it, say so in "General".',
   '停用': 'Disabled', '启用': 'Enabled', '组织图': 'Org chart', '＋ 新增岗位': '+ Add role',
   '创意方向、优先级、预算和审批': 'Creative direction, priorities, budget and approvals',
   '路由规则': 'Routing rules',
@@ -3451,6 +3456,7 @@ try {
     if (o.lang === 'en' || o.lang === 'zh') P.lang = o.lang;
     if (o.last && typeof o.last === 'object') P.last = o.last;   // 上次派活选的厂商、模型、思考强度
     if (typeof o.proj === 'string') S.proj = o.proj;
+    P.ice = o.ice === true;   // 左栏里冻结的项目展开着没有
   }
 } catch (e) { /* 用默认的 */ }
 let prefT = 0;
@@ -3480,19 +3486,24 @@ const projSub = p => (p.locked ? '令牌读不到' : p.frozen ? '已冻结' : st
 let projSig = '';
 function paintProjSel() {
   const el = $('#projsel'); if (!el) return;
-  const rows = S.projects.map(p => [p.id, p.mark, p.name, projSub(p), !!p.frozen]), ice = games().filter(p => p.frozen).length;
-  if (rows.length > 1) rows.unshift(['all', '全', '全部项目', games().length - ice + ' 个项目' + (ice ? '，' + ice + ' 个冻结' : ''), false]);
+  const row = p => [p.id, p.mark, p.name, projSub(p)], rows = S.projects.filter(p => !p.frozen).map(row), ice = S.projects.filter(p => p.frozen).map(row);
+  if (S.projects.length > 1) rows.unshift(['all', '全', '全部项目', games().filter(p => !p.frozen).length + ' 个项目']);
   // 名单没变就不重画，只改数字、副标题和选中的是哪一行：重画会换掉按钮，正好点在那一下就点空了
-  const sig = JSON.stringify([rows.map(r => r.slice(0, 3)), LANG]);
+  const sig = JSON.stringify([rows, ice].map(l => l.map(r => r.slice(0, 3))).concat(LANG));
   if (sig !== projSig) {
     projSig = sig;
-    el.replaceChildren(h('div.navh', h('span', '项目'), desk() ? h('button', { type: 'button', title: '新项目', 'aria-label': '新项目', onclick: () => { setProj('all'); askHome(draftPlus(zhEn('开一个新项目：', 'Start a new project: '))); } }, icon('plus')) : null),
-      ...rows.map(([id, mark, name]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id } }, h('span.pjm', raw(mark)), h('span.t', h('span.nm', h('b', name), h('span.ns')), h('small')))));
+    const inside = (mark, name) => [h('span.pjm', mark), h('span.t', h('span.nm', h('b', name), h('span.ns')), h('small'))], item = ([id, mark, name]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id } }, inside(raw(mark), name));
+    el.replaceChildren(h('div.navh', h('span', '项目'), desk() ? h('button', { type: 'button', title: '新项目', 'aria-label': '新项目', onclick: () => { setProj('all'); askHome(draftPlus(zhEn('开一个新项目：', 'Start a new project: '))); } }, icon('plus')) : null), ...rows.map(item),
+      // 冻结的收成一行（HH 2026-12-29：“冻结状态的项目可以折叠收纳起来”），点一下展开，再点收起，记着上次的样子。手机上点它不关左侧栏
+      ...(ice.length ? [h('button.pj', { type: 'button', id: 'icet', 'aria-controls': 'icebox', onclick: e => { e.stopPropagation(); P.ice = !P.ice; savePrefs(); paintProjSel(); } }, inside(icon('chev'), '已冻结')), h('div', { id: 'icebox' }, h('div', ice.map(item)))] : []));
   }
-  for (const [id, , , sub, cold] of rows) {
-    const a = el.querySelector('[data-p="' + id + '"]'); a.classList.toggle('ice', cold); a.querySelector('small').textContent = tr(sub); marks(a.querySelector('.ns'), tally(id));
-    if (S.proj === id && !SHOP.includes(U.view)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-  }
+  const show = (a, sub, x, cur) => { a.querySelector('small').textContent = sub; marks(a.querySelector('.ns'), x); if (cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };
+  const here = id => S.proj === id && !SHOP.includes(U.view);
+  for (const [id, , , sub] of rows.concat(ice)) show(el.querySelector('[data-p="' + id + '"]'), tr(sub), tally(id), here(id));
+  if (!ice.length) return;
+  const t = $('#icet'), n = k => ice.reduce((a, r) => a + tally(r[0])[k], 0);   // 收着的时候，里面有事等你、有活在跑，数字就标在这一行上；人在里面，这一行就是选中的
+  show(t, ice.map(r => r[2]).join(zhEn('、', ', ')), P.ice ? {} : { you: n('you'), run: n('run'), q: n('q') }, !P.ice && ice.some(r => here(r[0])));
+  t.setAttribute('aria-expanded', String(!!P.ice)); $('#icebox').classList.toggle('on', !!P.ice);
 }
 // 几个项目并排的卡片：全部项目的工作台上有一排（“通用”也在，不然几张卡片加起来对不上上面的总数）；全部项目的资料页、试玩页先选一个（试玩页只放游戏）
 function projCards(view) {
