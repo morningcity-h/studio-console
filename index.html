@@ -263,12 +263,13 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .uweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px} .uweeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:4px}
 .utile{border:0;border-radius:8px;padding:8px 10px;min-height:74px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;overflow:hidden;white-space:nowrap} button.utile,.hc{cursor:pointer}
 .utile small{font-size:12px;margin-bottom:auto} .utile b{font-size:15px;font-weight:650;line-height:1.3} .utile span{font-size:12.5px}
-.ubars{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 36px;margin-top:12px} .ubars .qrows{grid-template-columns:auto minmax(60px,1fr) auto} .ubars small{grid-column:2/-1;margin-top:-6px}
+.ubars{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 36px;margin-top:12px} .ubars .qrows{grid-template-columns:auto minmax(60px,1fr) auto} .ubars .qrow small{grid-column:2/-1;margin-top:-6px}
+.ubars > div > small{display:block;margin-top:12px;color:var(--tx3);font-size:12px} .ubars > div > p{margin:2px 0 0;font-size:14px;font-weight:600} .utalk{margin-top:10px}
 .uhist{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,.62fr);gap:18px 28px;align-items:start;margin-bottom:14px}
 .heat{display:flex;gap:6px} .hdays,.hgrid{display:grid;grid-template-rows:16px repeat(7,23px);gap:3px;font-size:11.5px;color:var(--tx3);align-items:center} .hdays{justify-items:center}
 .hgrid{grid-auto-flow:column;grid-auto-columns:23px;width:max-content;padding:0 3px 3px 0} .hgrid > span{white-space:nowrap;overflow:visible;width:0}
 .hscroll{overflow-x:auto;min-width:0}
-.hc{border:0;padding:0;border-radius:4px;height:23px} .hc[aria-pressed="true"],button.utile[aria-pressed="true"]{outline:2px solid var(--tx);outline-offset:1px}
+.hc{border:0;padding:0;border-radius:4px;height:23px} .hgrid i.pre{height:23px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line)} .hc[aria-pressed="true"],button.utile[aria-pressed="true"]{outline:2px solid var(--tx);outline-offset:1px}
 .uleg{display:flex;align-items:center;gap:3px;margin-top:10px;font-size:11.5px;color:var(--tx3)} .uleg i{width:13px;height:13px;border-radius:3px} .uleg i:first-of-type{margin-left:4px} .uleg i:last-of-type{margin-right:4px}
 #usel h4{font-size:13.5px;font-weight:650} .usay{margin:2px 0 8px} .usay b{font-size:18px;font-weight:650} #usel p.small{margin-top:8px}
 #usel th:not(:first-child),#usel td:not(:first-child),.utab th:not(:first-child),.utab td:not(:first-child){text-align:right;white-space:nowrap} .utab td{white-space:nowrap} .uscr{overflow-x:auto}
@@ -1146,16 +1147,17 @@ const I18N_EN = {
   '其间打了标记': 'Marks placed meanwhile:', '当时：': 'At that time:', '之后：': 'After:', '开局之前': 'Before the start', '再来一局：': 'Play again:',
 
   // —— 额度 ——
-  '每天、每周大概花了多少、用了多少 token，和各家的额度用到哪了': 'Roughly what each day and week cost, how many tokens it took, and how far each quota has gone', '看每天的 ›': 'See each day ›', 'Claude API 额度': 'Claude API credits',
+  'HAMO 每天、每周大概花了多少、用了多少 token；旁边是各家官方的读数': 'Roughly what HAMO spent each day and week, in cost and tokens, next to each vendor\'s official reading', '看每天的 ›': 'See each day ›', 'Claude API 额度': 'Claude API credits',
   '连上 GitHub 之后，这里能看每天、每周用了多少。': 'Once GitHub is connected, this shows how much was used each day and week.', '没读出来：': 'Could not load:', '早些时候的没读出来：': 'Could not load the earlier days:',
   '还没有记录。电脑上的执行器（0.5.5 起）每做完一件活自动记一笔。': 'No records yet. The runner on the PC (0.5.5 and later) logs every job as it finishes.', '全部': 'All', '颜色深浅按': 'Shade by', '花费': 'Cost', '历史': 'History', '每天': 'Daily', '每周': 'Weekly',
   '周一零点从头记': 'Starts over every Monday', '大概花了（按 API 价折算）': 'rough cost at API prices', '件活': 'jobs', '上一周': 'last week', '件数': 'Jobs', '约花': 'Cost',
-  '官方的额度用到哪了': 'How far each quota has gone', '整个账号的，你自己在应用里用的也在内': 'for the whole account, including your own use in the apps', '没有派出去的活。': 'No jobs were dispatched.', '新读': 'New input', '· 重读': '· re-read', '· 写出': '· output',
+  '每家用了多少，还剩多少': 'Used and left, by vendor', 'HAMO 这一周用掉': 'HAMO this week', '还没派过它的活': 'No jobs yet', '整个账号，官方读数': 'Whole account, official reading', '另有项目里和 Claude 的对话，': 'Plus the project chats with Claude: ', '另：对话': 'Plus chats', '没有派出去的活。': 'No jobs were dispatched.', '新读': 'New input', '· 重读': '· re-read', '· 写出': '· output',
   '按周列成表': 'Week by week, as a table', '这些数怎么来的': 'Where these numbers come from',
-  '方格里只算从面板派到你电脑上的活，做完一件记一笔。你自己在应用里聊的、和 Claude 在项目里说的，只在上面官方的额度里看得到。': 'The squares only count jobs sent from this console to your PC, logged as each one finishes. Your own chats in the apps and your project chats with Claude only show up in the official quotas above.',
+  '方格和合计只算 HAMO：从面板派到你电脑上的活，每做完一件，照它自己的过程记录数出实际用掉的 token。你在别处用的不算，官方什么时候清零也不影响。': 'The squares and totals are HAMO only: jobs sent from this console to your PC, counted from each job\'s own log as it finishes. What you use elsewhere is not in here, and official resets do not change it.',
+  '官方读数是整个账号的，你在别处用的也在里面，只用来看还剩多少。电脑开着时十分钟问一次；Kimi 要它的桌面应用开着才问得到。': 'Official readings cover the whole account, including what you use elsewhere, and only show how much is left. The PC asks every ten minutes while it is on; Kimi answers only while its desktop app is open.',
+  '项目里和 Claude 的对话不经过你的电脑，由 Claude 每周补记一次，所以单独写。': 'Project chats with Claude do not run on your PC. Claude adds them once a week, so they are listed separately.',
   '钱是照各家公开的 API 价折算的。走订阅的不另花钱，只有“Claude API 额度”那一份花的是每月 200 美元里的。': 'Costs are estimates at each vendor\'s public API prices. Subscription jobs cost nothing extra; only "Claude API credits" comes out of the monthly $200.',
   'token 里九成以上是重读：每走一步都要把前面的内容再读一遍，单价最多只有新读的十分之一。': 'Over nine in ten tokens are re-reads: every step reads what came before again, at a tenth of the price of new input or less.',
-  '“额度”那一列是官方的周额度（Kimi 是月额度）在那几天里涨了多少。': 'The "Quota" column is how much the official weekly quota (monthly for Kimi) went up over those days.',
 
   '哪类活默认给谁 ›': 'Which work goes to whom ›',
 };
@@ -1364,7 +1366,7 @@ const V2H = { claude: 'claude', chatgpt: 'codex', kimi: 'kimi', other: 'opencode
 const HARN = { claude: 'Claude Code', codex: 'Codex', kimi: 'Kimi Code', opencode: 'OpenCode' };
 
 const S = {
-  proj: 'all', projects: [], roles: [], tasks: [], decisions: [], runs: [], jobs: [], runners: [], models: null, catalog: null, ops: [],
+  proj: 'all', projects: [], roles: [], tasks: [], decisions: [], runs: [], jobs: [], runners: [], models: null, catalog: null, ops: [], talk: {},
   stages: {}, files: {}, me: '', at: '', err: '', busy: 0, ready: false, missing: [],
 };
 let memToken = '';   // 本地面板从本地执行器拿到的令牌，只放在内存里
@@ -1715,6 +1717,7 @@ async function loadAll0() {
       p.stages = msf ? parseStages(msf.text) : []; p.stage = p.stages.find(x => x.now) || null; p.prs = prs;
       for (const x of iss) {
         const L = labelsOf(x); if (x.pull_request || L.includes('studio:runner')) continue;   // 执行器的心跳卡不是任务
+        if (L.includes('studio:usage')) { S.talk = marker(x.body) || {}; continue; }   // 项目里和 Claude 的对话用了多少（37_usage）
         if (L.includes('type:decision')) decs.push(toDecision(p, x, byIssue[x.number]));
         else tasks.push(toTask(p, x, byIssue[x.number]));
       }
@@ -3574,10 +3577,12 @@ function quotaRow(w) {
   return h('div.qrow' + (used >= 90 ? '.bad' : used >= 80 ? '.warn' : ''), { title: tip }, h('span', raw(who)), h('span.qbar', { role: 'img', 'aria-label': tip }, h('i', { style: { width: used + '%' } }), gone != null ? h('u', { style: { left: gone + '%' } }) : null), h('b', fig), h('small', at ? zhEn(at + ' 清零', 'resets ' + at) : ''));
 }
 const LANES_OF = { claude: ['claude', 'api'], chatgpt: ['chatgpt'], kimi: ['kimi'] };
-function quotaRows(vid) {
+function quotaRows(vid, lanes) {
   const Q = runnerState().quota; if (!Q) return null;
-  const rows = arr(LANES_OF[vid]).filter(k => Q[k]).map(k => { const q = obj(Q[k]); return [objs(q.win).map(quotaRow), q.shut ? h('div.small', chip(zhEn('停到 ' + fmtStamp(q.shut), 'Paused until ' + fmtStamp(q.shut)), 'warn'), ' ', str(q.why)) : null]; });
-  return rows.flat(2).some(Boolean) ? h('div.qrows', rows) : h('p.small.muted', '余量还没读到');
+  // cut：官方没到日子就清零了一次（OpenAI 常这样），写明白，不然看不懂读数为什么突然掉下去
+  const cut = w => (c => (c.at ? h('div.small', zhEn(fmtDay(c.at) + '提前清零过，之前用到 ' + Math.round(num(c.was)) + '%', 'Reset early on ' + fmtDay(c.at) + ', from ' + Math.round(num(c.was)) + '%')) : null))(obj(w.cut));
+  const rows = arr(lanes || LANES_OF[vid]).filter(k => Q[k]).map(k => { const q = obj(Q[k]); return [objs(q.win).map(w => [quotaRow(w), cut(w)]), q.shut ? h('div.small', chip(zhEn('停到 ' + fmtStamp(q.shut), 'Paused until ' + fmtStamp(q.shut)), 'warn'), ' ', str(q.why)) : null]; });
+  return rows.flat(3).some(Boolean) ? h('div.qrows', rows) : h('p.small.muted', '余量还没读到');
 }
 // 电脑上一共在做几件、还能再开几件（几款游戏合起来算）。brief：组织图上已经写了几个在干活，只说还能开几个
 function roomLine(brief) {
@@ -4433,17 +4438,20 @@ function viewRuns() {
 // ---------- 37_usage ----------
 // 额度：每天、每周大概花了多少、用了多少 token，一天（一周）一个小方格。
 // HH 2026-12-27：“我需要一个按周刷新的额度记录，并保存历史。用claude/gpt类似的形式展现出来。比如每天/周是一个小方格，记录了大概花了多少钱的额度喝消耗了多少token”
+// HH 2026-12-28：“我的AI不仅仅只做HAMO studio相关的游戏开发工作，还有别的无关于此的消耗。但HAMO面板上的记录应当仅监测HAMO相关的用量。”所以每个数都是照 HAMO 的活实际用掉的加起来的；官方的读数是整个账号的，还会没到日子就清零，只摆在旁边看还剩多少，不进任何一个合计
 // 数都是电脑上的执行器记的，这里只画；怎么数、存在哪见 runner/README.md“额度记录”。最近八天跟着心跳来，更早的在工作室仓库的 usage-data 分支，打开这一页才取
 const USE = { days: {}, at: 0, loading: false, err: '' };
 const USE_LANE = { claude: 'Claude 订阅', api: 'Claude API 额度', chatgpt: 'ChatGPT', kimi: 'Kimi' };
-const useDays = () => Object.fromEntries(Object.entries(Object.assign({}, USE.days, runnerState().usage)).filter(([k]) => /^20\d\d-\d\d-\d\d$/.test(k)));
-// 几天、几份额度加在一起。n 几件，miss 其中没留下记录的；new 新读、hit 重读、out 写出；pct 官方额度涨了几个点；
-// all 是电脑上开始记之前，ChatGPT 官方给的那一天的总数，只有 token，没有件数和钱
+const useDays = () => Object.fromEntries(Object.entries(Object.assign({}, USE.days, runnerState().usage)).filter(([k, v]) => /^20\d\d-\d\d-\d\d$/.test(k) && Object.keys(USE_LANE).some(l => num(obj(obj(v)[l]).n))));
+// 几天、几份额度加在一起。n 几件，miss 其中没留下记录的；new 新读、hit 重读、out 写出
 function useSum(D, days, lanes) {
-  const x = { n: 0, miss: 0, usd: 0, new: 0, hit: 0, out: 0, all: 0, pct: 0 };
+  const x = { n: 0, miss: 0, usd: 0, new: 0, hit: 0, out: 0 };
   for (const d of days) for (const l of lanes) for (const k in x) x[k] += num(obj(obj(D[d])[l])[k]);
-  return Object.assign(x, { tok: x.new + x.hit + x.out + x.all });
+  return Object.assign(x, { tok: x.new + x.hit + x.out });
 }
+// 项目里和 Claude 的对话（CEO、美术、平台这些）也是 HAMO 用的，可是不经过 HH 的电脑，执行器数不着。Claude 每周补记一次，写在工作室仓库带 studio:usage 标签的那张卡上（docs/general.md），所以单独写，不混进方格和合计。w 是哪一周的周一，early 是开始按周记之前的
+const talkOf = w => { const x = w === 'early' ? S.talk.early : obj(S.talk.weeks)[w]; return x ? useSum({ d: { t: x } }, ['d'], ['t']) : null; };
+const talkText = x => zhEn('约 ', 'about ') + usdText(x.usd) + ' · ' + tokText(x.tok) + zhEn(' token', ' tokens');
 // 这一周到现在一共多少，工作台上那一格也用它。电脑上的执行器还没报过就是 null
 const useWeek = () => { const D = useDays(); return Object.keys(D).length ? useSum(D, weekOf(monday(today())), Object.keys(USE_LANE)) : null; };
 const tokText = n => { for (const [u, s] of LANG === 'en' ? [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']] : [[1e8, ' 亿'], [1e4, ' 万']]) if (n >= u) return (u === 1e4 || n / u >= 100 ? Math.round(n / u) : (n / u).toFixed(1)) + s; return String(Math.round(n)); };
@@ -4466,7 +4474,7 @@ function viewUsage() {
   const weeks = [mon]; while (weeks[0] > keys[0] && weeks.length < 260) weeks.unshift(dayPlus(weeks[0], -7));   // 从头一次有记录的那一周到这一周
   const days = weeks.flatMap(weekOf).filter(k => k <= now), of = ds => useSum(D, ds, lanes), level = useScale(days.map(k => of([k])[f.by])), wlevel = useScale(weeks.map(k => of(weekOf(k))[f.by]));
   const span = k => (day ? [k] : weekOf(k)), name = k => (day ? dayName(k) : k === mon ? zhEn('这一周', 'This week') + ' · ' + weekName(k) : weekName(k));
-  const facts = x => [x.usd ? zhEn('约 ', 'about ') + usdText(x.usd) : '', x.tok ? tokText(x.tok) + zhEn(' token', ' tokens') : '', x.n ? zhEn(x.n + ' 件', x.n + (x.n === 1 ? ' job' : ' jobs')) : ''].filter(Boolean);
+  const talks = !f.v || f.v === 'claude', facts = x => [x.usd ? zhEn('约 ', 'about ') + usdText(x.usd) : '', x.tok ? tokText(x.tok) + zhEn(' token', ' tokens') : '', x.n ? zhEn(x.n + ' 件', x.n + (x.n === 1 ? ' job' : ' jobs')) : ''].filter(Boolean);
   let sel = (day ? days : weeks).includes(f.sel) ? f.sel : day ? days.filter(k => of([k]).tok).pop() || now : mon;   // 没指过就是最近有活的那一天、这一周
 
   // 指到、点到哪一格，旁边就写哪一格的明细。只换这两格和旁边那一块，不整页重画
@@ -4482,42 +4490,49 @@ function viewUsage() {
     if (n) e.preventDefault(); if (el) el.focus();
   };
   const face = (nm, x) => [h('small', raw(nm)), x.usd ? h('b', raw(usdText(x.usd, 1))) : null, x.tok ? h('span', raw(tokText(x.tok))) : null];
-  const pct = n => (n ? '+' + (n < 1 ? '<1' : Math.round(n)) + '%' : '');
   function detail() {
-    const ds = span(sel), x = of(ds), rows = lanes.map(l => [l, useSum(D, ds, [l])]).filter(([, y]) => y.n || y.tok || y.pct), says = facts(x), q = rows.some(([, y]) => y.pct);
+    const ds = span(sel), x = of(ds), rows = lanes.map(l => [l, useSum(D, ds, [l])]).filter(([, y]) => y.n), says = facts(x), tk = !day && talks && talkOf(sel);
     return h('div#usel', h('h4', raw(name(sel))), rows.length ? [
       says.length ? h('p.usay', h('b', raw(says[0])), says.length > 1 ? raw(' · ' + says.slice(1).join(' · ')) : null) : null,
-      h('table.mtable', h('thead', h('tr', h('th', ''), ['件数', '约花', raw(zhEn('token', 'Tokens')), q && raw(zhEn('额度', 'Quota'))].filter(Boolean).map(t => h('th', t)))),
-        h('tbody', rows.map(([l, y]) => h('tr', h('td', USE_LANE[l]), [y.n || '', y.usd ? usdText(y.usd) : '', y.tok ? tokText(y.tok) : '', q ? pct(y.pct) : null].filter(t => t != null).map(t => h('td', raw(t))))))),
+      h('table.mtable', h('thead', h('tr', h('th', ''), ['件数', '约花', raw(zhEn('token', 'Tokens'))].map(t => h('th', t)))),
+        h('tbody', rows.map(([l, y]) => h('tr', h('td', USE_LANE[l]), [y.n || '', y.usd ? usdText(y.usd) : '', y.tok ? tokText(y.tok) : ''].map(t => h('td', raw(t))))))),
       x.new || x.out ? h('p.small.tx2', '新读 ', raw(tokText(x.new)), ' · 重读 ', raw(tokText(x.hit)), ' · 写出 ', raw(tokText(x.out))) : null,
-      x.miss ? h('p.small.tx2', zhEn('其中 ' + x.miss + ' 件没留下记录，没算进去。', x.miss + ' of them left no record and ' + (x.miss === 1 ? 'is' : 'are') + ' not counted.')) : null,
-      x.all ? h('p.small.tx2', x.all < x.tok ? [zhEn('其中 ' + tokText(x.all), tokText(x.all) + ' of it'), zhEn('', ' ')] : null, zhEn('是 ChatGPT 官方给的每天总数（按世界时算一天）：那时电脑上还没开始记，没有折算成钱。', (x.all < x.tok ? 'comes from' : 'This is') + ' ChatGPT\'s own daily totals (UTC days): the PC was not keeping records yet, so there is no cost estimate.')) : null] : h('p.small.muted', '没有派出去的活。'));
+      x.miss ? h('p.small.tx2', zhEn('其中 ' + x.miss + ' 件没留下记录，没算进去。', x.miss + ' of them left no record and ' + (x.miss === 1 ? 'is' : 'are') + ' not counted.')) : null] : h('p.small.muted', '没有派出去的活。'),
+      tk ? h('p.small.tx2', '另有项目里和 Claude 的对话，', raw(talkText(tk))) : null);
   }
+  const cols = weeks.slice(); while (cols.length < 16) cols.unshift(dayPlus(cols[0], -7));   // 每天的小方格至少画十六周，还没开始记的那些画成空框
   const grid = day ? h('div.heat', h('div.hdays', h('span'), WDAYS().map(t => h('span', raw(t)))),
     h('div.hscroll#uscroll', { onscroll: e => { const el = e.target; f.x = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 ? null : el.scrollLeft; } },
-      h('div.hgrid', { onkeydown: move }, weeks.map((w, i) => [h('span', raw(!i || w.slice(5, 7) !== weeks[i - 1].slice(5, 7) ? zhEn(+w.slice(5, 7) + '月', MON_EN[+w.slice(5, 7) - 1]) : '')),
-        weekOf(w).map(k => (k > now ? h('i') : cell('hc', k, level(of([k])[f.by]))))]))))
+      h('div.hgrid', { onkeydown: move }, cols.map((w, i) => [h('span', raw(!i || w.slice(5, 7) !== cols[i - 1].slice(5, 7) ? zhEn(+w.slice(5, 7) + '月', MON_EN[+w.slice(5, 7) - 1]) : '')),
+        weekOf(w).map(k => (k > now ? h('i') : k < keys[0] ? h('i.pre') : cell('hc', k, level(of([k])[f.by]))))]))))
     : h('div.uweeks', { onkeydown: move }, weeks.slice().reverse().map(k => { const x = of(weekOf(k)); return cell('utile', k, wlevel(x[f.by]), face(k === mon ? zhEn('这一周', 'This week') : fmtDay(k).replace('月', '/').replace('日', '') + zhEn(' 起', ' on'), x)); }));
   Promise.resolve().then(() => { const el = $('#uscroll'); if (el) el.scrollLeft = f.x == null ? el.scrollWidth : f.x; });   // 平时停在最新的那一头；往回翻着看的，重画也不动
 
-  const W = of(weekOf(mon)), L = of(weekOf(dayPlus(mon, -7))), big = (n, t) => h('div', h('b', raw(n)), h('small', t));
+  const W = of(weekOf(mon)), L = of(weekOf(dayPlus(mon, -7))), T = talks && talkOf(mon), E = talks && talkOf('early'), big = (n, t) => h('div', h('b', raw(n)), h('small', t));
+  // 每家一栏：上面是 HAMO 实际用掉的，下面是官方现在的读数。API 额度那一条也是执行器照 HAMO 的活自己记的
+  const Q = obj(runnerState().quota), both = v => { const x = useSum(D, weekOf(mon), LANES_OF[v.id]), at = obj(Q[v.id]).at; return h('div', h('div.vhead', vav(v.id, 1), h('b', v.name)),
+    h('small', 'HAMO 这一周用掉'), h('p', x.n ? raw(facts(x).join(' · ')) : '还没派过它的活'), obj(Q.api).win && LANES_OF[v.id].includes('api') ? quotaRows(v.id, ['api']) : null,
+    h('small', '整个账号，官方读数', at ? [zhEn('，', ', '), ago(at)] : null), quotaRows(v.id, [v.id])); };
   return h('div.page', top,
-    h('section.card', sec(zhEn('这一周', 'This week'), weekName(mon), h('span.more', '周一零点从头记')),
+    h('section.card', sec(zhEn('HAMO 这一周', 'HAMO this week'), weekName(mon), h('span.more', '周一零点从头记')),
       h('div.ubig', big(usdText(W.usd), '大概花了（按 API 价折算）'), big(tokText(W.tok), raw(zhEn('token', 'tokens'))), big(String(W.n), '件活'), L.tok ? big(usdText(L.usd, 1) + ' · ' + tokText(L.tok), '上一周') : null),
       h('div.uweek', weekOf(mon).map((k, i) => { const x = of([k]); return h('div.utile.u' + level(x[f.by]), face(k === now ? zhEn('今天', 'Today') : WDAYS()[i], x)); })),
-      h('h4.subh', { style: { paddingLeft: '0' } }, '官方的额度用到哪了', h('span.muted', '整个账号的，你自己在应用里用的也在内')),
-      h('div.ubars', objs(CAT().vendors).filter(v => !f.v || v.id === f.v).map(v => h('div', h('div.vhead', vav(v.id, 1), h('b', v.name)), quotaRows(v.id))))),
+      T ? h('p.small.tx2.utalk', '另有项目里和 Claude 的对话，', raw(talkText(T)), zhEn('（' + ago(S.talk.at) + '记的）', ' (as of ' + tr(ago(S.talk.at)) + ')')) : null,
+      h('h4.subh', { style: { paddingLeft: '0' } }, '每家用了多少，还剩多少'),
+      h('div.ubars', objs(CAT().vendors).filter(v => !f.v || v.id === f.v).map(both))),
     h('section.card', sec('历史', null, h('div', { style: { marginLeft: 'auto' } }, fseg(f, 'per', [['day', '每天'], ['week', '每周']], () => { f.sel = ''; redo(); }))),
       USE.err ? h('div.hint.warn', '早些时候的没读出来：', raw(USE.err), ' ', btn('重试', () => { USE.at = 0; paint(); }, 'sm')) : null,
       h('div.uhist', h('div', { style: { minWidth: '0' } }, grid, h('div.uleg', raw(zhEn('少', 'Less')), [0, 1, 2, 3, 4].map(i => h('i.u' + i)), raw(zhEn('多', 'More')))), detail()),
-      fold('usage', '按周列成表', [h('div.uscr', h('table.mtable.utab', h('thead', h('tr', [raw(zhEn('周', 'Week')), '约花', raw(zhEn('token', 'Tokens')), '件数'].map(t => h('th', t)), lanes.length > 1 ? lanes.map(l => h('th.uv', USE_LANE[l])) : null)),
+      fold('usage', '按周列成表', [h('div.uscr', h('table.mtable.utab', h('thead', h('tr', [raw(zhEn('周', 'Week')), '约花', raw(zhEn('token', 'Tokens')), '件数'].map(t => h('th', t)), lanes.length > 1 ? lanes.map(l => h('th.uv', USE_LANE[l])) : null, S.talk.at && talks ? h('th', '另：对话') : null)),
         h('tbody', weeks.slice().reverse().map(k => { const ds = weekOf(k), x = of(ds); return h('tr', [weekName(k), x.usd ? usdText(x.usd) : '', x.tok ? tokText(x.tok) : '', x.n || ''].map(t => h('td', raw(t))),
-          lanes.length > 1 ? lanes.map(l => { const y = useSum(D, ds, [l])[f.by]; return h('td.uv', raw(!y ? '' : f.by === 'usd' ? usdText(y) : tokText(y))); }) : null); }))))])),
+          lanes.length > 1 ? lanes.map(l => { const y = useSum(D, ds, [l])[f.by]; return h('td.uv', raw(!y ? '' : f.by === 'usd' ? usdText(y) : tokText(y))); }) : null, S.talk.at && talks ? h('td', raw((y => (y ? usdText(y.usd) : ''))(talkOf(k)))) : null); }))))])),
     h('div.hint', h('b', '这些数怎么来的'), h('ul.bul', [
-      '方格里只算从面板派到你电脑上的活，做完一件记一笔。你自己在应用里聊的、和 Claude 在项目里说的，只在上面官方的额度里看得到。',
+      '方格和合计只算 HAMO：从面板派到你电脑上的活，每做完一件，照它自己的过程记录数出实际用掉的 token。你在别处用的不算，官方什么时候清零也不影响。',
       '钱是照各家公开的 API 价折算的。走订阅的不另花钱，只有“Claude API 额度”那一份花的是每月 200 美元里的。',
-      'token 里九成以上是重读：每走一步都要把前面的内容再读一遍，单价最多只有新读的十分之一。',
-      '“额度”那一列是官方的周额度（Kimi 是月额度）在那几天里涨了多少。'].map(t => h('li', t)))));
+      '官方读数是整个账号的，你在别处用的也在里面，只用来看还剩多少。电脑开着时十分钟问一次；Kimi 要它的桌面应用开着才问得到。',
+      S.talk.at ? '项目里和 Claude 的对话不经过你的电脑，由 Claude 每周补记一次，所以单独写。' : '',
+      E ? raw(zhEn(fmtDay(S.talk.early.from) + '到 ' + fmtDay(S.talk.early.to) + '的对话没有分周，一共' + talkText(E) + '。', 'Conversations from ' + fmtDay(S.talk.early.from) + ' to ' + fmtDay(S.talk.early.to) + ' were not split by week: ' + talkText(E) + ' in all.')) : '',
+      'token 里九成以上是重读：每走一步都要把前面的内容再读一遍，单价最多只有新读的十分之一。'].filter(Boolean).map(t => h('li', t)))));
 }
 
 // ---------- 90_main ----------
@@ -4532,7 +4547,7 @@ const VIEWS = {
   library: { label: '资料', icon: 'book', render: viewLibrary, sub: () => '设计文档、试玩记录、交接、风险、决策记录：仓库里的文档都在这里看' },
   team: { label: '岗位', icon: 'team', render: viewTeam, sub: () => '现在有哪些分身在干活、向谁汇报；各岗位负责什么、用哪个模型' },
   models: { label: '模型', icon: 'models', render: viewModels, sub: () => 'Claude、ChatGPT、Kimi 各有哪些模型，每条路接没接通' },
-  usage: { get label() { return zhEn('额度', 'Usage'); }, icon: 'grid', render: viewUsage, sub: () => '每天、每周大概花了多少、用了多少 token，和各家的额度用到哪了' },
+  usage: { get label() { return zhEn('额度', 'Usage'); }, icon: 'grid', render: viewUsage, sub: () => 'HAMO 每天、每周大概花了多少、用了多少 token；旁边是各家官方的读数' },
   settings: { label: '设置', icon: 'gear', render: viewSettings, sub: () => 'GitHub 连接、本地面板、外观、怎么用' },
 };
 const TABBAR = ['home', 'tasks', 'decisions', 'library', 'settings'];   // 手机底栏放五个；岗位和模型从左上角的菜单进
