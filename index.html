@@ -803,7 +803,7 @@ const I18N_EN = {
   '本地执行器': 'Local runner', '电脑': 'PC', '在线': 'Online', '离线': 'Offline', '还没装': 'Not installed yet',
   '电脑 在线': 'PC online', '电脑 离线': 'PC offline', '本地执行器 在线': 'Local runner online', '本地执行器 离线': 'Local runner offline',
   '· 在跑': '· running', '件': 'items', '· 空闲': '· idle',
-  '跟随系统': 'System', '浅色': 'Light', '深色': 'Dark', '主题：': 'Theme:', '（点一下换）': '(click to change)',
+  '跟随系统': 'System', '浅色': 'Light', '深色': 'Dark', '换成浅色': 'Switch to light', '换成深色': 'Switch to dark',
   '语言': 'Language', '语言：中文 / English（点一下换）': 'Language: 中文 / English (click to switch)',
   '找任务、决策、岗位，或者跳到别的页（Ctrl K）': 'Find tasks, decisions, roles or docs, or jump to another page (Ctrl K)',
   '找任务、决策、岗位，或者跳到别的页…': 'Find tasks, decisions, roles or docs, or jump to a page…',
@@ -3444,9 +3444,9 @@ try {
 let prefT = 0;
 function savePrefs() { clearTimeout(prefT); prefT = setTimeout(() => { try { localStorage.setItem(PREF_KEY, JSON.stringify(Object.assign({ proj: S.proj }, P))); } catch (e) { /* 存不了就算了 */ } }, 150); }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const osDark = () => !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches, isDark = () => document.documentElement.dataset.theme === 'dark';
 function applyTheme() {
-  const dark = P.theme === 'dark' || (P.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.theme = P.theme === 'dark' || (P.theme === 'auto' && osDark()) ? 'dark' : 'light';
   // 手机状态栏和浏览器顶栏的颜色跟着面板的主题走（面板可以不跟系统，单独设成深色或浅色）
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   if (bg) for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', bg);
@@ -3530,12 +3530,12 @@ function paintFoot() {
 // —— 右上角：查找、刷新、语言、主题 ——
 function paintQuick() {
   const q = $('#quick'); if (!q) return;
-  const th = { auto: '跟随系统', light: '浅色', dark: '深色' };
   q.replaceChildren(
     h('button.qbtn', { type: 'button', title: '找任务、决策、岗位，或者跳到别的页（Ctrl K）', onclick: openPalette }, icon('search'), h('span', '查找'), h('kbd', 'Ctrl K')),
     h('button.qbtn', { type: 'button', title: '从 GitHub 重读一遍', onclick: () => { KEPT.clear(); loadAll(); }, disabled: !!S.busy }, h('span.spin' + (S.busy ? '.on' : ''), icon('refresh'))),
     h('button.qbtn.lang', { type: 'button', title: '语言：中文 / English（点一下换）', onclick: () => setLang(LANG === 'en' ? 'zh' : 'en') }, icon('globe'), h('span', raw(LANG === 'en' ? 'EN' : '中'))),
-    h('button.qbtn', { type: 'button', title: '主题：' + th[P.theme] + '（点一下换）', onclick: () => { P.theme = P.theme === 'auto' ? 'dark' : P.theme === 'dark' ? 'light' : 'auto'; applyTheme(); savePrefs(); paint(); } }, icon('moon')));
+    // 点一次换一次，换成和眼前相反的那一样；换回来正好和系统一样，就还是跟着系统走
+    h('button.qbtn', { type: 'button', title: isDark() ? '换成浅色' : '换成深色', onclick: () => { const to = !isDark(); P.theme = to === osDark() ? 'auto' : to ? 'dark' : 'light'; applyTheme(); savePrefs(); paint(); } }, icon('moon')));
 }
 function closePalette() { const p = $('#palwrap'); if (p) p.remove(); }
 function openPalette() {
