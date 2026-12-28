@@ -27,7 +27,7 @@
   --ok:#15803d; --ok-bg:#e6f4ea; --warn:#b45309; --warn-bg:#fdf2e0; --bad:#c62828; --bad-bg:#fdeceb; --info:#1d64d8; --info-bg:#e7effd;
   --v-claude:#d97757; --v-chatgpt:#10a37f; --v-kimi:#3b82f6; --v-other:#8a92a1;
   --u0:#eceef2; --u1:#84b9f3; --u2:#338ced; --u3:#1b64be; --u4:#0e3d7e; --ut1:#151821; --ut2:#ffffff;
-  --r:14px; --r2:10px; --r3:8px;
+  --r:14px; --r2:10px; --r3:8px; --ez:cubic-bezier(.2,.8,.2,1);
   --sh:0 1px 2px rgba(17,24,39,.04),0 1px 3px rgba(17,24,39,.06);
   --sh2:0 24px 48px -16px rgba(17,24,39,.28),0 2px 6px rgba(17,24,39,.08);
   --f:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
@@ -66,6 +66,7 @@ a{color:var(--acc)}
 :root[data-theme="dark"] .logo{box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .brand b{display:block;font-size:14.5px;line-height:1.2;letter-spacing:.04em}
 .brand small{display:block;color:var(--tx3);font-size:11.5px}
+#veil,#sideoff{display:none}   /* 只在手机上用：左侧栏开着时，旁边暗下去的那一层，和标志右边的收起按钮 */
 #projsel{display:flex;flex-direction:column;gap:2px;flex:none}
 .navh{display:flex;align-items:center;justify-content:space-between;padding:4px 10px;color:var(--tx3);font-size:11.5px;font-weight:600}
 #nav .navh:not(:first-child){margin-top:10px}
@@ -77,12 +78,13 @@ a{color:var(--acc)}
 .pj[aria-current] .pjm{background:var(--acc);color:var(--panel)}
 .pjm{width:26px;height:26px;border-radius:7px;background:var(--acc-bg);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .pj .t,.pjcard .t,.pjhead .t{flex:1;min-width:0}
-.pj b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj .nm{display:flex;align-items:center;gap:6px}
+.pj b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pj small,.pjcard small{display:block;color:var(--tx3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pjcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.pjcard{display:flex;align-items:center;gap:12px;color:var(--tx);text-decoration:none}
+.pjcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:12px}
+.pjcard{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;color:var(--tx);text-decoration:none}
 .pjcard:hover{border-color:var(--line2)}
-.pjcard .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pjhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pjhead h2{font-size:17px}.pjhead p{color:var(--tx3);font-size:12.5px}
 .pjhead .t{min-width:180px}
@@ -91,8 +93,11 @@ a{color:var(--acc)}
 #nav a:hover{background:var(--hover);color:var(--tx)}
 #nav a[aria-current="page"]{background:var(--panel);color:var(--tx);box-shadow:var(--sh);border:1px solid var(--line);padding:7px 9px}
 #nav a[aria-current="page"] .ic{color:var(--acc)}
-.n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:600;display:inline-grid;place-items:center;margin-left:auto}
-.n.b{background:var(--info)}
+/* 数字标记：红的等你、蓝的在跑、黄的在排队，照这个先后（10_store 的 TALLY）。哪一页上都是这三种颜色 */
+.ns{display:flex;gap:3px;margin-left:auto;flex:none}
+.n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:600;display:inline-grid;place-items:center;flex:none}
+.n.b{background:var(--info)} .n.y{background:#f6b51e;color:#3b2700}
+:root[data-theme="dark"] .n{color:var(--bg)} :root[data-theme="dark"] .n.y{background:var(--warn)}
 #sidefoot{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
 .stl{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:8px;border:0;background:none;cursor:pointer;text-align:left;width:100%}
 .stl:hover{background:var(--hover)}
@@ -124,6 +129,7 @@ a{color:var(--acc)}
 .sec{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-height:26px}
 .sec h3{font-size:14px;font-weight:650}
 .sec .cnt{color:var(--tx3);font-size:12.5px}
+.tsec > header .n,.subh .n,.filt .n{height:18px;min-width:18px;padding:0 5px;font-size:11px;align-self:center} .filt .n{margin-left:5px}
 .sec .more{margin-left:auto;font-size:12.5px;color:var(--tx3);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
 .sec .more:hover{color:var(--acc)} .sec .more.nx{margin-left:14px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -142,7 +148,7 @@ a{color:var(--acc)}
 .chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:550;background:var(--sunk);color:var(--tx2);white-space:nowrap}
 .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)}
 .chip.info{background:var(--info-bg);color:var(--info)} .chip.acc{background:var(--acc-bg);color:var(--acc)} .chip.mute{background:var(--sunk);color:var(--tx3)}
-.chip .dot{width:6px;height:6px;box-shadow:none}
+.chip .dot{width:6px;height:6px;box-shadow:none;background:currentColor}
 .code{font:12px var(--mono);color:var(--tx3);white-space:nowrap}
 .av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none;background:var(--v-other)}
 .av.auto{background:var(--acc)} .av.claude{background:var(--v-claude)} .av.chatgpt{background:var(--v-chatgpt)} .av.kimi{background:var(--v-kimi)}
@@ -190,12 +196,14 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .cmp-top h2 .ic{color:var(--acc);width:20px;height:20px}
 .cmp-top p{color:var(--tx2);font-size:12.5px;margin-top:2px}
 /* 输入框要一眼看得出是能打字的地方：有边框、有底色，点进去变强调色 */
-.cmp-box{margin:8px 18px 14px;border:1.5px solid color-mix(in srgb,var(--acc) 42%,var(--line2));border-radius:var(--r2);background:var(--bg);transition:border-color .12s,box-shadow .12s;cursor:text}
+.cmp-box{margin:8px 18px 14px;border:1.5px solid color-mix(in srgb,var(--acc) 42%,var(--line2));border-radius:var(--r2);background:var(--bg);transition:border-color .2s,box-shadow .28s var(--ez),background-color .2s;cursor:text}
 .cmp-box:hover{border-color:color-mix(in srgb,var(--acc) 70%,var(--line2))}
-.cmp-box:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg);background:var(--panel)}
+.cmp-box:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-bg),0 10px 26px -14px var(--acc);background:var(--panel)}
+.composer{transition:border-color .2s} .composer:has(.cmp-text:focus){border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.composer:has(.cmp-text:placeholder-shown) .cmp-go .btn{opacity:.6}   /* 还没写字，“派出去”先淡着；一写就亮起来 */
 .cmp-box > label{display:flex;align-items:center;gap:6px;padding:9px 14px 0;font-size:12px;font-weight:650;color:var(--acc);cursor:text}
 .cmp-box > label .ic{width:15px;height:15px}
-.cmp-text{display:block;width:100%;border:0;outline:none;background:none;resize:none;padding:6px 14px 12px;font-size:15px;line-height:1.6;min-height:88px;max-height:320px}
+.cmp-text{display:block;width:100%;border:0;caret-color:var(--acc);outline:none;background:none;resize:none;padding:6px 14px 12px;font-size:15px;line-height:1.6;min-height:88px;max-height:320px}
 .cmp-text:focus-visible{outline:none}
 .cmp-text::placeholder{color:var(--tx3)}
 .cmp-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:12px 14px;border-top:1px solid var(--line);background:var(--sunk);border-radius:0 0 var(--r) var(--r)}
@@ -213,14 +221,15 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .kpi small{color:var(--tx3);font-size:12.5px}
 .kpi b{font-size:24px;font-weight:650;letter-spacing:-.02em;line-height:1.2}
 .kpi b.bad{color:var(--bad)} .kpi b.info{color:var(--info)}
-.kpi em{font-style:normal;font-size:12px;color:var(--tx3)}
+.kpi em{font-style:normal;font-size:12px;color:var(--tx3)} .kpi em.warn{color:var(--warn)}
 
 /* —— 谁在干活 —— */
 .job{display:flex;gap:12px;align-items:flex-start;padding:12px 8px;min-width:0}
 .job + .job{border-top:1px solid var(--line)}
+.job.new{animation:lit 2.6s ease-out} @keyframes lit{0%,40%{background:var(--acc-bg)}}   /* 刚派出去的那一件，亮一下告诉你落在哪 */
 .jmain{flex:1;min-width:0}
-.jmain .t{display:flex;align-items:center;gap:8px;min-width:0}
-.jmain .t b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.jmain .t{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.jmain .t b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .jmain .t b:hover{color:var(--acc)}
 .jmeta{color:var(--tx3);font-size:12.5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
 .jstep{margin-top:6px;font:12.5px/1.5 var(--mono);color:var(--tx2);background:var(--sunk);border-radius:8px;padding:6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -354,9 +363,9 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 
 /* —— 右侧抽屉 —— */
 #sheetwrap{position:fixed;inset:0;z-index:40}
-#scrim{position:absolute;inset:0;background:rgba(15,18,25,.32);animation:fade .15s}
-#sheet{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--panel);box-shadow:var(--sh2);display:flex;flex-direction:column;animation:slide .18s ease-out}
-@keyframes fade{from{opacity:0}} @keyframes slide{from{transform:translateX(24px);opacity:.6}}
+#scrim{position:absolute;inset:0;background:rgba(15,18,25,.32);animation:fade .2s}
+#sheet{position:absolute;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--panel);box-shadow:var(--sh2);display:flex;flex-direction:column;animation:slide .28s var(--ez)}
+@keyframes fade{from{opacity:0}} @keyframes slide{from{transform:translateX(100%)}} @keyframes drop{from{opacity:0;transform:translateY(-10px) scale(.98)}} @keyframes spin{to{transform:rotate(1turn)}}
 #sheet > header{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
 #sheet > header h2{font-size:16px;font-weight:650;line-height:1.4;flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #sheet .body{flex:1;overflow:auto;padding:18px 20px 28px;display:flex;flex-direction:column;gap:16px}
@@ -382,10 +391,10 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 
 /* —— 提示、查找 —— */
 #toasts{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-.toast{pointer-events:auto;background:#1f2430;color:#f4f5f7;border-radius:10px;padding:9px 14px;box-shadow:var(--sh2);font-size:13.5px;display:flex;gap:10px;align-items:center;max-width:min(560px,92vw)}
+.toast{animation:drop .22s var(--ez);pointer-events:auto;background:#1f2430;color:#f4f5f7;border-radius:10px;padding:9px 14px;box-shadow:var(--sh2);font-size:13.5px;display:flex;gap:10px;align-items:center;max-width:min(560px,92vw)}
 .toast.bad{background:var(--bad);color:#fff}
-#palwrap{position:fixed;inset:0;z-index:50;background:rgba(15,18,25,.3);display:flex;justify-content:center;padding-top:12vh}
-#pal{width:min(620px,92vw);background:var(--panel);border-radius:var(--r);box-shadow:var(--sh2);overflow:hidden;align-self:flex-start}
+#palwrap{animation:fade .15s;position:fixed;inset:0;z-index:50;background:rgba(15,18,25,.3);display:flex;justify-content:center;padding-top:12vh}
+#pal{animation:drop .2s var(--ez);width:min(620px,92vw);background:var(--panel);border-radius:var(--r);box-shadow:var(--sh2);overflow:hidden;align-self:flex-start}
 #pal input{width:100%;border:0;border-bottom:1px solid var(--line);padding:14px 16px;font-size:15px;outline:none;background:none}
 #pal .res{max-height:52vh;overflow:auto;padding:6px}
 #pal .it{display:flex;gap:10px;width:100%;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
@@ -537,8 +546,15 @@ a.row{text-decoration:none}
 .recnote{flex:1;min-width:0;height:28px;font-size:16px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--tx)}
 .recask{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx);flex:none;min-width:0}
 @media (max-width:640px){.recchip.on span,.recchip.saved span,.recmark:not(.on) span{display:none}#playwrap > header.asking{flex-wrap:wrap}.recask{flex:1 1 100%;order:9}.recask > span{flex:1;min-width:0}}
-@media (prefers-reduced-motion:reduce){.recchip.on i{animation:none}}
 @media (max-width:640px){ .qrows{grid-template-columns:auto minmax(60px,1fr) auto} .qrow small{grid-column:2/-1;margin-top:-6px} }   /* 手机上清零的日子放到下一行 */
+
+/* —— 手感 ——
+   鼠标停上去慢慢变色，按下去微微一缩；重画的那一下（#view.still）不渐变，免得每读一次数据就闪一遍。设了“减弱动态效果”的，这些和上面所有的动画都不放 */
+.btn,.qbtn,.pj,#nav a,#tabbar a,.kpi,.pjcard,.filt button,.seg button,.opt,.row,.trow,.stl,.inp,.rt,.onode.cl{transition:background-color .14s,border-color .14s,color .14s,box-shadow .18s,opacity .18s,transform .14s}
+:is(.btn,.qbtn,.filt button,.seg button,.rt):not(:disabled):active{transform:scale(.95)} :is(.kpi,.pjcard,.pj,#nav a,#tabbar a,.opt,.onode.cl):active{transform:scale(.98)} :is(.trow,.row:not(div),.stl):active{background:var(--sunk)}
+.spin{display:grid} .spin.on{animation:spin .9s linear infinite}
+#view.still *{transition:none!important}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
 
 /* —— 手机 —— */
 @media (max-width:1240px){
@@ -548,13 +564,18 @@ a.row{text-decoration:none}
 @media (max-width:1100px){ .grid2,.uhist{grid-template-columns:minmax(0,1fr)} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:820px){
   #app{grid-template-columns:minmax(0,1fr)}
-  #side{display:none}
-  #app.menu-open #side{display:flex;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:45;box-shadow:var(--sh2)}
+  /* 左侧栏平时收在屏幕左边外面，点左上角滑出来；往左划能跟着手指收回去（25_shell 的 sideWire） */
+  #side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:45;transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ez),visibility 0s .3s}
+  #app.menu-open #side{transform:none;visibility:visible;transition-delay:0s;box-shadow:var(--sh2)}
+  #veil{display:block;position:fixed;inset:0;z-index:44;background:rgba(15,18,25,.4);opacity:0;visibility:hidden;transition:opacity .24s,visibility 0s .24s}
+  #app.menu-open #veil{opacity:1;visibility:visible;transition-delay:0s}
+  #side,#nav,#veil{touch-action:pan-y}
+  .brand{cursor:pointer} #sideoff{display:inline-flex;margin-left:auto;padding:0 8px}
   #menu{display:inline-flex}
   #top{padding:10px 14px;gap:8px}
   #vt{font-size:16px;white-space:nowrap}
   #tools .btn{font-size:0;gap:0;padding:0 8px;height:34px}   /* 顶栏放不下字，只留图标 */
-  #quick .qbtn span,#quick .qbtn kbd{display:none}
+  #quick .qbtn span:not(.spin),#quick .qbtn kbd{display:none}
   #quick .qbtn{padding:0 9px}
   #banner{margin:10px 14px 0}
   #view{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
@@ -562,7 +583,9 @@ a.row{text-decoration:none}
   #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   #tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;color:var(--tx3);text-decoration:none;font-size:11px;position:relative}
   #tabbar a[aria-current="page"]{color:var(--acc)}
-  #tabbar a .n{position:absolute;top:0;left:calc(50% + 6px);height:17px;min-width:17px;font-size:10.5px;padding:0 4px}
+  #tabbar a .ns{position:absolute;top:1px;left:calc(50% + 5px);gap:2px} #tabbar .n{height:17px;min-width:17px;font-size:10.5px;padding:0 4px;box-shadow:0 0 0 1.5px var(--panel)}
+  .pjcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .pjcard{padding:9px 10px;gap:9px;align-items:center} .pjcard small,.pjcard .chip.mute{display:none} .pjcard .cs{gap:4px;margin-top:3px} .pjcard .chip{padding:0 7px}   /* 手机上只留名字和三种数，好让派活框露在第一屏 */
+  .composer{padding:0} .cmp-top{padding:13px 14px 2px} .cmp-box{margin:8px 12px 12px} .cmp-bar{padding:12px} .cmp-hint{padding:9px 14px 12px} .cmp-add{margin:-4px 12px 12px}
   .cmp-bar{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
   .cmp-bar .fld{min-width:0}
   #cmp-task{max-width:none}
@@ -587,7 +610,7 @@ a.row{text-decoration:none}
   #view{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
   #sheet > footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
   #sheet > header{padding-top:calc(12px + env(safe-area-inset-top))}
-  #app.menu-open #side{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom));padding-left:calc(12px + env(safe-area-inset-left))}
+  #side{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom));padding-left:calc(12px + env(safe-area-inset-left))}
 }
 </style>
 </head>
@@ -598,14 +621,15 @@ a.row{text-decoration:none}
          只用两种颜色：夜色的墨（#15171c）和月光的淡金（#f1e2b3）。字母是等粗的直线，出格的尖角由各自的格子裁平。
          这个 svg 是唯一的原稿：tools/icons.cjs 从这里取图形，画手机图标、浏览器标签图标和电脑桌面快捷方式的图标。改了它要重跑
          node console/tools/icons.cjs，再把上面图标地址后面的 ?v= 加一。class="mk" 那一组是图形本身（画会被裁成圆的那张图标时，把它缩到中间）。 -->
-    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#15171c"/><g class="mk"><g fill="none" stroke="#f1e2b3" stroke-width="33" stroke-miterlimit="8"><svg x="68" y="68" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M16.5,-9V177M151.5,-9V177M0,84H168"/></svg><svg x="276" y="68" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M14.85,208L84,-22L153.15,208"/><path d="M43.68,117.6H124.32" stroke-width="26.4"/></svg><svg x="68" y="276" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M16.5,177V-60L84,110.88L151.5,-60V177"/></svg><svg x="276" y="276" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><circle cx="84" cy="84" r="67.5"/><path d="M84,1A83,83 0 0 1 84,167Z" fill="#f1e2b3" stroke="none"/></svg></g></g></svg><div><b>HAMO STUDIO</b><small>半月工作室 · 总控</small></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#15171c"/><g class="mk"><g fill="none" stroke="#f1e2b3" stroke-width="33" stroke-miterlimit="8"><svg x="68" y="68" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M16.5,-9V177M151.5,-9V177M0,84H168"/></svg><svg x="276" y="68" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M14.85,208L84,-22L153.15,208"/><path d="M43.68,117.6H124.32" stroke-width="26.4"/></svg><svg x="68" y="276" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><path d="M16.5,177V-60L84,110.88L151.5,-60V177"/></svg><svg x="276" y="276" width="168" height="168" viewBox="0 0 168 168" overflow="hidden"><circle cx="84" cy="84" r="67.5"/><path d="M84,1A83,83 0 0 1 84,167Z" fill="#f1e2b3" stroke="none"/></svg></g></g></svg><div><b>HAMO STUDIO</b><small>半月工作室 · 总控</small></div><button id="sideoff" class="qbtn" type="button" aria-label="收起菜单"></button></div>
     <div id="projsel"></div>
     <nav id="nav" aria-label="页面"></nav>
     <div id="sidefoot"></div>
   </aside>
+  <div id="veil"></div>
   <main id="main">
     <header id="top">
-      <button id="menu" class="qbtn" type="button" aria-label="菜单"></button>
+      <button id="menu" class="qbtn" type="button" aria-label="菜单" aria-expanded="false" aria-controls="side"></button>
       <div class="tt"><h1 id="vt"></h1><span id="vsub"></span></div>
       <div id="tools"></div>
       <div id="quick"></div>
@@ -743,7 +767,7 @@ const zhEn = (zh, en) => (LANG === 'en' ? en : zh);
 
 const I18N_EN = {
   // —— 页面和外壳 ——
-  '工作室总控': 'Studio Console', '菜单': 'Menu', '页面': 'Page', '（本地）': '(local)',
+  '工作室总控': 'Studio Console', '菜单': 'Menu', '收起菜单': 'Close menu', '页面': 'Page', '（本地）': '(local)',
   '工作台': 'Workbench', '任务': 'Tasks', '决策': 'Decisions', '资料': 'Docs', '岗位': 'Roles', '模型': 'Models', '设置': 'Settings',
   '写一句话派活；谁在干活、做到哪；哪些事等你': 'Dispatch with one sentence; who is working and how far; what is waiting on you',
   '全部任务卡。等你验收的在最上面': 'All task cards. The ones waiting for your review come first',
@@ -785,7 +809,7 @@ const I18N_EN = {
   '稍后': 'Later', '待派活': 'To dispatch', '进行中': 'In progress', '待你验收': 'Awaiting your review', '卡住了': 'Blocked', '完成': 'Done', '不做了': 'Dropped', '暂停': 'Paused',
   '现在': 'Now', '近期': 'Soon', '不急': 'No rush',
   '刚刚': 'just now', '分钟前': 'min ago', '小时前': 'h ago', '天前': 'd ago', '分钟': 'min', '小时': 'h', '分': 'min', '秒': 's',
-  '排队中': 'Queued', '额度用完，先停着': 'Paused, out of quota', '云端会话中': 'In cloud session', '交回了': 'Handed back', '失败': 'Failed', '可能中断了': 'Possibly interrupted', '已停止': 'Stopped',
+  '额度用完，先停着': 'Paused, out of quota', '没接上': 'Never started', '交回了': 'Handed back', '失败': 'Failed', '可能中断了': 'Possibly interrupted', '已停止': 'Stopped',
   '低': 'Low', '中': 'Medium', '高': 'High', '超高': 'Extra high', '最高': 'Max',
 
   // —— 模型目录（10_store 的内置副本和 studio/models.json）——
@@ -911,7 +935,10 @@ const I18N_EN = {
   '和哪款游戏都没关系的事写在这里。直接送到 Claude 的工作室对话，不进任何一款游戏；答复写在卡上，在面板里看。': 'For anything that is not about one game. It goes straight to Claude\'s studio thread, not into any game. The answer is written on the card, here in the console.', '给某款游戏的活，先把下面的“项目”换成那款游戏。': 'For work on a game, switch Project below to that game first.',
   '门铃没接上': 'Doorbell off', 'Claude 马上就会看到。不用选模型；想让别家来做，在话里写一句。': 'Claude sees it right away. There is no model to pick; if you want another vendor to do it, just say so.',
   '发出去先放着，Claude 要晚些才看得到。着急就到那个对话里说一声。': 'It waits on the card until Claude next looks. If it is urgent, say so in the thread.', '打开那个对话 ›': 'Open the thread ›',
-  '等 Claude 接': 'Waiting for Claude', '等 Claude 接，通常几分钟内': 'Waiting for Claude, usually a few minutes', '过了一刻钟还没接，多半没听到：到那个对话里叫它一声': 'Not picked up after 15 minutes, so it probably did not hear: say a word in the thread', '门铃没接上，Claude 要晚些才看得到': 'The doorbell is off, so Claude will see this later',
+  '等 Claude 接': 'Waiting for Claude', '等项目负责人接': 'Waiting for the project lead', '等项目负责人接，通常几分钟内': 'Waiting for the project lead, usually a few minutes',
+  '直接送到项目负责人的对话，由它自己做，或者拆给合适的岗位；做到哪、答复都写在卡上。': 'Goes straight to the project lead\'s thread. It does the work or splits it among roles; progress and answers are written on the card.', '项目负责人马上就会看到，不用选模型。': 'The project lead sees it right away. There is no model to pick.', '派给项目负责人': 'Send to the project lead',
+  '不用管，轮到了自动开工': 'Nothing to do: each starts when its turn comes', '你自己在做': 'You are on these',
+  '等 Claude 接，通常几分钟内': 'Waiting for Claude, usually a few minutes', '过了一刻钟还没接，多半没听到：到那个对话里叫它一声': 'Not picked up after 15 minutes, so it probably did not hear: say a word in the thread', '门铃没接上，Claude 要晚些才看得到': 'The doorbell is off, so Claude will see this later',
   '要补一句的写在这里，发过去 Claude 就看得到': 'Anything to add goes here; Claude sees it once you send', '发过去': 'Send', '改平台、问事情': 'Platform changes, questions', '和哪款游戏都没关系的事（改面板、改平台、问个问题）：项目选“通用”，直接送到 Claude 的工作室对话，答复写在卡上。': 'For anything that is not about one game (the console, the platform, a question): set Project to General. It goes straight to Claude\'s studio thread, and the answer is written on the card.',
   '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。': 'For now you can look around and pick models. Once GitHub is connected, write one sentence in the box above to dispatch.',
   '，计入': ', billed to', '怎么接通 ›': 'How to set it up ›',
@@ -927,18 +954,19 @@ const I18N_EN = {
   '给你看的意见': 'Notes for you', '直接写给你的原话。项目负责人同时在照着改，看不看都不挡进度。': 'Written straight to you, word for word. The project lead is already acting on them, so nothing waits on you reading them.',
   '写着谜底，点开看。': 'Contains answers; open it to read.', '看过了': 'Mark as read', '都看过了': 'Mark all as read', '，留了话': ', with a message', '份意见': 'notes', '在卡上记一句，然后关掉': 'Leaves a line on the card and closes it',
   '家里的电脑不在线，上线就接着排': 'The home PC is offline; it will be queued again once the PC is back', '不等了': 'Don\'t wait', '不看先后和同一份代码，现在就开': 'Ignore order and shared code, and start now',
-  '做了一半，额度恢复了接着做。': 'Half done; it continues once there is quota again.', '停在': 'Paused', '余量还没读到': 'Quota not read yet', '在排队': 'In the queue', '排队': 'Queued',
+  '做了一半，额度恢复了接着做。': 'Half done; it continues once there is quota again.', '停在': 'Paused', '余量还没读到': 'Quota not read yet', '排队': 'Queued',
   '执行器准备升级，先不接新的，升完自动接着开。': 'The runner is about to update, so it is not taking new work. It carries on by itself afterwards.',
-  '现在没有在做的，下面几张在排队。': 'Nothing is running right now; the cards below are in the queue.',
+  '现在没有在跑的，下面几张在排队。': 'Nothing is running right now; the cards below are queued.', '· 排队': '· queued',
+  '派到 GitHub 云端，十分钟了还没开工。点开再派一次，或者换到你的电脑上做。': 'Sent to GitHub, but it has not started after ten minutes. Open it and dispatch again, or run it on your PC instead.', '做到一半，三小时没动静了，多半断了。点开再派一次。': 'Stopped partway: no activity for three hours. Open it and dispatch again.',
   '只改：': 'Changes only: ', '不改现有的文件。': 'Changes no existing file.', '先等：': 'Waits for: ', '试验，做完不合并。': 'A trial; it will not be merged.',
   '在工作台写一句话，点“派出去”。面板会开一张任务卡、写上派活评论、挂上门铃标签。厂商选“自动”，电脑上的执行器看四份余量挑一家，用它的旗舰模型；想指名哪一家，再选模型、思考强度和在哪跑。': 'Write one sentence on the Workbench and click Send. The panel opens a task card, posts the dispatch comment and adds the trigger label. With vendor set to Auto, the runner on the PC checks all four quotas, picks a vendor and uses its flagship model. To name a vendor yourself, also choose the model, effort and where it runs.',
   '任务多就多开几件同时做：不同的项目互不相干；同一个项目里会改到同样文件的、写明要等别的卡的，一件一件来。排队的卡写着在等什么；你觉得不用等，点“不等了”。': 'The more tasks there are, the more run at once. Different projects never wait for each other. Within a project, cards that change the same files or are marked as waiting for another card run one after another. A queued card says what it is waiting for; if you think it need not wait, click Don\'t wait.',
   '等 GitHub 开工（通常一分钟内）': 'Waiting for GitHub to start (usually within a minute)', '等你的电脑来接（每 20 秒看一次）': 'Waiting for your PC to pick it up (it checks every 20 seconds)',
   '打开任务卡': 'Open the task card', '· 思考': '· effort', '派出': 'Sent', '已运行': 'Running for', '用时': 'Took', '· 第': '· step', '步': '', '· 约 $': '· about $',
-  '看过程': 'View progress', '在做': 'Working on', '空闲': 'Idle',
-  '等你处理': 'Waiting on you', '个决策 ·': 'decisions ·', '张待验收': 'to review', '正在干活': 'Working now', '都空闲': 'All idle',
+  '看过程': 'View progress', '空闲': 'Idle',
+  '等你处理': 'Waiting on you', '个决策 ·': 'decisions ·', '张任务卡': 'task cards', '都空闲': 'All idle',
   '本周交回': 'Handed back this week', '次运行': 'runs', '次失败': 'failed', '本周花费（折算）': 'Spend this week (estimated)',
-  '订阅按 API 价折算，实际计入订阅': 'Subscriptions are estimated at API prices; the real cost is on the subscription',
+  
   '，等你批': ', awaiting your approval', '待批': 'Needs approval', '卡住了，等你回话': 'Blocked, waiting for your reply', '交回了，等你验收': 'Handed back, waiting for your review',
   '卡住': 'Blocked', '验收': 'Review', '各家状态 ›': 'Vendor status ›',
   '现在没有模型在干活。上面写一句话就能派。': 'No model is working right now. Write one sentence above to dispatch.', '现在没有等你的事。': 'Nothing is waiting on you right now.',
@@ -976,7 +1004,7 @@ const I18N_EN = {
   '这张卡没有写给你看的说明，下面是执行者之间交接的原话。看不明白就退回，让它补一段。': 'Nothing was written for you on this card; below is the handover between agents. If it is unclear, send it back and ask for a plain summary.',
   '你的话': 'Your message', '细节：交接原文、PR、运行记录': 'Details: handover, PR, runs', '回话后交给谁接着做': 'Who continues after your reply', '这张卡要做什么': 'What this card is for',
   '搜标题或编号': 'Search title or number', '通过': 'Accept', '看看': 'View', '等你验收': 'Waiting for your review',
-  '模型交回了，看过点通过或退回': 'Handed back by a model. Check it, then accept or send back', '等你回话、批准，或者运行失败': 'Waiting for your reply or approval, or the run failed',
+  '模型交回了，看过点通过或退回': 'Handed back by a model. Check it, then accept or send back', '等你回话，或者没做成要再派一次': 'Waiting for your reply, or it failed and needs dispatching again', '等一个决定': 'Waiting for a decision', '在“决策”页里定了，它就接着走': 'It carries on once you decide on the Decisions page',
   '点“派活”选一家模型': 'Click "Dispatch" to pick a model', '当前阶段的': 'Current stage', '后面的阶段': 'Later stages',
   '没有。': 'None.', '没有符合的任务卡。': 'No matching task cards.', '先写一句任务是什么。': 'Write what the task is first.',
   '不指定': 'Unspecified', '你自己': 'Yourself', '在 GitHub 打开 ›': 'Open on GitHub ›',
@@ -1010,7 +1038,7 @@ const I18N_EN = {
 
   // —— 岗位 ——
   '打开 ›': 'Open ›', '你直接派的': 'Sent by you directly', '没写岗位': 'No role given', 'Claude，在项目聊天里': 'Claude, in the project chat', '没有常驻的，你直接派活，或把大活交给它拆': 'No standing lead: dispatch directly, or hand it big jobs to split',
-  '最近派活：': 'Last dispatch:', '现在没有在做的': 'Nothing in progress', '直接向你汇报，不经负责人': 'Reports directly to you, not through the leads', '只看不改': 'Read-only', '，思考': ', effort', '本周做了': 'Done this week:',
+  '最近派活：': 'Last dispatch:', '现在没有在跑的': 'Nothing running', '直接向你汇报，不经负责人': 'Reports directly to you, not through the leads', '只看不改': 'Read-only', '，思考': ', effort', '本周做了': 'Done this week:',
   '改岗位：': 'Edit role:', '现在没有分身在干活': 'No agents are working right now', '点一个看它的过程。': 'Click one to follow its work.',
   '岗位表': 'Roles', '每个岗位照先后写着几个备选模型，派活时执行器看余量挑一个。岗位不是必须的，工作台上也能直接选模型。': 'Each role lists its models in order; the runner picks one by quota when work is sent. Roles are optional: on the Workbench you can also pick a model directly.',
   '说不准：同一款游戏里要排队': 'Cannot say: queues within the same game', '不改现有文件：随时可以同时做': 'Changes no existing file: can always run alongside', '只改下面写的这些地方': 'Changes only the places listed below',
@@ -1063,7 +1091,7 @@ const I18N_EN = {
   '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，在“实时画面”里实时看，Claude 的活在 Claude 应用里也能看。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。': '"GitHub cloud": runs even when the PC is off; follow it via "GitHub live log". "Your PC": uses the subscriptions signed in on your PC; watch it in the live view, and Claude jobs in the Claude app too. "Claude cloud session": watch its thinking live in the Claude app and step in if you want (experimental).',
   '已有的任务卡：点开，在“派给哪一家模型”里选好，点“派出去”。': 'For an existing task card: open it, choose under "Which model to dispatch to", then click "Send".',
   '看进度': 'Follow progress',
-  '工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。': '"Working now" on the Workbench lists which card each model is on, the step it has reached and what it is doing, updated about every 20 seconds.',
+  '工作台的“在跑”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。': '"Running" on the Workbench lists which card each model is on, the step it has reached and what it is doing, updated about every 20 seconds.',
   '点“看过程”看最近几步。想实时看它想什么、说什么、做什么，点那件活上“在 Claude 应用里看”这类按钮；在家里电脑上还有“实时画面”，几件活并排着看。': 'Click "View progress" for the latest steps. To watch its thinking, words and steps live, use the job\'s "Watch in the Claude app" (or similar) button; on the home PC there is also a live view with several jobs side by side.',
   '交回的活出现在“等你处理”。点开，最上面用大白话写着做成了什么、要你做什么；玩过、看过就点“验收通过”，不行就写原因“退回重做”，接着自动翻到下一张。': 'Work that is handed back shows up under "Waiting on you". Open it: the top says in plain words what was done and what you need to do. Accept once you have played or looked, or write a reason and send it back; the next card opens by itself.',
   '花钱、对外、改方向、不可逆的事，执行者会停下来等你在“决策”页批。': 'For anything that spends money, goes public, changes direction or cannot be undone, the agent stops and waits for your approval on the Decisions page.',
@@ -1532,17 +1560,21 @@ function toTask(p, iss, cs) {
     t.log.push({ at: c.created_at, by: whoOf(c, t), x: tidy(c.body) });
   }
   // 派了活还没开工：门铃标签还在，最近一次派活（或者停在半路放回去排队）晚于最近一次接卡
-  const lastStart = t.jobs.filter(j => j.kind !== 'run').map(j => str(j.at)).sort().pop() || '';
-  if (t.run && t.disp && t.st !== 'done' && (str(t.disp.at) > lastStart || waited > lastStart)) t.jobs.push({ st: 'queued', task: t.id, proj: p.id, at: waited > lastStart ? waited : t.disp.at, vendor: t.disp.vendor || H2V[t.run] || 'claude', model: t.disp.model || '', effort: t.disp.effort || '', role: t.disp.role || t.role,
-    route: t.disp.route || (t.run === 'local' ? 'local' : 'gh'), run: '', half: waited > lastStart });
-  // 发给工作室的卡由 Claude 在那个对话里做，没有执行器的记号：照卡的状态算一件活，点进去就是那个对话
-  if (sentTo(t) || (directOf(p.id) && t.st === 'doing' && !t.run)) t.jobs.push({ st: t.st === 'doing' ? 'handed' : 'queued', task: t.id, proj: p.id, at: asked, vendor: 'claude', model: 'Claude', effort: '', role: '', route: 'cloud', run: '', session: directOf(p.id) });
+  const lastStart = t.jobs.filter(j => j.kind !== 'run').map(j => str(j.at)).sort().pop() || '', put = j => t.jobs.push(Object.assign({ task: t.id, proj: p.id, run: '' }, j));
   for (const j of t.jobs) {
     j.vendor = j.vendor || H2V[j.harness] || 'claude';
     // 云端会话交出去以后，卡还在“进行中”就算它在干活
     if (j.st === 'handed' && t.st !== 'doing') j.st = 'done';
-    // GitHub 上的运行超过 3 小时没收工，多半是被取消或中断了
-    if (j.st === 'running' && Date.now() - Date.parse(j.seen || j.at) > 3 * 3600e3) j.st = 'stale';
+    // 后来又开过一次工，或者三小时没动静：这一次多半是被取消或中断了。一张卡同一时间只算一件在跑
+    if (j.st === 'running' && (str(j.at) < lastStart || Date.now() - Date.parse(j.seen || j.at) > 3 * 3600e3)) j.st = 'stale';
+  }
+  if (t.run && t.disp && t.st !== 'done' && (str(t.disp.at) > lastStart || waited > lastStart)) {
+    const at = waited > lastStart ? waited : t.disp.at, route = t.disp.route || (t.run === 'local' ? 'local' : 'gh');   // GitHub 那边一分钟内就该开工，十分钟还没有就是没接上，不能一直写“排队”
+    put({ st: route === 'gh' && Date.now() - Date.parse(at) > 600e3 ? 'lost' : 'queued', at, vendor: t.disp.vendor || H2V[t.run] || 'claude', model: t.disp.model || '', effort: t.disp.effort || '', role: t.disp.role || t.role, route, half: waited > lastStart });
+  } else {
+    // 不经执行器的：发给项目对话里那位 Claude 的，和它自己动手做的。卡上没有执行器的记号，照卡的状态算一件活，点进去就是那个对话
+    const own = t.st === 'doing' && !t.run && t.role !== 'you' && !['running', 'handed', 'stale'].includes(obj(t.jobs[t.jobs.length - 1]).st);
+    if (own || sentTo(t)) put({ st: own ? 'handed' : 'queued', at: own ? [asked].concat(t.jobs.map(j => str(j.end || j.at))).sort().pop() : asked, vendor: 'claude', model: 'Claude', effort: '', role: directOf(p.id) ? '' : obj(topMgr()).id || '', route: 'cloud', session: leadOf(p.id) });
   }
   return t;
 }
@@ -1767,7 +1799,12 @@ const claudeUrl = u => (/^https:\/\/claude\.ai\//.test(str(u)) ? u : '');
 const leadOf = pid => claudeUrl(obj(obj(projOf(pid)).lead).url);
 // “通用”（projects.json 里 lead.direct 的那一个，HH 2026-12-27 要的）：不是游戏，卡开在工作室自己的仓库。写进去的话直接送到 Claude 的工作室对话，由它做或者分下去，不经电脑上的执行器
 const directOf = pid => (obj(obj(projOf(pid)).lead).direct ? leadOf(pid) : ''), games = () => S.projects.filter(p => !directOf(p.id));
-const sentTo = t => t.st === 'todo' && !t.run && !!directOf(t.proj);   // 发过去了，Claude 还没接
+// 派给 CEO、这款游戏又有常驻的：也直接送进它的对话，靠门铃叫醒，不去 GitHub 云端另开一个临时的（2026-12-28 有一张就卡在那里，没人接）
+const isBoss = (r, pid) => !!r && r === topMgr() && !!leadOf(pid) && !directOf(pid), toLead = t => !!directOf(t.proj) || (obj(t.disp).route === 'lead' && !!leadOf(t.proj));
+const sentTo = t => t.st === 'todo' && !t.run && toLead(t);   // 发过去了，Claude 还没接
+// 派出去了却没人在做：GitHub 那边一直没开工，或者做到一半没了动静。没有谁会自己发现，所以算“等你”
+const stuck = t => (t.st === 'todo' || t.st === 'doing') && ['lost', 'stale'].includes(obj(t.jobs[t.jobs.length - 1]).st);
+const onRun = t => t.jobs.some(j => j.st === 'running' || j.st === 'handed'), onQueue = t => !onRun(t) && t.jobs.some(j => j.st === 'queued');
 const fresh = at => Date.now() - Date.parse(at) < 12 * 3600e3;
 // 只看不改、直接向你汇报的岗位（质量审查）交回的，是写给你看的意见，不是要你批的活：项目负责人同时在照着改，看不看都不挡进度。所以单列一栏，不算“等你处理”。
 // 有不同意的、要你定的，项目负责人会把卡改成“卡住”（skills/producer.md），那就照常等你
@@ -1782,13 +1819,13 @@ async function handled(ts, p) {
   paint(); return ok;
 }
 const withLead = t => (t.st === 'review' || t.st === 'blocked') && !t.needs && !!leadOf(t.proj) && fresh(t.ua) && !opinion(t);
-const atHH = t => (t.st === 'review' || t.st === 'blocked') && !withLead(t) && !opinion(t) && !gone(t);   // 在 HH 手上的；其中等批的（ap:）列在决策里，下面不再算一次
-const waitsHH = t => atHH(t) && (t.st === 'review' ? !(t.ap && t.needs) : !t.ap && (t.needs || !!leadOf(t.proj)));
+const atHH = t => (t.st === 'review' || t.st === 'blocked' ? !withLead(t) && !opinion(t) : stuck(t)) && !gone(t);   // 在 HH 手上的；其中等批的（ap:）列在决策里，下面不再算一次
+const waitsHH = t => atHH(t) && (t.st === 'review' ? !(t.ap && t.needs) : stuck(t) || (!t.ap && (t.needs || !!leadOf(t.proj))));
 // 等你的卡照“要你做什么”排：卡住的、要拍板的在前，再是试玩、看一眼，没写明的在后。要试玩的，玩同一版（同一个没合并的分支，或者都已经在主分支里）的归成一堆：玩一局，一起看完
 const kindOf = t => obj(t.plain).kind || '', openPr = t => arr(t.prs).find(x => x.state === 'open'), buildOf = t => str(obj(obj(openPr(t)).head).ref);
 const RANK = ['拍板', '试玩', '看一眼', '', '不用管'], pileOf = t => (t.st === 'review' && kindOf(t) === '试玩' && obj(projOf(t.proj)).play ? t.proj + '/' + buildOf(t) : t.id);
 function piles(list) {
-  const at = t => [t.st === 'blocked' ? 0 : 1, RANK.indexOf(kindOf(t)), S.projects.findIndex(p => p.id === t.proj)], m = new Map();
+  const at = t => [t.st === 'review' ? 1 : 0, RANK.indexOf(kindOf(t)), S.projects.findIndex(p => p.id === t.proj)], m = new Map();
   for (const t of list.slice().sort((a, b) => { const x = at(a), y = at(b), i = x.findIndex((v, k) => v !== y[k]); return i < 0 ? a.no - b.no : x[i] - y[i]; })) m.set(pileOf(t), (m.get(pileOf(t)) || []).concat(t));
   return [...m.values()];
 }
@@ -1802,23 +1839,26 @@ function leadSay(s) {
   if (LANG === 'en') return tr(s).replace(/project lead/gi, tr(n));
   return str(s).replace(/项目负责人/g, (m, i) => (i && cjk.test(s[i - 1]) && !cjk.test(n[0]) ? ' ' : '') + n + (cjk.test(s[i + m.length] || '') && !cjk.test(n[n.length - 1]) ? ' ' : ''));
 }
-const stText = t => (sentTo(t) ? '等 Claude 接' : isOpinion(t) ? '给你看的意见' : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : t.drop ? '不做了' : t.st === 'review' && KIND[kindOf(t)] ? KIND[kindOf(t)][0] : ST[t.st]);
+const stText = t => (stuck(t) ? JST[t.jobs[t.jobs.length - 1].st][0] : sentTo(t) ? leadSay(directOf(t.proj) ? '等 Claude 接' : '等项目负责人接') : onRun(t) ? JST.running[0] : onQueue(t) ? JST.queued[0] : isOpinion(t) ? '给你看的意见' : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : t.drop ? '不做了' : t.st === 'review' && KIND[kindOf(t)] ? KIND[kindOf(t)][0] : ST[t.st]);
+const stTone = t => (stuck(t) || t.st === 'blocked' ? 'bad' : t.st === 'review' || onQueue(t) ? 'warn' : t.st === 'doing' ? 'info' : t.st === 'done' && !t.drop ? 'ok' : 'mute');
 const isTrial = pr => str(pr.body).includes('<!-- studio-trial -->');   // 试验的 PR：只给你试玩比较，从不合并（执行器写的记号）
 const mergeable = t => t.prs.filter(pr => pr.state === 'open' && !isTrial(pr));
-function waitCount(projId) {
-  const hit = x => projId === 'all' || x.proj === projId;
-  return S.tasks.filter(t => hit(t) && waitsHH(t)).length + S.decisions.filter(d => hit(d) && waitsYou(d)).length;
+// 一个项目现在有几件等你（任务加决策）、几件在跑、几件在排队。左栏、导航、项目卡片、组织图上的数字都从这里来，各处才不会各说各的
+const TALLY = [['you', '等你', '', 'bad'], ['run', '在跑', '.b', 'info'], ['q', '排队', '.y', 'warn']];   // 名字、叫法、数字标记的颜色、带字的小标的颜色
+function tally(id) {
+  const hit = x => id === 'all' || x.proj === id, js = S.jobs.filter(j => hit(j) && ACTIVE.includes(j.st)), run = working(js).length;
+  return { you: S.tasks.filter(t => hit(t) && waitsHH(t)).length + S.decisions.filter(d => hit(d) && waitsYou(d)).length, run, q: js.length - run };
 }
 
 // —— 写：每一步都是一次公开的 GitHub 操作，做完重读一遍。返回写成了没有（没写成，页面要把人写的字留着）——
 // x 是动的那张卡：写成了，在这款游戏的门铃上留一句，项目负责人几秒内就醒来看（runner/README.md“门铃”）。叫不响也不要紧，它还会定时回来看
 async function op(what, gh, fn, x) {
-  let ok = false;
+  let ok = false; const bye = flash('正在写进 GitHub…', 0, null, 60e3);
   S.busy++; paint();
   try { await fn(); ok = true; const p = x && projOf(x.proj), n = x && (x.pr || x.issue || x.no);
     if (p && p.bell) await api('POST', '/repos/' + p.repo + '/issues/' + p.bell + '/comments', { body: '🔔 HH 在面板上' + what + (!n || what.includes('#' + n) ? '' : '（#' + n + '）') + '。\n\n_面板自动留的一句。原话在卡上，以那里为准。_' }).catch(() => null);
-    S.ops.unshift({ at: nowISO(), what, gh }); toast(what + '：已写进 GitHub'); }
-  catch (e) { S.ops.unshift({ at: nowISO(), what: what + '（失败）', gh: e.message }); toast(what + ' 没成功：' + e.message, 1, null, 8000); }
+    S.ops.unshift({ at: nowISO(), what, gh }); bye(); toast(what + '：已写进 GitHub'); }
+  catch (e) { S.ops.unshift({ at: nowISO(), what: what + '（失败）', gh: e.message }); bye(); toast(what + ' 没成功：' + e.message, 1, null, 8000); }
   S.busy--; await loadAll();
   return ok;
 }
@@ -1834,7 +1874,7 @@ const comment = (t, body) => api('POST', issuePath(t) + '/comments', { body });
 // —— 派活：在卡上写一条带标记的派活评论（厂商、模型、思考强度、在哪跑），再挂上门铃标签 ——
 // pick = { vendor, model, effort, route, role? }。执行者从最近一条派活评论读这些设置
 // 岗位的活默认不指名：执行器照岗位的备选、看余量挑。在 GitHub 上跑的（项目负责人）和执行器不会自己挑的时候，用头一个备选
-const pickOfRole = r => (r.route === 'local' && canAuto() ? { vendor: 'auto', model: '', effort: '', route: 'local', role: r.id } : { vendor: r.vendor, model: r.model, effort: r.effort, route: r.route, role: r.id });
+const pickOfRole = (r, pid) => (isBoss(r, pid) ? { vendor: 'claude', model: '', effort: '', route: 'lead', role: r.id } : r.route === 'local' && canAuto() ? { vendor: 'auto', model: '', effort: '', route: 'local', role: r.id } : { vendor: r.vendor, model: r.model, effort: r.effort, route: r.route, role: r.id });
 // 派活时写的这件活自己的事：会改哪些文件、要等哪几张卡、是不是不合并的试验、避开哪一家、只走订阅。再派一次都带上
 const EXTRA = ['files', 'after', 'trial', 'not', 'pin'];
 const extraOf = d => { const o = {}; for (const k of EXTRA) if (obj(d)[k] != null) o[k] = d[k]; return o; };
@@ -1845,6 +1885,7 @@ function pickAgain(t, same) {
   return Object.assign({ vendor: d.vendor, model: d.model, effort: d.effort, route: d.route, role: d.role || '' }, extraOf(d), j ? { vendor: j.vendor, model: j.model, effort: j.effort, route: j.route === 'api' ? 'local' : j.route } : null);
 }
 function pickLine(pk) {
+  if (pk.route === 'lead') return 'Claude，在项目聊天里';
   if (pk.vendor === 'auto') return '自动挑一家（看余量，用旗舰模型）';
   return vendorName(pk.vendor) + ' · ' + modelName(pk.vendor, pk.model) + (pk.effort ? ' · 思考强度 ' + effortName(pk.effort) : '') + '（' + routeName(pk.route) + '）';
 }
@@ -1862,7 +1903,7 @@ function dispatchRun(id, pk, say, extra) {
   return op('派活 ' + t.code + '：' + pickLine(pk), '在 ' + cardRef(t) + ' 写派活评论' + (lab ? '，挂上 ' + lab : ''), async () => {
     await comment(t, dispatchBody(t, pk, say, extra)); await setLabels(t, dispatchLabels(pk));
     if (lab === 'run:local') pokeRunner();
-  });
+  }, pk.route === 'lead' ? t : null);
 }
 // 随卡附上的一段字（比如一局试玩的文字版）里有别处来的内容：不让它在卡上另起一节（面板按“## ”分节）、也不让它带隐藏标记
 const cardSafe = s => str(s).replace(/^##(?=\s)/gm, '\\##').replace(/<!--/g, '<\\!--');
@@ -1879,7 +1920,7 @@ function runPrompt(f, done) {
       await comment(t, dispatchBody(t, pk, text, f.add ? f.add.ref : '')); await setLabels(t, dispatchLabels(pk));   // 挂到旧卡上：评论里只写附件在哪（执行器读评论会截短，文字版放不下）
       if (lab === 'run:local') pokeRunner();
       if (done) done(t.id);
-    });
+    }, pk.route === 'lead' ? t : null);
   }
   const title = (f.title || (f.add && f.add.title) || '').trim() || firstLine(text).replace(/[。！？.!?].*$/, '').slice(0, 48) || text.slice(0, 48);
   if (dir) return op('发给 Claude「' + title + '」', '在 ' + p.repo + ' 开一张卡，敲门铃叫它来看', async () => {
@@ -1889,12 +1930,12 @@ function runPrompt(f, done) {
   return op('新建并派活「' + title + '」：' + pickLine(pk), '在 ' + p.repo + ' 开一张任务卡，写派活评论' + (lab ? '，挂上 ' + lab : ''), async () => {
     const iss = await api('POST', '/repos/' + p.repo + '/issues', { title, body: '## 要做什么\n' + text + '\n\n## 验收标准\n- [ ] 按上面的要求做完，交接里写清证据\n\n_从总控面板的工作台直接派的活。_' + add,
       labels: ['type:task', 'status:todo', 'P1'].concat(pk.role ? ['role:' + pk.role] : []) });
-    const t = { no: iss.number, proj: p.id };
+    const t = { no: iss.number, proj: p.id }; x.no = iss.number;
     await api('POST', '/repos/' + p.repo + '/issues/' + iss.number + '/comments', { body: dispatchBody(t, pk, '') });
     await api('PUT', '/repos/' + p.repo + '/issues/' + iss.number + '/labels', { labels: dispatchLabels(pk)(['type:task', 'P1']) });
     if (lab === 'run:local') pokeRunner();
     if (done) done(p.id + '-' + iss.number);
-  });
+  }, pk.route === 'lead' ? x : null);
 }
 // “不等了”：照原来的设置再派一次，带上 now，执行器就不看先后和同一份代码（额度、电脑照看）。可能和别的改动撞上，所以再问一句
 function goNow(t) {
@@ -1907,14 +1948,14 @@ function dispatchTask(id, say, pk) {
   if (t.role === 'you') return op('你接了 ' + t.code, '把 ' + cardRef(t) + ' 改成进行中', () => setLabels(t, L => without(L, 'status:', 'run:').concat('status:doing', 'who:hh')));
   const r = roleOf(t.role);
   if (!r || r.off) return toast('这个岗位停用了，先启用它，或者换一个岗位。', 1);
-  return dispatchRun(id, pickOfRole(r), say);
+  return dispatchRun(id, pickOfRole(r, t.proj), say);
 }
 // 交给项目负责人：它接卡后自己决定拆不拆、派给谁，做完汇总向你汇报
 function handToMgr(id, say) {
   const t = taskById(id); if (!t) return;
   const m = mgrFor(t); if (!m) return dispatchTask(id, say);
   const pick = roleOf(t.role);
-  return dispatchRun(id, pickOfRole(m), say, '请按路由规则拆卡或直接派给合适的岗位' + (pick ? '（HH 预选的执行岗位是「' + pick.name + '」）' : '') + '，做完汇总向 HH 汇报。');
+  return dispatchRun(id, pickOfRole(m, t.proj), say, '请按路由规则拆卡或直接派给合适的岗位' + (pick ? '（HH 预选的执行岗位是「' + pick.name + '」）' : '') + '，做完汇总向 HH 汇报。');
 }
 const shutCard = async (t, say) => { await comment(t, say); await setLabels(t, L => without(L, 'needs:hh', 'run:', 'status:')); await api('PATCH', issuePath(t), { state: 'closed', state_reason: 'completed' }); };
 function acceptTask(id, say) {
@@ -1943,7 +1984,7 @@ function readOpinions(list, say) {
   }, say ? ts[0] : null));
 }
 // 退回、批准以后叫谁接着做：上次干活的那一家（最近一条派活的设置），没有就按岗位；发给工作室的，还是 Claude 接
-function lastPick(t, same) { const r = roleOf(t.role); return directOf(t.proj) ? null : pickAgain(t, same) || (r && !r.off ? pickOfRole(r) : null); }
+function lastPick(t, same) { const r = roleOf(t.role); return toLead(t) ? null : pickAgain(t, same) || (r && !r.off ? pickOfRole(r, t.proj) : null); }
 function rejectTask(id, why) {
   const t = taskById(id); if (!t) return;
   const last = lastPick(t, true);
@@ -2222,7 +2263,7 @@ function runnerState() {
 function waitOf(j) {
   if (j.route === 'gh') return { why: '等 GitHub 开工（通常一分钟内）' };
   const R = runnerState(), t = taskById(j.task) || {}, p = projOf(j.proj) || {}, q = arr(R.queue).find(x => x.repo === p.repo && x.issue === t.no);
-  if (sentTo(t)) return { why: !p.bell ? '门铃没接上，Claude 要晚些才看得到' : Date.now() - Date.parse(j.at) < 15 * 60e3 ? '等 Claude 接，通常几分钟内' : '过了一刻钟还没接，多半没听到：到那个对话里叫它一声' };
+  if (sentTo(t)) return { why: !p.bell ? '门铃没接上，Claude 要晚些才看得到' : Date.now() - Date.parse(j.at) >= 15 * 60e3 ? '过了一刻钟还没接，多半没听到：到那个对话里叫它一声' : leadSay(directOf(t.proj) ? '等 Claude 接，通常几分钟内' : '等项目负责人接，通常几分钟内') };
   if (!R.on) return { why: R.unknown ? '' : '家里的电脑不在线，上线就接着排', code: 'off' };
   return q ? { why: leadSay(str(q.why)), code: q.code, until: q.until } : { why: '等你的电脑来接（每 20 秒看一次）' };
 }
@@ -2277,7 +2318,7 @@ const U = {
   runs: { id: '', only: false },     // 试玩页：正在看哪一局、时间线是不是只看标出来的
   use: { v: '', by: 'tok', per: 'day', sel: '', x: null },   // 额度页：看哪一家、颜色按什么、一格是一天还是一周、正指着哪一格、往回翻到哪
   sheet: null, sheetDirty: false, sheetWarned: false, back: null,
-  hold: 0, folds: {},               // 刚自动翻到下一张，先不认点击的截止时刻；哪张卡的哪一节翻开着
+  hold: 0, folds: {}, closing: null,   // 刚自动翻到下一张，先不认点击的截止时刻；哪张卡的哪一节翻开着；正在滑出去的抽屉
   open: '', sheetRef: null, sheetSig: '', refreshing: false, full: {}, logAll: '',
 };
 
@@ -2304,19 +2345,43 @@ function paint() {
 document.addEventListener('compositionstart', () => { U.composing = true; });
 document.addEventListener('compositionend', () => { U.composing = false; if (U.dirty) { U.dirty = false; paint(); } });
 
-// act（可选）：{ label, on }，在提示里放一个按钮；ms 是停多久
-function toast(msg, bad, act, ms) {
+// —— 动效 ——
+// 只在人点了什么、或者数字真变了的时候动；后台读到新数据重画时不动。手机、电脑设了“减弱动态效果”的一律不动
+const EASE = 'cubic-bezier(.2,.8,.2,1)', calm = () => !!window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function move(el, frames, ms, then) {
+  if (!el || !el.animate || calm()) { if (then) then(); return null; }
+  const a = el.animate(frames, { duration: ms, easing: EASE }); if (then) a.finished.then(then, () => {}); return a;   // 半路取消的（刚关又开）不算完
+}
+
+// act（可选）：{ label, on }，在提示里放一个按钮；ms 是停多久。flash 给出把它收掉的办法；toast 什么也不给，好些地方拿“return toast(…)”当没做成
+function toast(...a) { flash(...a); }
+function flash(msg, bad, act, ms) {
+  const bye = () => move(t, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-8px)' }], 160, () => t.remove());
   const t = h('div.toast' + (bad ? '.bad' : ''), h('span', msg), act && btn(act.label, () => { t.remove(); act.on(); }, 'sm'));
   const hd = $('#playwrap > header'); $('#toasts').style.top = hd ? Math.round(hd.getBoundingClientRect().bottom + 8) + 'px' : '';   // 试玩开着时让开它的顶栏（上面有记录状态和终局那一问）
   $('#toasts').append(t);
-  setTimeout(() => t.remove(), ms || (act ? 12000 : bad ? 5600 : 2800));
+  setTimeout(bye, ms || (act ? 12000 : bad ? 5600 : 2800)); return bye;
 }
 
 // 小零件
 const chip = (txt, tone, dot) => h('span.chip' + (tone ? '.' + tone : ''), dot ? h('i.dot') : null, txt);
-function sec(label, cnt, more) {
-  return h('div.sec', h('h3', label), cnt != null && cnt !== '' ? h('span.cnt', String(cnt)) : null, more || null);
+// tone（可选）：给数目上色，和左栏的数字标记同一种（TALLY）
+function sec(label, cnt, more, tone) {
+  return h('div.sec', h('h3', label), cnt != null && cnt !== '' ? h(tone != null ? 'span.n' + tone : 'span.cnt', String(cnt)) : null, more || null);
 }
+// 数字标记（10_store 的 tally）：红的等你、蓝的在跑、黄的在排队，没有就不画。原地改 el 里的数字，变了的轻轻弹一下；停在上面、读屏都说得出各是什么
+function marks(el, x) {
+  for (const [k, , cls] of TALLY) {
+    let b = el.querySelector('[data-n="' + k + '"]'); const n = String(num(x[k]));
+    if (n === '0') { if (b) b.remove(); continue; }
+    if (b && b.textContent !== n) move(b, [{ transform: 'none' }, { transform: 'scale(1.3)' }, { transform: 'none' }], 340);
+    if (!b) { b = h('span.n' + cls, { data: { n: k } }); el.append(b); move(b, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); }
+    b.textContent = n;
+  }
+  const say = TALLY.filter(([k]) => x[k]).map(([k, zh]) => tr(zh) + ' ' + x[k]).join(zhEn('，', ', '));
+  el.hidden = !say; el.title = say; el.setAttribute('role', 'img'); el.setAttribute('aria-label', say); return el;
+}
+const tallyChips = x => TALLY.map(([k, zh, , tone]) => (x[k] ? chip(zh + ' ' + x[k], tone) : null));   // 带字的一排：项目卡片、组织图
 function btn(label, on, cls, attrs) {
   return h('button.btn' + (cls ? '.' + cls.split(' ').join('.') : ''), Object.assign({ type: 'button', onclick: on }, attrs), label);
 }
@@ -2364,10 +2429,12 @@ function openSheet(build, ref) {
   if (!again) U.back = document.activeElement;
   U.sheet = build; U.sheetDirty = false; U.sheetWarned = false;
   U.sheetRef = ref || null; U.sheetSig = ref ? JSON.stringify(ref.get() || null) : ''; U.open = ref ? ref.key : '';
+  const w = $('#sheetwrap'), was = !w.hidden, going = U.closing; U.closing = null; if (going) going.forEach(a => a && a.cancel());
   sh.replaceChildren(...build());
   sh.oninput = e => { if (!e.target.closest('[data-nodirty]')) U.sheetDirty = true; };
-  $('#sheetwrap').hidden = false;
+  w.hidden = false; w.inert = false;
   if (again) { const b = sh.querySelector('.body'); if (b) b.scrollTop = top0; return; }
+  if (was) move(sh.querySelector('.body'), [{ opacity: 0, transform: 'translateX(14px)' }, { opacity: 1, transform: 'none' }], 200);   // 本来就开着、换成另一张：只换里面的
   const first = sh.querySelector('[data-first]') || sh.querySelector('header button');
   if (first) first.focus();
   paint();
@@ -2375,7 +2442,9 @@ function openSheet(build, ref) {
 function closeSheet(force) {
   if (!U.sheet) return;
   if (!force && U.sheetDirty && !U.sheetWarned) { U.sheetWarned = true; toast('还没保存。再关一次就放弃改动。', 1); return; }
-  $('#sheetwrap').hidden = true; $('#sheet').replaceChildren(); U.sheet = null; U.sheetRef = null; U.sheetSig = ''; U.open = '';
+  U.sheet = null; U.sheetRef = null; U.sheetSig = ''; U.open = '';
+  const w = $('#sheetwrap'); w.inert = true;   // 滑出去的那一下就不再认点击；放完才收掉里面的东西
+  U.closing = [move($('#scrim'), [{ opacity: 1 }, { opacity: 0 }], 220), move($('#sheet'), [{ transform: 'none' }, { transform: 'translateX(100%)' }], 220, () => { if (U.sheet) return; w.hidden = true; $('#sheet').replaceChildren(); })];
   if (U.back && document.contains(U.back)) U.back.focus();
   paint();
 }
@@ -3208,40 +3277,73 @@ function applyLang() {
   LANG = P.lang === 'en' ? 'en' : 'zh';
   document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
   const b = $('#side .brand small'); if (b) b.textContent = zhEn('半月工作室 · 总控', 'Studio Console');   // 大字是工作室的名字（不翻），小字是这个面板叫什么
-  for (const [sel, zh] of [['#nav', '页面'], ['#tabbar', '页面'], ['#menu', '菜单']]) { const el = $(sel); if (el) el.setAttribute('aria-label', tr(zh)); }
+  for (const [sel, zh] of [['#nav', '页面'], ['#tabbar', '页面'], ['#menu', '菜单'], ['#sideoff', '收起菜单']]) { const el = $(sel); if (el) el.setAttribute('aria-label', tr(zh)); }
 }
 function setLang(l) { P.lang = l === 'en' ? 'en' : 'zh'; applyLang(); savePrefs(); buildNav(); paint(); }
 applyLang();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* 老浏览器 */ }
 
 // —— 左栏的项目：每个项目一行，点进去是它自己的页面（工作台、任务、决策、试玩、资料只剩它的）——
+const projSub = p => (p.locked ? '令牌读不到' : stageOf(p) ? stageOf(p).code + ' ' + stageOf(p).name : p.kind || '项目');
 let projSig = '';
 function paintProjSel() {
   const el = $('#projsel'); if (!el) return;
-  const rows = S.projects.map(p => [p.id, p.mark, p.name, p.locked ? '令牌读不到' : stageOf(p) ? stageOf(p).code + ' ' + stageOf(p).name : p.kind || '项目', waitCount(p.id)]);
-  if (rows.length > 1) rows.unshift(['all', '全', '全部项目', games().length + ' 个项目', waitCount('all')]);
-  // 内容没变就不重画：重画会换掉按钮，正好点在那一下就点空了
-  const sig = JSON.stringify([rows, S.proj, SHOP.includes(U.view), LANG]); if (sig === projSig) return; projSig = sig;
-  el.replaceChildren(h('div.navh', h('span', '项目'), desk() ? h('button', { type: 'button', title: '新项目', 'aria-label': '新项目', onclick: () => { setProj('all'); askHome(draftPlus(zhEn('开一个新项目：', 'Start a new project: '))); } }, icon('plus')) : null),
-    ...rows.map(([id, mark, name, sub, n]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id }, 'aria-current': S.proj === id && !SHOP.includes(U.view) ? 'true' : null },
-      h('span.pjm', raw(mark)), h('span.t', h('b', name), h('small', sub)), n ? h('span.n', String(n)) : null)));
+  const rows = S.projects.map(p => [p.id, p.mark, p.name, projSub(p)]);
+  if (rows.length > 1) rows.unshift(['all', '全', '全部项目', games().length + ' 个项目']);
+  // 名单没变就不重画，只改数字、副标题和选中的是哪一行：重画会换掉按钮，正好点在那一下就点空了
+  const sig = JSON.stringify([rows.map(r => r.slice(0, 3)), LANG]);
+  if (sig !== projSig) {
+    projSig = sig;
+    el.replaceChildren(h('div.navh', h('span', '项目'), desk() ? h('button', { type: 'button', title: '新项目', 'aria-label': '新项目', onclick: () => { setProj('all'); askHome(draftPlus(zhEn('开一个新项目：', 'Start a new project: '))); } }, icon('plus')) : null),
+      ...rows.map(([id, mark, name]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id } }, h('span.pjm', raw(mark)), h('span.t', h('span.nm', h('b', name), h('span.ns')), h('small')))));
+  }
+  for (const [id, , , sub] of rows) {
+    const a = el.querySelector('[data-p="' + id + '"]'); a.querySelector('small').textContent = tr(sub); marks(a.querySelector('.ns'), tally(id));
+    if (S.proj === id && !SHOP.includes(U.view)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  }
 }
-// 几个项目并排的卡片：全部项目的工作台上有一排（只放游戏，“通用”在左栏里）；全部项目的资料页、试玩页先选一个
+// 几个项目并排的卡片：全部项目的工作台上有一排（“通用”也在，不然几张卡片加起来对不上上面的总数）；全部项目的资料页、试玩页先选一个（试玩页只放游戏）
 function projCards(view) {
-  return h('div.pjcards', (view === 'library' ? S.projects : games()).map(p => {
-    const js = S.jobs.filter(j => j.proj === p.id && ACTIVE.includes(j.st)), act = working(js).length, q = js.length - act, n = waitCount(p.id), open = S.tasks.filter(t => t.proj === p.id && t.st !== 'done' && t.st !== 'parked').length;
-    return h('a.card.pjcard', { href: hashOf(view, '', p.id) }, h('span.pjm', raw(p.mark)),
-      h('span.t', h('b', p.name), h('small', p.locked ? '令牌读不到' : stageOf(p) ? raw(stageOf(p).code + ' ' + stageOf(p).name) : p.kind || '项目'),
-        h('span.cs', chip('开着的 ' + open, 'mute'), act ? chip('在跑 ' + act, 'info') : null, q ? chip('排队 ' + q, 'warn') : null, n ? chip('等你 ' + n, 'bad') : null)), icon('chev'));
-  }));
+  return h('div.pjcards', (view === 'runs' ? games() : S.projects).map(p => h('a.card.pjcard', { href: hashOf(view, '', p.id) }, h('span.pjm', raw(p.mark)),
+    h('span.t', h('b', p.name), h('small', projSub(p)), h('span.cs', tallyChips(tally(p.id)), chip('开着的 ' + S.tasks.filter(t => t.proj === p.id && t.st !== 'done' && t.st !== 'parked').length, 'mute'))))));
+}
+
+// —— 手机上的左侧栏 ——
+// 左上角那一格点一下开、再点一下关：开着的时候，那里是工作室的标志。点旁边暗下去的地方、往左划、按 Esc、选了一项，也都关
+const PHONE_W = matchMedia('(max-width:820px)'), sideOpen = () => $('#app').classList.contains('menu-open');
+function sideSet(on) {
+  if (on === sideOpen()) return;
+  const within = $('#side').contains(document.activeElement);
+  $('#app').classList.toggle('menu-open', on); $('#menu').setAttribute('aria-expanded', String(on));
+  $('#main').inert = $('#tabbar').inert = on;   // 开着的时候，后面那一页点不到，读屏也读不到
+  if (on) $('#sideoff').focus({ preventScroll: true }); else if (within) $('#menu').focus({ preventScroll: true });
+}
+function sideWire() {
+  const side = $('#side'), veil = $('#veil'); let d = null;
+  $('#menu').addEventListener('click', () => sideSet(!sideOpen()));
+  for (const el of [$('#side .brand'), veil, $('#nav'), $('#projsel')]) el.addEventListener('click', () => sideSet(false));
+  PHONE_W.addEventListener('change', () => sideSet(false));   // 手机横过来变成宽屏：左栏本来就在，不留在“开着”的状态
+  // 跟着手指走：往左拖过三分之一，或者快快一划，就收起来；不够就弹回去
+  const still = () => { side.style.transform = side.style.transition = veil.style.opacity = veil.style.transition = ''; };
+  for (const el of [side, veil]) {
+    el.addEventListener('pointerdown', e => { d = sideOpen() && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, at: e.timeStamp, dx: 0, on: false } : null; });
+    el.addEventListener('pointermove', e => {
+      if (!d) return;
+      d.dx = Math.min(0, e.clientX - d.x);
+      if (!d.on) { if (Math.abs(e.clientY - d.y) > 12) { d = null; return; } if (d.dx > -8) return; d.on = true; el.setPointerCapture(e.pointerId); side.style.transition = veil.style.transition = 'none'; }
+      side.style.transform = 'translateX(' + d.dx + 'px)'; veil.style.opacity = 1 + d.dx / side.offsetWidth;
+    });
+    const end = e => { if (!d) return; const x = d; d = null; if (!x.on) return; still(); if (e.type === 'pointerup' && (-x.dx > side.offsetWidth / 3 || x.dx / Math.max(1, e.timeStamp - x.at) < -.45)) sideSet(false); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
 }
 
 // —— 左栏底部：GitHub 和本地执行器连没连上。点它们去设置或模型页 ——
 function paintFoot() {
   const foot = $('#sidefoot'); if (!foot) return;
   const gh = !token() ? ['bad', 'GitHub 没连接', '点这里连接'] : S.busy ? ['info pulse', 'GitHub 同步中', '正在读写…'] : S.err ? ['bad', 'GitHub 出错', S.err] : ['ok', 'GitHub 已连接', (S.me || '') + (S.at ? ' · ' + zhEn(fmtClock(S.at) + ' 读的', 'read ' + fmtClock(S.at)) : '')];
-  const R = runnerState(), busy = R.jobs.filter(j => j.st === 'running' || j.st === 'queued').length;
-  const rn = R.on ? ['ok', (LOCAL ? '本地执行器' : '电脑') + ' 在线', R.host + (busy ? ' · 在跑 ' + busy + ' 件' : ' · 空闲')] : R.unknown ? ['', '本地执行器', R.why] : R.never ? ['', '本地执行器', '还没装'] : ['warn', (LOCAL ? '本地执行器' : '电脑') + ' 离线', R.why || ''];
+  const R = runnerState(), busy = R.jobs.filter(j => j.st === 'running' || j.st === 'queued').length, inQ = arr(R.queue).length;
+  const rn = R.on ? ['ok', (LOCAL ? '本地执行器' : '电脑') + ' 在线', R.host + (busy ? ' · 在跑 ' + busy + ' 件' : ' · 空闲') + (inQ ? ' · 排队 ' + inQ + ' 件' : '')] : R.unknown ? ['', '本地执行器', R.why] : R.never ? ['', '本地执行器', '还没装'] : ['warn', (LOCAL ? '本地执行器' : '电脑') + ' 离线', R.why || ''];
   const line = (st, on) => h('button.stl', { type: 'button', title: st[2], onclick: on }, h('i.dot' + (st[0] ? '.' + st[0].split(' ').join('.') : '')), h('span.t', h('b', st[1]), h('small', st[2])));
   foot.replaceChildren(line(gh, () => (token() ? loadAll() : openConnect())), line(rn, () => go('models')));
 }
@@ -3251,7 +3353,7 @@ function paintQuick() {
   const th = { auto: '跟随系统', light: '浅色', dark: '深色' };
   q.replaceChildren(
     h('button.qbtn', { type: 'button', title: '找任务、决策、岗位，或者跳到别的页（Ctrl K）', onclick: openPalette }, icon('search'), h('span', '查找'), h('kbd', 'Ctrl K')),
-    h('button.qbtn', { type: 'button', title: '从 GitHub 重读一遍', onclick: () => { KEPT.clear(); loadAll(); }, disabled: !!S.busy }, icon('refresh')),
+    h('button.qbtn', { type: 'button', title: '从 GitHub 重读一遍', onclick: () => { KEPT.clear(); loadAll(); }, disabled: !!S.busy }, h('span.spin' + (S.busy ? '.on' : ''), icon('refresh'))),
     h('button.qbtn.lang', { type: 'button', title: '语言：中文 / English（点一下换）', onclick: () => setLang(LANG === 'en' ? 'zh' : 'en') }, icon('globe'), h('span', raw(LANG === 'en' ? 'EN' : '中'))),
     h('button.qbtn', { type: 'button', title: '主题：' + th[P.theme] + '（点一下换）', onclick: () => { P.theme = P.theme === 'auto' ? 'dark' : P.theme === 'dark' ? 'light' : 'auto'; applyTheme(); savePrefs(); paint(); } }, icon('moon')));
 }
@@ -3267,7 +3369,7 @@ function openPalette() {
     for (const p of S.projects) out.push({ c: '', t: p.name, s: '项目', run: () => pickProj(p.id) });
     const head = out.length;
     for (const r of S.roles) out.push({ c: '', t: r.name + '　' + vendorName(r.vendor) + ' · ' + modelName(r.vendor, r.model), s: zhEn('岗位', 'Role'), run: () => { go('team', '', () => openRole(r.id)); } });
-    for (const t of S.tasks) out.push({ c: t.code.toLowerCase(), t: t.code + '　' + t.title, s: (projOf(t.proj) || {}).name + ' · ' + ST[t.st], run: () => { if (!inProj(t)) pickProj(t.proj); openTask(t.id); } });
+    for (const t of S.tasks) out.push({ c: t.code.toLowerCase(), t: t.code + '　' + t.title, s: (projOf(t.proj) || {}).name + ' · ' + stText(t), run: () => { if (!inProj(t)) pickProj(t.proj); openTask(t.id); } });
     for (const d of S.decisions) out.push({ c: d.code.toLowerCase(), t: d.code + '　' + d.title, s: (projOf(d.proj) || {}).name + ' · ' + (d.st === 'decided' ? '已定' : d.st === 'default' ? '按建议在走' : '等你定'),
       run: () => { if (!inProj(d)) pickProj(d.proj); P.tab.decisions = d.st === 'decided' ? 'done' : d.st === 'default' ? 'default' : 'pending'; go('decisions', 'dc-' + d.id); } });
     const lp = libProj(), LL = lp && LIB[lp.id];
@@ -3302,7 +3404,7 @@ document.addEventListener('keydown', e => {
 // ---------- 30_home ----------
 // 工作台：一句话派活、谁在干活、等你处理的事、各家模型接没接通
 const ACTIVE = ['running', 'queued', 'handed'];
-const JST = { running: ['进行中', 'info'], queued: ['排队中', 'warn'], paused: ['额度用完，先停着', 'warn'], handed: ['云端会话中', 'info'], done: ['交回了', 'ok'], failed: ['失败', 'bad'], stale: ['可能中断了', 'mute'], cancelled: ['已停止', 'mute'] };
+const JST = { running: ['在跑', 'info'], queued: ['排队', 'warn'], paused: ['额度用完，先停着', 'warn'], handed: ['在跑', 'info'], lost: ['没接上', 'bad'], done: ['交回了', 'ok'], failed: ['失败', 'bad'], stale: ['可能中断了', 'mute'], cancelled: ['已停止', 'mute'] };
 const jobsIn = () => S.jobs.filter(j => inProj(j));
 const activeJobs = () => jobsIn().filter(j => ACTIVE.includes(j.st));
 const working = list => list.filter(j => j.st !== 'queued'), waiting = list => list.filter(j => j.st === 'queued');
@@ -3352,8 +3454,8 @@ function askHome(text) {
 const draftPlus = text => { const old = str(U.draft['cmp-text']).trim(); return (old ? old + '\n' : '') + text; };   // 框里已经写了半句的，接在后面
 // 选了岗位：在电脑上跑的交给执行器照岗位的备选挑；在 GitHub 上跑的（项目负责人）用它写明的那一家
 function setRole(f, id) {
-  const r = roleOf(id), k = r && pickOfRole(r); f.role = r ? id : ''; f.hand = !!r; if (r && directOf(f.proj)) f.proj = (games()[0] || {}).id;   // 岗位是给游戏干活的
-  if (!k) return setVendor(f, cmpWant(), true);
+  const r = roleOf(id); f.role = r ? id : ''; f.hand = !!r; if (r && directOf(f.proj)) f.proj = (games()[0] || {}).id;   // 岗位是给游戏干活的
+  const k = r && pickOfRole(r, f.proj); if (!k) return setVendor(f, cmpWant(), true);
   setVendor(f, k.vendor); if (k.vendor !== 'auto') { setModel(f, k.model, k.effort); f.route = k.route; }
 }
 // “自动”会从哪些里挑：岗位有自己的备选；没写岗位的是电脑上登录了的那几家
@@ -3384,20 +3486,21 @@ const pinBox = (f, on) => (runnerState().apiKey && canAuto() && f.route === 'loc
   ? h('label.ck', h('input', { type: 'checkbox', checked: !!f.pin, 'data-nodirty': '', onchange: e => { f.pin = e.target.checked; if (on) on(); } }), '只走订阅，不用 API 额度（走 API 额度的活在应用里看不到，在“实时画面”里看）') : null);
 function composer() {
   const f = cmpState(), v = vendorOf(f.vendor) || {}, m = modelOf(f.vendor, f.model) || {};
-  const rs = routeStatus(f.vendor, f.route, f.proj), p = projOf(f.proj), dir = directOf(f.proj);
+  const rs = routeStatus(f.vendor, f.route, f.proj), p = projOf(f.proj), dir = directOf(f.proj), talk = dir || (f.route === 'lead' ? leadOf(f.proj) : '');   // talk：直接送进哪个对话（“通用”，或者派给常驻的项目负责人）
   const redraw = () => { paint(); };
   const send = () => {
     f.text = U.draft['cmp-text'] || '';
     if (!token()) return toast('还没连接 GitHub，现在派不出去。', 1, { label: '连接 GitHub', on: openConnect });
     if (!f.text.trim()) { toast('先写一句要做什么。', 1); const ta = $('#cmp-text'); if (ta) ta.focus(); return; }
     if (dir) f.role = '';
+    else if (talk) { /* 送进对话，用不着电脑 */ }
     else if (rs.tone === 'bad') toast('提醒：' + rs.hint + ' 卡会先排着，接通后再点一次派活。', 1, null, 6000);
     else if (!rs.ok && f.route !== 'gh') toast('电脑那边现在接不了：' + rs.label + '。卡会先排着，等它上线自动开工。', 0, null, 6000);
-    if (!dir) rememberPick(f);
+    if (!talk) rememberPick(f);
     const sent = Object.assign({}, f, { add: U.cmpAdd });
     U.draft['cmp-text'] = ''; f.text = ''; f.task = ''; U.cmpAdd = null; if (f.role) setRole(f, '');   // 岗位只管这一次，免得下一件写代码的活误派给只看不改的
     // 没写进 GitHub（断网、令牌过期）：把那句话放回框里，不用重打
-    Promise.resolve(runPrompt(sent, id => { U.home.lastSent = id; })).then(ok => { if (ok) return; U.draft['cmp-text'] = [sent.text, U.draft['cmp-text']].filter(Boolean).join('\n\n'); f.task = sent.task; U.cmpAdd = sent.add; paint(); });
+    Promise.resolve(runPrompt(sent, id => { U.home.sent = { id }; })).then(ok => { if (ok) return; U.draft['cmp-text'] = [sent.text, U.draft['cmp-text']].filter(Boolean).join('\n\n'); f.task = sent.task; U.cmpAdd = sent.add; paint(); });
   };
   const ta = h('textarea.cmp-text#cmp-text', { rows: 3, value: U.draft['cmp-text'] || '', placeholder: dir ? '改面板、改平台、问个问题，像聊天一样写。比如：任务页太长了，把做完的收起来。' : f.proj === 'qx' ? '想让 AI 做什么？像聊天一样写。比如：后期蜀国阵容胜率太高，查一下原因，给两套调整方案，各跑 40 局模拟对比。' : '想让 AI 做什么？像聊天一样写。写清要做的事和做成什么样算好。',
     oninput: e => { U.draft['cmp-text'] = e.target.value; e.target.style.height = 'auto'; e.target.style.height = Math.min(320, e.target.scrollHeight + 2) + 'px'; },
@@ -3414,18 +3517,18 @@ function composer() {
   const where = f.task ? '写到 ' + (taskById(f.task) || {}).code + ' 上' : p ? '在' + p.name + '开一张新卡' : '开一张新卡';
   const bill = obj(routeOf(f.route).bill)[f.vendor] || '';
   return h('section.card.composer',
-    h('div.cmp-top', h('h2', icon('send'), '派活'), h('p', dir ? ['和哪款游戏都没关系的事写在这里。直接送到 Claude 的工作室对话，不进任何一款游戏；答复写在卡上，在面板里看。', allProj() ? '给某款游戏的活，先把下面的“项目”换成那款游戏。' : null] : leadSay('在下面的框里写一句话就能派。面板会' + where + '，交给你选的模型去做，做完' + (leadOf(f.proj) ? '先由项目负责人核对。' : '交回来等你验收。')))),
+    h('div.cmp-top', h('h2', icon('send'), '派活'), h('p', dir ? ['和哪款游戏都没关系的事写在这里。直接送到 Claude 的工作室对话，不进任何一款游戏；答复写在卡上，在面板里看。', allProj() ? '给某款游戏的活，先把下面的“项目”换成那款游戏。' : null] : talk ? leadSay('直接送到项目负责人的对话，由它自己做，或者拆给合适的岗位；做到哪、答复都写在卡上。') : leadSay('在下面的框里写一句话就能派。面板会' + where + '，交给你选的模型去做，做完' + (leadOf(f.proj) ? '先由项目负责人核对。' : '交回来等你验收。')))),
     h('div.cmp-box', { onclick: e => { if (e.target !== ta) ta.focus(); } }, h('label', { for: 'cmp-text' }, icon('pen'), '在这里写要做的事'), ta),
     U.cmpAdd ? h('div.cmp-add', icon('book'), h('span', '随卡附上：', raw(U.cmpAdd.name), '（约 ' + Math.ceil(U.cmpAdd.text.length / 1000) + ' 千字，写进任务卡正文）'),
       btn(icon('x'), () => { U.cmpAdd = null; paint(); }, 'sm ghost', { title: '不附了', 'aria-label': '不附了' })) : null,
     h('div.cmp-bar',
-      S.projects.length > 1 && allProj() ? fld('项目', fsel(f, 'proj', [desk()].concat(games()).filter(Boolean).map(x => [x.id, x.name]), () => { f.task = ''; redraw(); }, Object.assign({ id: 'cmp-proj' }, ND))) : null,
+      S.projects.length > 1 && allProj() ? fld('项目', fsel(f, 'proj', [desk()].concat(games()).filter(Boolean).map(x => [x.id, x.name]), () => { f.task = ''; if (f.role) setRole(f, directOf(f.proj) ? '' : f.role); redraw(); }, Object.assign({ id: 'cmp-proj' }, ND))) : null,
       dir ? null : fld('岗位', fsel(f, 'role', [['', '不指定']].concat(S.roles.filter(r => !r.off).map(r => [r.id, r.name])), val => { setRole(f, val); redraw(); }, Object.assign({ id: 'cmp-role' }, ND))),
-      dir ? null : fld('厂商', vsel), auto || dir ? null : [fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), h('label.fld.widem', h('span', '在哪跑'), rsel)], h('label.fld.wide', h('span', '挂到'), tsel),
+      talk ? null : fld('厂商', vsel), auto || talk ? null : [fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), h('label.fld.widem', h('span', '在哪跑'), rsel)], h('label.fld.wide', h('span', '挂到'), tsel),
       h('div.cmp-go', btn([icon('send'), '派出去'], send, 'pri lg'), h('small.muted', 'Ctrl + Enter'))),
     roleOf(f.role) && !dir ? h('div.cmp-hint', h('span', h('b', roleName(f.role), '：'), roleOf(f.role).job)) : null,
     !token() ? h('div.cmp-hint', chip('没连 GitHub', 'bad', true), h('span', '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。'), h('button.linkish', { type: 'button', onclick: openConnect }, '连接 GitHub ›'))
-    : dir ? h('div.cmp-hint', chip(p.bell ? '可用' : '门铃没接上', p.bell ? 'ok' : 'warn', true), h('span', p.bell ? 'Claude 马上就会看到。不用选模型；想让别家来做，在话里写一句。' : '发出去先放着，Claude 要晚些才看得到。着急就到那个对话里说一声。'), h('a.linkish', { href: dir, target: '_blank', rel: 'noopener' }, '打开那个对话 ›'))
+    : talk ? h('div.cmp-hint', chip(p.bell ? '可用' : '门铃没接上', p.bell ? 'ok' : 'warn', true), h('span', !p.bell ? '发出去先放着，Claude 要晚些才看得到。着急就到那个对话里说一声。' : dir ? 'Claude 马上就会看到。不用选模型；想让别家来做，在话里写一句。' : leadSay('项目负责人马上就会看到，不用选模型。')), h('a.linkish', { href: talk, target: '_blank', rel: 'noopener' }, '打开那个对话 ›'))
     : h('div.cmp-hint', chip(rs.label, rs.tone, true), auto ? h('span', autoHint(rs, roleOf(f.role)), ' ', watchLine('auto', 'local', f.proj) + '。') : h('span', pickLine({ vendor: f.vendor, model: f.model, effort: f.effort, route: f.route }) + (bill ? '，计入' + bill : '') + '。' + watchLine(f.vendor, f.route, f.proj) + '。' + (rs.ok ? '' : ' ' + rs.hint)),
       !rs.ok ? h('a.linkish', { href: '#models' }, '怎么接通 ›') : null, pinBox(f, redraw)));
 }
@@ -3443,11 +3546,12 @@ function jobRow(j, o) {
   const t = taskById(j.task) || {}, js = JST[j.st] || [j.st, 'mute'], rj = runnerJob(j), w = j.st === 'queued' ? waitOf(j) : null;
   const now = w ? '' : (rj && rj.now) || j.now || (j.steps && j.steps.length ? j.steps[j.steps.length - 1].x : '');
   const n = (rj && rj.n) || j.n, who = roleOf(roleIdOf(j)) ? roleName(roleIdOf(j)) : '';
-  return h('div.job',
+  const s = U.home.sent, lit = s && s.id === j.task ? Date.now() - (s.at = s.at || Date.now()) : 1e9;   // 刚派出去的那一件，头一回出现时亮一下；这几秒里重画了，从亮到一半的地方接着
+  return h('div.job' + (lit < 2600 ? '.new' : ''), lit < 2600 ? { style: { animationDelay: -lit + 'ms' } } : null,
     vav(j.vendor),
     h('div.jmain',
       h('div.t', h('b', { onclick: () => openTask(j.task), title: '打开任务卡' }, t.title || j.task), chip(js[0], js[1], j.st === 'running' || j.st === 'handed'), answersChip(j.proj)),
-      h('div.jmeta', who ? h('b.tx2', who) : null, h('span', (who ? '· ' : '') + modelName(j.vendor, j.model)), j.effort ? h('span', '· 思考' + effortName(j.effort)) : null, h('span', '· ' + routeName(j.route) + (j.host ? '（' + j.host + '）' : '')),
+      h('div.jmeta', allProj() ? pchip(j.proj) : null, who ? h('b.tx2', who) : null, h('span', (who ? '· ' : '') + modelName(j.vendor, j.model)), j.effort ? h('span', '· 思考' + effortName(j.effort)) : null, h('span', '· ' + routeName(j.route) + (j.host ? '（' + j.host + '）' : '')),
         h('span', '· ' + (ACTIVE.includes(j.st) ? (j.st === 'queued' ? (j.half ? '停在 ' : '派出 ') + ago(j.at) : '已运行 ' + dur(j.at)) : '用时 ' + dur(j.at, j.end))), n ? h('span', '· 第 ' + n + ' 步') : null,
         t.code ? h('span.code', t.code) : null, o.cost && j.cost != null ? h('span', '· 约 $' + num(+j.cost).toFixed(2)) : null),
       w && w.why ? h('div.jwait', h('span', j.half ? '做了一半，额度恢复了接着做。' : '', w.why), w.until ? h('span.muted', zhEn('约 ' + fmtStamp(w.until), 'about ' + fmtStamp(w.until))) : null) : null,
@@ -3482,7 +3586,7 @@ function roomLine(brief) {
   if (R.drain) return '执行器准备升级，先不接新的，升完自动接着开。';
   if (brief) return (R.room === 0 ? zhEn('电脑上已经开满，做完一个补一个', 'The PC is full; a new one starts as each finishes') : R.room ? zhEn('电脑上还能再开 ' + R.room + ' 个', 'The PC can start ' + R.room + ' more') : zhEn('任务多就多开几个，做完就收', 'More open up when there is more to do'))
     + zhEn('（最多 ' + R.max + ' 个，看内存、CPU 和余量增减）。', ' (up to ' + R.max + ', depending on memory, CPU and quota).');
-  return zhEn('电脑上现在一共在做 ' + n + ' 件' + (R.room != null ? '，还能再开 ' + R.room + ' 件' : '') + '（最多 ' + R.max + ' 件，看内存、CPU 和余量增减）。',
+  return zhEn('电脑上现在一共在跑 ' + n + ' 件' + (R.room != null ? '，还能再开 ' + R.room + ' 件' : '') + '（最多 ' + R.max + ' 件，看内存、CPU 和余量增减）。',
     'The PC is running ' + n + ' now' + (R.room != null ? ' and can start ' + R.room + ' more' : '') + ' (up to ' + R.max + ', depending on memory, CPU and quota).');
 }
 function vendorCards() {
@@ -3491,7 +3595,7 @@ function vendorCards() {
     const mine = act.filter(j => j.vendor === v.id);
     return h('div.vcard',
       h('div.vhead', vav(v.id), h('div', { style: { flex: '1', minWidth: '0' } }, h('b', v.name), h('small', ' ' + (v.maker || ''))),
-        mine.length ? chip('在做 ' + mine.length + ' 件', 'info', true) : chip('空闲', 'mute')),
+        mine.length ? chip('在跑 ' + mine.length, 'info', true) : chip('空闲', 'mute')),
       mine.length ? h('div.vnow', mine.slice(0, 4).map(j => h('div', modelName(j.vendor, j.model) + '：' + ((taskById(j.task) || {}).title || '')))) : null,
       quotaRows(v.id),
       h('div.rts', arr(v.routes).map(rid => { const st = routeStatus(v.id, rid, allProj() ? '' : S.proj); return h('button.rt', { type: 'button', title: st.hint, onclick: () => go('models') }, h('i.dot.' + (st.tone === 'mute' ? 'x' : st.tone)), routeName(rid), h('span.muted', st.label)); })));
@@ -3500,8 +3604,8 @@ function vendorCards() {
 // 质量审查写给你的意见：原话，不经别人转述。看不看都不挡进度，所以不算在“等你处理”里，看完可以一次关掉
 const plainMd = s => str(s).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '');
 // 清单里的一句话：写了给 HH 看的那段就用它的头一句；没写的拿交接的头一句顶上（解谜的游戏那里可能写着谜底，不摊出来）
-const sayOf = t => (t.plain ? raw(plainMd(t.plain.head)) : !t.hand ? '' : answersChip(t.proj) ? '写着谜底，点开看。' : raw(plainMd(arr(t.hand.did)[0]).slice(0, 160)));
-const kindChip = t => (k => (k ? chip(k[0], k[1]) : chip(t.st === 'blocked' ? '卡住' : '验收', t.st === 'blocked' ? 'bad' : 'warn')))(t.st === 'review' && KIND[kindOf(t)]);
+const sayOf = t => (stuck(t) ? (t.jobs[t.jobs.length - 1].st === 'lost' ? '派到 GitHub 云端，十分钟了还没开工。点开再派一次，或者换到你的电脑上做。' : '做到一半，三小时没动静了，多半断了。点开再派一次。') : t.plain ? raw(plainMd(t.plain.head)) : !t.hand ? '' : answersChip(t.proj) ? '写着谜底，点开看。' : raw(plainMd(arr(t.hand.did)[0]).slice(0, 160)));
+const kindChip = t => (stuck(t) ? chip(stText(t), 'bad') : (k => (k ? chip(k[0], k[1]) : chip(t.st === 'blocked' ? '卡住' : '验收', t.st === 'blocked' ? 'bad' : 'warn')))(t.st === 'review' && KIND[kindOf(t)]));
 const pileName = l => (n => zhEn(n + '：玩一局，' + l.length + ' 张一起看完', n + ': one playthrough covers these ' + l.length))((projOf(l[0].proj) || {}).name);
 const opinionName = list => { const ids = [...new Set(list.map(lastRole))], n = ids.length === 1 ? roleName(ids[0]) : ''; return n ? zhEn(n + '的意见', tr(n) + ': notes for you') : '给你看的意见'; };
 const opinionNote = () => leadSay('直接写给你的原话。项目负责人同时在照着改，看不看都不挡进度。');
@@ -3522,8 +3626,8 @@ function viewHome() {
   // 全部项目：照执行器记的账（37_usage）；只看一款游戏时，账里不分游戏，把它自己卡上记的加起来
   const all = allProj() && useWeek(), usd = all ? all.usd : wk.concat(jobsIn().filter(j => j.st === 'paused' && str(j.end) >= week0())).reduce((s, x) => s + num(+x.cost || 0), 0);
   const kpis = h('div.kpis',
-    h('button.kpi', { type: 'button', onclick: () => (rev.length > pend.length ? toWait() : go('decisions')) }, h('small', '等你处理'), h('b' + (rev.length + pend.length ? '.bad' : ''), String(rev.length + pend.length)), h('em', pend.length + ' 个决策 · ' + rev.length + ' 张待验收')),
-    h('button.kpi', { type: 'button', onclick: () => { const el = $('#jobs'); if (el) el.scrollIntoView({ behavior: 'smooth' }); } }, h('small', '正在干活'), h('b' + (run.length ? '.info' : ''), String(run.length)), h('em', wait.length ? '另有 ' + wait.length + ' 张在排队' : run.length ? [...new Set(run.map(j => vendorName(j.vendor)))].join('、') : '都空闲')),
+    h('button.kpi', { type: 'button', onclick: () => (rev.length > pend.length ? toWait() : go('decisions')) }, h('small', '等你处理'), h('b' + (rev.length + pend.length ? '.bad' : ''), String(rev.length + pend.length)), h('em', pend.length + ' 个决策 · ' + rev.length + ' 张任务卡')),
+    h('button.kpi', { type: 'button', onclick: () => { const el = $('#jobs'); if (el) el.scrollIntoView({ behavior: 'smooth' }); } }, h('small', '在跑'), h('b' + (run.length ? '.info' : ''), String(run.length)), h('em' + (wait.length ? '.warn' : ''), wait.length ? '另有 ' + wait.length + ' 张在排队' : run.length ? [...new Set(run.map(j => vendorName(j.vendor)))].join('、') : '都空闲')),
     h('button.kpi', { type: 'button', onclick: () => { P.tab.tasks = 'done'; U.tasks.f = 'done'; go('tasks'); } }, h('small', '本周交回'), h('b', String(back)), h('em', wk.length + ' 次运行' + (wk.length - back ? '，' + (wk.length - back) + ' 次失败' : ''))),
     h('button.kpi', { type: 'button', onclick: () => go('usage') }, h('small', '本周花费（折算）'), h('b', usdText(usd)), h('em', all ? raw(tokText(all.tok) + zhEn(' token，看每天的 ›', ' tokens, see each day ›')) : '看每天的 ›')));
 
@@ -3533,7 +3637,7 @@ function viewHome() {
       h('span.code', zhEn(more.length + 1 + '张', more.length + 1 + ' cards')), h('span.main', h('b', pileName([t, ...more])), h('small.say', raw([t, ...more].map(x => x.code + ' ' + x.title).join('；')))), kindChip(t))
       : h('button.row', { type: 'button', onclick: () => openTask(t.id) }, h('span.code', t.code), h('span.main', h('b', t.title), h('small.say', sayOf(t) || (t.st === 'blocked' ? '卡住了，等你回话' : '交回了，等你验收'))), kindChip(t)))));
   const cap = 6, shown = U.home.more ? waitRows : waitRows.slice(0, cap);
-  const recent = jobsIn().filter(j => !ACTIVE.includes(j.st)).slice(0, U.home.done ? 20 : 6);
+  const recent = jobsIn().filter(j => !ACTIVE.includes(j.st) && j.st !== 'lost').slice(0, U.home.done ? 20 : 6);
   const p = allProj() ? null : projOf(S.proj), ms = stageOf(p), gates = ms ? objs(ms.gates) : [], openG = gates.filter(g => g.st !== 'pass');
   return h('div.page',
     p ? S.projects.length > 1 ? h('section.card.pjhead', h('span.pjm', raw(p.mark)), h('div.t', h('h2', p.name), h('p', raw(tr(p.sub || p.kind || '')))),
@@ -3542,9 +3646,9 @@ function viewHome() {
     kpis,
     h('div.grid2',
       h('div.stack',
-        h('section#jobs.card', sec('正在干活', run.length || null, [PHONE ? null : h('a.more', { href: liveUrl(), target: '_blank', rel: 'noopener' }, '实时画面 ›'), h('a.more' + (PHONE ? '' : '.nx'), { href: '#models' }, '各家状态 ›')]), roomLine() ? h('p.small.tx2', roomLine()) : null, run.length ? h('div', run.map(j => jobRow(j))) : h('div.empty', wait.length ? '现在没有在做的，下面几张在排队。' : '现在没有模型在干活。上面写一句话就能派。'),
-          wait.length ? [h('h4.subh', '在排队', h('span.muted', String(wait.length))), h('div', wait.map(j => jobRow(j)))] : null),
-        h('section.card', sec('等你处理', pend.length + rev.length || null, rev.length > 1 ? btn('一张张看', () => openTask(rev[0].id), 'sm', { style: { marginLeft: 'auto' } }) : null), waitRows.length ? h('div.rows', shown) : h('div.empty', '现在没有等你的事。'),
+        h('section#jobs.card', sec('在跑', run.length || null, [PHONE ? null : h('a.more', { href: liveUrl(), target: '_blank', rel: 'noopener' }, '实时画面 ›'), h('a.more' + (PHONE ? '' : '.nx'), { href: '#models' }, '各家状态 ›')], '.b'), roomLine() ? h('p.small.tx2', roomLine()) : null, run.length ? h('div', run.map(j => jobRow(j))) : h('div.empty', wait.length ? '现在没有在跑的，下面几张在排队。' : '现在没有模型在干活。上面写一句话就能派。'),
+          wait.length ? [h('h4.subh', '排队', h('span.n.y', String(wait.length))), h('div', wait.map(j => jobRow(j)))] : null),
+        h('section.card', sec('等你处理', pend.length + rev.length || null, rev.length > 1 ? btn('一张张看', () => openTask(rev[0].id), 'sm', { style: { marginLeft: 'auto' } }) : null, ''), waitRows.length ? h('div.rows', shown) : h('div.empty', '现在没有等你的事。'),
           waitRows.length > cap ? btn(U.home.more ? '收起' : '其余 ' + (waitRows.length - cap) + ' 件', () => { U.home.more = !U.home.more; paint(); }, 'ghost sm') : null,
           led ? h('button.linkish', { type: 'button', onclick: () => go('tasks') }, leadSay('另有 ' + led + ' 张交回了，项目负责人先核对 ›')) : null),
         opinionCard(ts),
@@ -3606,19 +3710,21 @@ const seeBtns = t => t.prs.flatMap(pr => prBtns(t, pr, kindOf(t) === '看一眼'
 
 // ---------- 31_tasks ----------
 // 任务：一张清单，等你的在最上面。点开一张卡：看交接、PR、每次运行，派给某一家模型，验收或退回
-const TF = [['open', '开着的'], ['wait', '等你'], ['doing', '进行中'], ['todo', '待派活'], ['backlog', '稍后'], ['done', '已完成'], ['parked', '暂停']];
-function tfilter(k) {
-  return { open: t => t.st !== 'done' && t.st !== 'parked', wait: waitsHH, doing: t => t.st === 'doing', todo: t => t.st === 'todo', backlog: t => t.st === 'backlog', done: t => t.st === 'done', parked: t => t.st === 'parked' }[k] || (() => true);
-}
+const TF = [['open', '开着的'], ['wait', '等你', ''], ['doing', '在跑', '.b'], ['queue', '排队', '.y'], ['todo', '待派活'], ['backlog', '稍后'], ['done', '已完成'], ['parked', '暂停']];   // 第三样是数目的颜色，和左栏的标记一样
+// 一张卡归哪一类，只归一类：分组和上面的筛选都照它。从上往下，头一个对得上的算数
+const LANE = [['wait', waitsHH], ['held', atHH], ['note', isOpinion], ['lead', withLead], ['doing', onRun], ['queue', onQueue], ['mine', t => t.st === 'doing'], ['todo', t => t.st === 'todo'], ['backlog', t => t.st === 'backlog']];
+const laneOf = t => (t.st === 'done' || t.st === 'parked' ? t.st : (LANE.find(([, is]) => is(t)) || [''])[0]);
+const tfilter = k => (k === 'open' ? t => t.st !== 'done' && t.st !== 'parked' : t => laneOf(t) === k);
+const lineUp = ts => inLine(ts.map(t => t.jobs.find(j => j.st === 'queued'))).map(j => taskById(j.task));   // 排队的，照执行器排的先后
 function trow(t, acts) {
-  const waits = t.st === 'review' ? [] : blockedBy(t).map(b => b.code), aj = t.jobs.find(j => ACTIVE.includes(j.st)), say = t.plain || t.st === 'review' || t.st === 'blocked' ? sayOf(t) : '';
-  const sub = [t.code, sentTo(t) ? '' : stText(t), t.legacy ? '原 ' + t.legacy : '', t.up && taskById(t.up) ? zhEn(taskById(t.up).code + ' 的子卡', 'sub-card of ' + taskById(t.up).code) : '', aj && aj.st === 'queued' ? waitOf(aj).why : waits.length ? '等 ' + waits.join('、') : '', t.ap ? '待批 ' + t.ap : ''].filter(Boolean);
+  const waits = t.st === 'review' ? [] : blockedBy(t).map(b => b.code), aj = t.jobs.find(j => ACTIVE.includes(j.st)), say = t.plain || t.st === 'review' || t.st === 'blocked' || stuck(t) ? sayOf(t) : '';
+  const sub = [t.code, aj ? '' : stText(t), t.legacy ? '原 ' + t.legacy : '', t.up && taskById(t.up) ? zhEn(taskById(t.up).code + ' 的子卡', 'sub-card of ' + taskById(t.up).code) : '', aj && aj.st === 'queued' ? waitOf(aj).why : waits.length ? '等 ' + waits.join('、') : '', t.ap ? '待批 ' + t.ap : ''].filter(Boolean);
   const row = h('div.trow' + (t.st === 'parked' || t.st === 'done' ? '.dim' : '') + (U.open === 'task:' + t.id ? '.sel' : ''), {
     role: 'button', tabindex: '0', data: { id: t.id },
     onclick: e => { if (!e.target.closest('button,a')) openTask(t.id); },
     onkeydown: e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openTask(t.id); } },
   },
-    aj ? vav(aj.vendor, 1) : h('span', { style: { width: '22px', display: 'grid', placeItems: 'center', flex: 'none' } }, h('i.dot.' + ({ review: 'warn', blocked: 'bad', doing: 'info', done: t.drop ? 'x' : 'ok' }[t.st] || 'x'))),
+    aj ? vav(aj.vendor, 1) : h('span', { style: { width: '22px', display: 'grid', placeItems: 'center', flex: 'none' } }, h('i.dot.' + (stuck(t) ? 'bad' : { review: 'warn', blocked: 'bad', doing: 'info', done: t.drop ? 'x' : 'ok' }[t.st] || 'x'))),
     h('span.tt', h('b', t.title), say ? h('span.say', say) : null, h('small', sub.map(x => h('span', x)))),
     h('span.side', pchip(t.proj), aj ? (c => (c.classList.add('run'), c))(chip((JST[aj.st] || [''])[0] + ' · ' + modelName(aj.vendor, aj.model), JST[aj.st] ? JST[aj.st][1] : 'mute', aj.st === 'running')) : rchip(holder(t), t.withYou), acts || null));
   return row;
@@ -3630,31 +3736,32 @@ function viewTasks() {
   const cnt = k => base.filter(hit).filter(tfilter(k)).length;
   const bar = h('div.tbar',
     h('input#tq.inp', { type: 'search', placeholder: '搜标题或编号', value: U.tasks.q, oninput: e => { U.tasks.q = e.target.value; paint(); } }),
-    h('div.filt', TF.map(([k, label]) => h('button', { type: 'button', 'aria-pressed': String(f === k), onclick: () => { U.tasks.f = k; paint(); } }, label, h('span.c', String(cnt(k)))))));
+    h('div.filt', TF.map(([k, label, tone]) => h('button', { type: 'button', 'aria-pressed': String(f === k), onclick: () => { U.tasks.f = k; paint(); } }, label, (n => h(tone != null && n ? 'span.n' + tone : 'span.c', String(n)))(cnt(k))))));
   const acts = t => {
     if (withLead(t)) return btn('看看', () => openTask(t.id), 'sm');
     if (isOpinion(t)) return h('span', { style: { display: 'flex', gap: '6px' } }, btn('看过了', () => readOpinions([t]), 'sm ok'), btn('看看', () => openTask(t.id), 'sm'));
     if (t.st === 'review') return h('span', { style: { display: 'flex', gap: '6px' } }, btn('通过', () => acceptTask(t.id), 'sm ok'), btn('看看', () => openTask(t.id), 'sm'));
-    if (t.st === 'todo' && !t.jobs.some(j => ACTIVE.includes(j.st))) return btn([icon('send'), '派活'], () => openTask(t.id, { focusRun: true }), 'sm');
+    if (stuck(t) || laneOf(t) === 'todo') return btn([icon('send'), stuck(t) ? '再派一次' : '派活'], () => openTask(t.id, { focusRun: true }), 'sm');
     return null;
   };
-  const group = (title, l, sub, rows) => (l.length ? h('section.tsec', h('header', h('h3', title), h('span.cnt', String(l.length)), sub ? h('span.sub', sub) : null), h('div.tlist', rows ? rows(l) : l.map(t => trow(t, acts(t))))) : null);
+  const group = (title, l, sub, rows, tone) => (l.length ? h('section.tsec', h('header', h('h3', title), h(tone != null ? 'span.n' + tone : 'span.cnt', String(l.length)), sub ? h('span.sub', sub) : null), h('div.tlist', rows ? rows(l) : l.map(t => trow(t, acts(t))))) : null);
   // 等你的，照要你做什么分开；玩同一版就能看完的归成一堆（10_store 的 piles）：打一局，一起通过
   const heap = l => piles(l).map(p => [p.length > 1 ? h('div.pile#pile-' + p[0].id, h('b', pileName(p)), btn([icon('play'), '试玩'], () => playBuild(p[0].proj, buildOf(p[0])), 'sm'),
     p.some(t => mergeable(t).length) ? null : btn('都通过', () => acceptPile(p), 'sm ok')) : null, p.map(t => trow(t, acts(t)))]);
-  const mine = list.filter(atHH), of = k => mine.filter(t => t.st === 'review' && kindOf(t) === k);
-  const waits = [group('卡住了', mine.filter(t => t.st === 'blocked'), '等你回话、批准，或者运行失败', heap), group('等你拍板', of('拍板'), '等你一句话才能往下走', heap), group('等你试玩', of('试玩'), '打开玩一局，再点通过或退回', heap),
-    group('看一眼就行', of('看一眼'), '看过点通过', heap), group('等你验收', of(''), '模型交回了，看过点通过或退回', heap), group('不用你做什么', of('不用管'), '点通过就关掉', heap)];
+  const G = k => list.filter(t => laneOf(t) === k), mine = G('wait'), of = k => mine.filter(t => t.st === 'review' && kindOf(t) === k);
+  const ask = (title, l, sub) => group(title, l, sub, heap, '');   // 这几组加起来，就是“等你”的那个数
+  const waits = [ask('卡住了', mine.filter(t => t.st !== 'review'), '等你回话，或者没做成要再派一次'), ask('等你拍板', of('拍板'), '等你一句话才能往下走'), ask('等你试玩', of('试玩'), '打开玩一局，再点通过或退回'),
+    ask('看一眼就行', of('看一眼'), '看过点通过'), ask('等你验收', of(''), '模型交回了，看过点通过或退回'), ask('不用你做什么', of('不用管'), '点通过就关掉')];
   let body;
   if (f === 'wait') body = waits;
   else if (f === 'open') {
     const nowStage = t => { const st = stageOf(projOf(t.proj)); return !st || !t.ms || t.ms === st.id; };
-    body = [...waits, group(opinionName(list.filter(isOpinion)), list.filter(isOpinion).sort(newest), opinionNote()),
-      group(leadSay('等项目负责人核对'), list.filter(withLead), '先由它核对、合并，要你看的它会放到上面来'),
-      group('进行中', list.filter(t => t.st === 'doing' || sentTo(t))), group('待派活', list.filter(t => t.st === 'todo' && !sentTo(t)), '点“派活”选一家模型'),
-      group('稍后', list.filter(t => t.st === 'backlog' && nowStage(t)), '当前阶段的'), group('后面的阶段', list.filter(t => t.st === 'backlog' && !nowStage(t)))];
+    body = [...waits, group('等一个决定', G('held'), '在“决策”页里定了，它就接着走'), group(opinionName(G('note')), G('note').sort(newest), opinionNote()),
+      group(leadSay('等项目负责人核对'), G('lead'), '先由它核对、合并，要你看的它会放到上面来'),
+      group('在跑', G('doing'), '', null, '.b'), group('排队', lineUp(G('queue')), '不用管，轮到了自动开工', null, '.y'), group('你自己在做', G('mine')),
+      group('待派活', G('todo'), '点“派活”选一家模型'), group('稍后', G('backlog').filter(nowStage), '当前阶段的'), group('后面的阶段', G('backlog').filter(t => !nowStage(t)))];
   } else {
-    const l = f === 'done' ? list.sort((a, b) => (b.ua > a.ua ? 1 : -1)) : list;
+    const l = f === 'done' ? list.sort((a, b) => (b.ua > a.ua ? 1 : -1)) : f === 'queue' ? lineUp(list) : list;
     body = [l.length ? h('div.tlist', l.slice(0, 200).map(t => trow(t, acts(t)))) : h('div.empty', '没有。')];
   }
   return h('div.page', bar, body.filter(Boolean).length ? body : h('div.empty', '没有符合的任务卡。'));
@@ -3683,7 +3790,7 @@ function openTask(id, preset) {
   if (!isNew && !(U.full[t0.proj] && U.full[t0.proj][t0.no])) loadIssueFull(t0);
   const f = { proj: t0.proj, title: str(t0.title), role: t0.role || '', dept: t0.dept, pri: String(num(t0.pri)), why: str(t0.why), dod: arr(t0.dod).join('\n'), say: '' };
   // 派给谁：默认用这张卡上次派活的设置，其次是岗位的，再次是你上次选的
-  const d0 = (!isNew && pickAgain(t0, t0.st === 'review' || t0.st === 'blocked')) || (roleOf(t0.role) && roleOf(t0.role).vendor !== 'other' ? pickOfRole(roleOf(t0.role)) : null);
+  const d0 = (!isNew && pickAgain(t0, t0.st === 'review' || t0.st === 'blocked')) || (roleOf(t0.role) && roleOf(t0.role).vendor !== 'other' ? pickOfRole(roleOf(t0.role), t0.proj) : null);
   const pk = { vendor: '', model: '', effort: '', route: '', pin: d0 ? !!d0.pin : !!P.last.pin, role: (d0 && d0.role) || t0.role }, more = extraOf(d0);   // more：会改哪些文件、要等哪几张卡，换一家做也还是这些
   if (d0 && vendorOf(d0.vendor)) { pk.vendor = d0.vendor; pk.model = d0.model; pk.route = d0.route; pk.effort = d0.effort; if (pk.vendor !== 'auto' && !modelOf(pk.vendor, pk.model)) setVendor(pk, pk.vendor); }
   else setVendor(pk, cmpWant(), true);
@@ -3721,7 +3828,7 @@ function openTask(id, preset) {
   openSheet(() => {
     const t = isNew ? t0 : taskById(id) || t0, r = roleOf(t.role), hr = isNew ? null : roleOf(holder(t)), blk = isNew || t.st === 'review' ? [] : blockedBy(t);
     const roleOpts = [['', '不指定']].concat(S.roles.filter(x => !x.off || x.id === t.role).map(x => [x.id, x.name]), [['you', '你自己']]);
-    const aj = isNew ? null : t.jobs.find(j => ACTIVE.includes(j.st)), rev = t.st === 'review' || t.st === 'blocked', live = !isNew && t.st !== 'done', dir = live && !!directOf(t.proj), canRun = live && !dir;   // dir：发给工作室的，由 Claude 接，不用挑模型
+    const aj = isNew ? null : t.jobs.find(j => ACTIVE.includes(j.st)), rev = t.st === 'review' || t.st === 'blocked', live = !isNew && t.st !== 'done', boss = live && !toLead(t) && isBoss(r, t.proj) && !aj, dir = live && (toLead(t) || boss), canRun = live && !dir;   // dir：发给项目对话里的 Claude 的，不用挑模型；boss：岗位写着 CEO、还没派过去
     const pause = () => btn(t.st === 'parked' ? '恢复' : zhEn('暂停', 'Pause'), () => { closeSheet(true); pauseTask(id); }, 'ghost sm');
     const pick = canRun ? [runPicker(pk, t.proj),
       Array.isArray(more.files) || arr(more.after).length || more.trial ? h('p.small.tx2', Array.isArray(more.files) ? [more.files.length ? '只改：' : '不改现有的文件。', raw(more.files.join('、')), more.files.length ? '。' : ''] : null, arr(more.after).length ? ['先等：', raw(more.after.map(x => (/#/.test(x) ? x : '#' + x)).join('、')), '。'] : null, more.trial ? '试验，做完不合并。' : null) : null] : null;
@@ -3736,17 +3843,17 @@ function openTask(id, preset) {
     const body = h('div.body',
       isNew ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name])))
         : h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-          chip(stText(t), t.st === 'review' ? 'warn' : t.st === 'doing' ? 'info' : t.st === 'done' && !t.drop ? 'ok' : t.st === 'blocked' ? 'bad' : 'mute'), pchip(t.proj),
+          chip(stText(t), stTone(t)), pchip(t.proj),
           t.legacy ? chip('原 ' + t.legacy, 'mute') : null, t.ap ? chip('待批 ' + t.ap, 'bad') : null, r ? rchip(r.id) : null,
           h('a.linkish', { href: t.url, target: '_blank', rel: 'noopener', style: { marginLeft: 'auto' } }, '在 GitHub 打开 ›')),
-      aj ? h('div.card.flat', { style: { padding: '4px 8px' } }, jobRow(aj)) : null,
+      aj ? h('div.card.flat', { style: { padding: '4px 8px' } }, jobRow(aj)) : stuck(t) ? h('div.hint.warn', sayOf(t)) : null,
       t.plain ? plainBlock(t) : rev ? [h('div.hint', '这张卡没有写给你看的说明，下面是执行者之间交接的原话。看不明白就退回，让它补一段。'), hand] : null,
       canRun && !rev ? h('div.sblock' + (preset && preset.focusRun ? '.focus' : ''), h('h4', aj ? '再派一次（换一家或换个模型）' : '派给哪一家模型'), pick) : null,
       rev && noLead(t) ? h('div.hint.warn', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, h('span', { style: { flex: 1 } }, leadSay('这款游戏没有项目负责人，你留的这句还没人接着办：'), raw(firstLine(t.left).slice(0, 80) + (t.left.length > 80 ? '…' : ''))), btn('另开一张卡去改', () => { closeSheet(true); followUp(t, t.left); }, 'sm')) : null,
       fld(isNew ? '备注' : rev || dir ? '你的话' : '写给执行者的话', farea(f, 'say', 2, isNew || isOpinion(t) ? '可不写' : dir && !rev ? '要补一句的写在这里，发过去 Claude 就看得到' : rev ? '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做' : '这次要它注意什么（会写在派活评论里）')),
       blk.length ? h('div.hint.warn', '在等：' + blk.map(b => b.code + ' ' + b.title).join('；')) : null,
       !isNew && arr(t.subs).length ? h('div.sblock', h('h4', '子卡'), h('div.rows', arr(t.subs).map(taskById).filter(Boolean).map(x => h('button.row', { type: 'button', onclick: () => openTask(x.id) },
-        h('span.code', x.code), h('span.main', h('b', x.title)), rchip(x.role), chip(x.drop ? '不做了' : ST[x.st], x.drop ? 'mute' : x.st === 'done' ? 'ok' : 'warn'))))) : null,
+        h('span.code', x.code), h('span.main', h('b', x.title)), rchip(x.role), chip(stText(x), stTone(x)))))) : null,
       t.plain ? fold(id, '细节：交接原文、PR、运行记录', [hand, rest]) : [rev ? null : hand, rest],
       canRun && rev ? fold(id, t.st === 'blocked' ? '回话后交给谁接着做' : '退回后交给谁接着改', pick) : null,
       !isNew && tidy(t.body) ? fold(id, ['这张卡要做什么', answersChip(t.proj)], h('div.doc', mdBlocks(tidy(t.body), docLinks(t))), live && !rev && !answersChip(t.proj)) : null,
@@ -3760,7 +3867,7 @@ function openTask(id, preset) {
       : h('footer',
         isOpinion(t) ? btn('看过了', () => done(say => readOpinions([t], say)), 'ok') : rev ? btn(mergeable(t).length ? '验收通过并合并' : '验收通过', () => done(say => acceptTask(id, say)), 'ok') : null,
         rev ? btn(t.st === 'blocked' ? '回话并重派' : '退回重做', () => { if (!f.say.trim()) return toast('先在“你的话”里写原因。', 1); done(say => { t.disp = repick(); rejectTask(id, say); }); }) : null,
-        canRun && !rev ? btn([icon('send'), aj ? '再派一次' : '派出去'], go2, 'pri') : dir && !rev ? btn([icon('send'), '发过去'], () => (f.say.trim() ? save() : toast('先在“你的话”里写。', 1)), 'pri') : null,
+        canRun && !rev ? btn([icon('send'), aj || stuck(t) ? '再派一次' : '派出去'], go2, 'pri') : boss && !rev ? btn([icon('send'), leadSay('派给项目负责人')], () => { const say = f.say.trim(); closeSheet(true); dispatchTask(id, say); }, 'pri') : dir && !rev ? btn([icon('send'), '发过去'], () => (f.say.trim() ? save() : toast('先在“你的话”里写。', 1)), 'pri') : null,
         mgr ? btn('交给' + mgr.name + '拆卡', () => { const say = f.say.trim(); closeSheet(true); handToMgr(id, say); }) : null,
         rev ? btn('只留话', () => (f.say.trim() ? done(save) : toast('先在“你的话”里写。', 1)), 'ghost', { title: '写在卡上，先不通过也不退回' }) : btn('保存改动', save, 'ghost'), h('span.sp'),
         turn.length > 1 ? h('span.turn', step('‹', turn[at - 1], '上一张'), h('span', at + 1 + ' / ' + turn.length), step('›', turn[at + 1], '下一张')) : null,
@@ -3862,15 +3969,16 @@ const crew = list => named(working(list).sort((a, b) => (str(a.at) > str(b.at) ?
 function orgChart(live) {
   // 直接向你汇报、手下没人的岗位（质量审查）单独一支，别的都在各款游戏的项目负责人下面
   const side = S.roles.filter(r => bossId(r) === 'you' && !isMgr(r.id) && !r.off), sideIds = side.map(r => r.id), mgr = topMgr(), C = chiefOf();
+  const none = () => h('p.small.muted', '现在没有在跑的'), chips = x => (x.you || x.run || x.q ? h('span.cs', tallyChips(x)) : '');
   const ofProj = p => {
-    const mine = live.filter(j => j.proj === p.id && !sideIds.includes(roleIdOf(j))), url = leadOf(p.id), back = S.tasks.filter(t => t.proj === p.id && withLead(t)), last = S.tasks.filter(t => t.proj === p.id && t.disp && str(t.disp.by || 'you') !== 'you').map(t => str(t.disp.at)).sort().pop();
-    return h('div.ocol', nodeOf('.lead', h('span.pjm', raw(p.mark)), p.name, [h('span.tx2', directOf(p.id) ? '改平台、问事情' : mgr ? mgr.name : '项目负责人'), url ? 'Claude，在项目聊天里' : '没有常驻的，你直接派活，或把大活交给它拆', last ? '最近派活：' + ago(last) : '', back.length ? h('span.wait', '等它核对：' + back.map(t => t.code).join('、')) : ''], url),
-      h('div.ocl', mine.length ? crew(mine).map(x => cloneNode(x)) : h('p.small.muted', '现在没有在做的')));
+    const all = live.filter(j => j.proj === p.id), mine = all.filter(j => !sideIds.includes(roleIdOf(j))), url = leadOf(p.id), back = S.tasks.filter(t => t.proj === p.id && withLead(t)), last = S.tasks.filter(t => t.proj === p.id && t.disp && str(t.disp.by || 'you') !== 'you').map(t => str(t.disp.at)).sort().pop();
+    return h('div.ocol', nodeOf('.lead', h('span.pjm', raw(p.mark)), p.name, [h('span.tx2', directOf(p.id) ? '改平台、问事情' : mgr ? mgr.name : '项目负责人'), url ? 'Claude，在项目聊天里' : '没有常驻的，你直接派活，或把大活交给它拆', last ? '最近派活：' + ago(last) : '', back.length ? h('span.wait', '等它核对：' + back.map(t => t.code).join('、')) : '', chips(tally(p.id)), all.length > mine.length ? zhEn('其中 ' + (all.length - mine.length) + ' 件在“' + side.map(r => r.name).join('、') + '”那一列', all.length - mine.length + ' of these are under ' + side.map(r => tr(r.name)).join(', ')) : ''], url),
+      h('div.ocl', mine.length ? crew(mine).map(x => cloneNode(x)) : none()));
   };
   const games = h('div.ocols', S.projects.map(ofProj));
   return h('div.ochart', nodeOf('.you', h('span.av', { style: { background: 'var(--acc)' } }, 'HH'), '你', ['创意方向、优先级、预算和审批']),
     h('div.obr' + (side.length ? '' : '.one'), h('div.ocol', C.name ? nodeOf('.chief', h('span.av.claude', first(C.name)), C.name, [C.job], claudeUrl(C.url)) : null, games),
-      side.map(r => { const mine = live.filter(j => roleIdOf(j) === r.id); return h('div.ocol', nodeOf('.lead', h('span.av', { style: { background: 'var(--tx2)', color: 'var(--panel)' } }, first(r.name)), r.name, ['直接向你汇报，不经负责人', (n => (n ? h('span.wait', n + ' 份意见你还没看') : ''))(S.tasks.filter(t => isOpinion(t) && lastRole(t) === r.id).length)]), h('div.ocl', mine.length ? crew(mine).map(x => cloneNode(x, true)) : h('p.small.muted', '现在没有在做的'))); })));
+      side.map(r => { const mine = live.filter(j => roleIdOf(j) === r.id); return h('div.ocol', nodeOf('.lead', h('span.av', { style: { background: 'var(--tx2)', color: 'var(--panel)' } }, first(r.name)), r.name, ['直接向你汇报，不经负责人', (n => (n ? h('span.wait', n + ' 份意见你还没看') : ''))(S.tasks.filter(t => isOpinion(t) && lastRole(t) === r.id).length), chips({ run: working(mine).length, q: waiting(mine).length })]), h('div.ocl', mine.length ? crew(mine).map(x => cloneNode(x, true)) : none())); })));
 }
 // 岗位表的一行：负责什么、用哪几家、现在几个在做
 function roleRow(r, live) {
@@ -3879,7 +3987,7 @@ function roleRow(r, live) {
   return h('div.row.rrow' + (r.off ? '.off' : ''),
     h('span.main', h('b', r.name, r.off ? [' ', chip('停用', 'mute')] : null, r.writes && !r.writes.length ? [' ', chip('只看不改', 'mute')] : null, gone ? [' ', chip('模型选不到了', 'warn')] : nw ? [' ', chip('有新版 ' + nw.name, 'info')] : null),
       h('small', r.job), h('small.lanes', r.lanes.length ? r.lanes.map(l => h('span', vdot(l.vendor), modelName(l.vendor, l.model), l.effort ? '，思考' + effortName(l.effort) : null)) : r.model || '手动')),
-    h('span.side', run ? chip('在做 ' + run, 'info', true) : null, q ? chip('排队 ' + q, 'warn') : null, r.week ? h('span.small.muted', '本周做了 ' + r.week + ' 件') : null,
+    h('span.side', run ? chip('在跑 ' + run, 'info', true) : null, q ? chip('排队 ' + q, 'warn') : null, r.week ? h('span.small.muted', '本周做了 ' + r.week + ' 件') : null,
       r.off ? null : btn([icon('send'), '派活'], () => { if (directOf(S.proj)) setProj('all'); go('home', '', () => { setRole(cmpState(), r.id); paint(); const ta = $('#cmp-text'); if (ta) ta.focus(); }); }, 'sm'), btn('改', () => openRole(r.id), 'sm ghost', { 'aria-label': '改岗位：' + r.name })));
 }
 function viewTeam() {
@@ -4023,7 +4131,7 @@ function howTo() {
       '任务多就多开几件同时做：不同的项目互不相干；同一个项目里会改到同样文件的、写明要等别的卡的，一件一件来。排队的卡写着在等什么；你觉得不用等，点“不等了”。',
       '“GitHub 云端”：电脑关着也能跑，看过程点“GitHub 实时日志”。“你的电脑”：用你电脑上登录的订阅，在“实时画面”里实时看，Claude 的活在 Claude 应用里也能看。“Claude 云端会话”：在 Claude 应用里实时看它想什么，还能插话（试验）。',
       '已有的任务卡：点开，在“派给哪一家模型”里选好，点“派出去”。'])),
-    h('div', h('b', '看进度'), ul(['工作台的“正在干活”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。', '点“看过程”看最近几步。想实时看它想什么、说什么、做什么，点那件活上“在 Claude 应用里看”这类按钮；在家里电脑上还有“实时画面”，几件活并排着看。'])),
+    h('div', h('b', '看进度'), ul(['工作台的“在跑”列出每家模型在做哪张卡、做到第几步、当前在做什么，约 20 秒更新一次。', '点“看过程”看最近几步。想实时看它想什么、说什么、做什么，点那件活上“在 Claude 应用里看”这类按钮；在家里电脑上还有“实时画面”，几件活并排着看。'])),
     h('div', h('b', '装到手机上'), ul(['iPhone：用 Safari 打开网页版，点分享按钮（方框加向上的箭头），选“添加到主屏幕”，再点“添加”。安卓：用 Chrome 打开，在菜单里选“添加到主屏幕”或“安装应用”。',
       '装好的应用和浏览器各存各的：第一次打开要在应用里连接一次 GitHub，每台设备各建一把令牌。',
       '应用里没有浏览器的刷新按钮，要重读就点右上角的刷新。'])),
@@ -4415,10 +4523,10 @@ function viewUsage() {
 // ---------- 90_main ----------
 // 页面清单、左栏和手机底栏的导航、重画、启动
 const VIEWS = {
-  home: { label: '工作台', icon: 'home', render: viewHome, sub: () => '写一句话派活；谁在干活、做到哪；哪些事等你', badge: () => activeJobs().length, badgeTone: 'b' },
+  home: { label: '工作台', icon: 'home', render: viewHome, sub: () => '写一句话派活；谁在干活、做到哪；哪些事等你', badge: () => Object.assign(tally(S.proj), { you: 0 }) },   // 等你的那几件标在下面两页上，不在这里重复
   tasks: { label: '任务', icon: 'board', render: viewTasks, sub: () => '全部任务卡。等你验收的在最上面',
-    tool: () => btn([icon('plus'), '新任务卡'], () => openTask(null), 'sm'), badge: () => S.tasks.filter(t => inProj(t) && waitsHH(t)).length },
-  decisions: { label: '决策', icon: 'decisions', render: viewDecisions, sub: () => '要你定的事，和花钱、对外、改方向、不可逆的待批事项', badge: () => S.decisions.filter(d => inProj(d) && waitsYou(d)).length },
+    tool: () => btn([icon('plus'), '新任务卡'], () => openTask(null), 'sm'), badge: () => ({ you: S.tasks.filter(t => inProj(t) && waitsHH(t)).length }) },
+  decisions: { label: '决策', icon: 'decisions', render: viewDecisions, sub: () => '要你定的事，和花钱、对外、改方向、不可逆的待批事项', badge: () => ({ you: S.decisions.filter(d => inProj(d) && waitsYou(d)).length }) },
   runs: { get label() { return zhEn('试玩', 'Playtests'); }, icon: 'play', render: viewRuns, sub: () => '每一局试玩自动记下来的过程：每一步操作、停顿、帧时间',
     tool: () => { const p = allProj() ? null : libProj(); return p && p.play && token() ? btn([icon('play'), '试玩主分支'], () => playBuild(p.id, ''), 'sm') : null; } },
   library: { label: '资料', icon: 'book', render: viewLibrary, sub: () => '设计文档、试玩记录、交接、风险、决策记录：仓库里的文档都在这里看' },
@@ -4432,14 +4540,12 @@ const TABBAR = ['home', 'tasks', 'decisions', 'library', 'settings'];   // 手�
 let navWired = false;
 function buildNav() {   // 换语言时会再叫一次，所以先清空；点击事件只挂一回
   const nav = $('#nav'), bar = $('#tabbar'), m = $('#menu');
-  nav.replaceChildren(); bar.replaceChildren(); m.replaceChildren(icon('menu'));
+  nav.replaceChildren(); bar.replaceChildren(); m.replaceChildren(icon('menu')); $('#sideoff').replaceChildren(icon('x'));
   nav.append(h('div.navh#navproj'));
-  for (const k in VIEWS) { if (k === SHOP[0]) nav.append(h('div.navh', '整个工作室')); nav.append(h('a', { data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label))); }
-  for (const k of TABBAR) bar.append(h('a', { data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label)));
-  if (navWired) return;
+  for (const k in VIEWS) { if (k === SHOP[0]) nav.append(h('div.navh', '整个工作室')); nav.append(h('a', { data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label), h('span.ns'))); }
+  for (const k of TABBAR) bar.append(h('a', { data: { v: k } }, icon(VIEWS[k].icon), h('span', VIEWS[k].label), h('span.ns')));
+  if (!navWired) sideWire();
   navWired = true;
-  m.addEventListener('click', () => $('#app').classList.toggle('menu-open'));
-  for (const el of [nav, $('#projsel')]) el.addEventListener('click', () => $('#app').classList.remove('menu-open'));
 }
 function paintNav() {
   { const p = allProj() ? null : projOf(S.proj); $('#navproj').textContent = tr(p ? p.name : '全部项目'); }
@@ -4447,9 +4553,7 @@ function paintNav() {
     const k = el.dataset.v, v = VIEWS[k]; if (!v) continue;
     el.setAttribute('href', hashOf(k));
     if (k === U.view) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
-    const n = v.badge ? v.badge() : 0;
-    let b = el.querySelector('.n');
-    if (n) { if (!b) { b = h('span.n' + (v.badgeTone ? '.' + v.badgeTone : '')); el.append(b); } b.textContent = String(n); } else if (b) b.remove();
+    marks(el.querySelector('.ns'), v.badge ? v.badge() : {});
   }
 }
 function paintBanner() {
@@ -4466,7 +4570,7 @@ function paintBanner() {
   el.replaceChildren(h('span', msg[1]), msg[2], btn(icon('x'), () => { U.bannerOff = true; el.hidden = true; }, 'sm ghost', { 'aria-label': '收起这条说明' }));
 }
 
-let lastView = '';
+let lastView = '', lastAt = '', stillT = 0;
 function render() {
   paintBanner(); paintNav(); paintProjSel(); paintFoot(); paintQuick();
   const v = VIEWS[U.view], view = $('#view'), p = allProj() || SHOP.includes(U.view) || S.projects.length < 2 ? null : projOf(S.proj);
@@ -4482,8 +4586,10 @@ function render() {
   let out;
   try { out = v.render(); }
   catch (e) { console.error(e); out = h('div.card', h('h3', '这一页没画出来'), h('p.tx2', { style: { margin: '6px 0' } }, '把下面这行原样告诉 Claude：'), h('pre.mono', U.view + ' · ' + String((e && e.message) || e))); }
+  view.classList.add('still'); clearTimeout(stillT); stillT = setTimeout(() => view.classList.remove('still'), 160);   // 换上来的是新零件：这一下不渐变
   view.replaceChildren(); add(view, Array.isArray(out) ? out : [out]);
   view.scrollTop = same && !U.resetScroll ? top : 0; U.resetScroll = false;
+  { const at = [S.proj, U.view, U.lib.path, U.runs.id].join('/'); if (lastAt && at !== lastAt) move(view.firstElementChild, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 220); lastAt = at; }   // 换了一页才动，后台重画不动
   sheetSync(); draftSave();
   lastView = U.view;
   if (keep) {
@@ -4512,7 +4618,7 @@ function route() {
   if (U.view === 'runs' && U.runs.id !== rest) { U.runs.id = rest; U.resetScroll = true; }   // #runs/<编号> 是点开的那一局
   fixHash();
   if (U.sheet) closeSheet(true);
-  $('#app').classList.remove('menu-open');
+  sideSet(false);
   paint();
   const then = U.then; U.then = null; if (then) then();
   openAsk();
@@ -4520,16 +4626,17 @@ function route() {
 // 地址写成标准的样子，不多出一步“后退”
 function fixHash() { const r = U.view === 'library' ? libEnc(U.lib.path) : U.view === 'runs' ? encodeURIComponent(U.runs.id) : '', want = hashOf(U.view, r); if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want); }
 window.addEventListener('hashchange', route);
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; if ($('#playwrap')) { if ($('#playwrap.isdoc')) closePlay(); } else if ($('#palwrap')) closePalette(); else if (U.sheet) closeSheet(); else $('#app').classList.remove('menu-open'); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; if ($('#playwrap')) { if ($('#playwrap.isdoc')) closePlay(); } else if ($('#palwrap')) closePalette(); else if (U.sheet) closeSheet(); else sideSet(false); });
+document.addEventListener('touchstart', () => {}, { passive: true });   // iPhone 上要有这一句，按下去的样子（:active）才会出来
 $('#scrim').addEventListener('click', () => closeSheet());
 window.__desk = { S, U, P, RUN };
 let lastLoad = 0;
 buildNav(); route();
 (async () => { await bootLocal(); loadAll(); })();
-// 有活在跑时每 20 秒重读一次，平时每 2 分钟；切回这个页面时也重读。正在填表时不打断
+// 有活在跑时每 20 秒重读一次，平时每 2 分钟；切回这个页面时也重读。正在填表时不打断。左栏标着每个项目的数字，所以哪一款在跑都算，不只看眼前这一款
 setInterval(() => {
   if (document.hidden || !token() || S.busy || U.sheetDirty || Date.now() < restUntil) return;
-  const every = activeJobs().length ? 20000 : 120000;
+  const every = S.jobs.some(j => ACTIVE.includes(j.st)) ? 20000 : 120000;
   if (Date.now() - lastLoad >= every) loadAll();
 }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && !S.busy && Date.now() >= restUntil && S.at && Date.now() - Date.parse(S.at) > 30000 && !U.sheetDirty) loadAll(); });
