@@ -1019,8 +1019,8 @@ const I18N_EN = {
   '没有。': 'None.', '没有符合的任务卡。': 'No matching task cards.', '先写一句任务是什么。': 'Write what the task is first.',
   '不指定': 'Unspecified', '你自己': 'Yourself', '在 GitHub 打开 ›': 'Open on GitHub ›',
   '再派一次（换一家或换个模型）': 'Dispatch again (another vendor or model)', '退回后交给谁接着改': 'Who continues after sending back', '派给哪一家模型': 'Which model to dispatch to',
-  '备注': 'Note', '写给执行者的话': 'Message to the agent', '可不写': 'Optional', '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做': 'What you are not happy with. Small things: accept and open a new card for them. Wrong direction: send it back', '上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡去改吗？': 'has your note, but nobody will act on it: this game has no project lead. Open a new card for it?', '开一张': 'Open one',
-  '这款游戏没有项目负责人，你留的这句还没人接着办：': 'This game has no project lead, so nobody is acting on what you left here: ', '另开一张卡去改': 'Open a new card for it',
+  '备注': 'Note', '写给执行者的话': 'Message to the agent', '可不写': 'Optional', '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做': 'What you are not happy with. Small things: accept and open a new card for them. Wrong direction: send it back', '上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡，现在就派出去改吗？': 'has your note, but nobody will act on it: this game has no project lead. Open a new card and send it out now?', '开一张并派出去': 'Open one and send it',
+  '这款游戏没有项目负责人，你留的这句还没人接着办：': 'This game has no project lead, so nobody is acting on what you left here: ', '另开一张，派出去改': 'Open a new card and send it out',
   '这次要它注意什么（会写在派活评论里）': 'What it should watch for this time (goes into the dispatch comment)',
   '已合并': 'Merged', '开着': 'Open', '已关': 'Closed', '试玩': 'Play', '看改动': 'View changes', '运行记录': 'Run history', '汇报线': 'Reporting line',
   '父卡': 'Parent card', '子卡': 'Sub-cards', '在等：': 'Waiting on:', '改卡：标题、岗位、目标、验收标准': 'Edit card: title, role, goal, acceptance criteria',
@@ -1932,6 +1932,7 @@ function dispatchRun(id, pk, say, extra) {
     if (lab === 'run:local') pokeRunner();
   }, pk.route === 'lead' ? t : null);
 }
+const headOf = s => firstLine(s).replace(/([。！？]|[.!?](?=\s|$)).*$/, '').slice(0, 48);   // 卡的标题：头一句
 // 工作台的一句话派活：没挂到已有任务卡就先开一张，再派。f.note 是附件那一段（已经传好了，24_files 的 attSend）
 function runPrompt(f, done) {
   const p = projOf(f.proj), x = { proj: f.proj }; if (!p) return toast('先选一个项目。', 1);
@@ -1947,7 +1948,7 @@ function runPrompt(f, done) {
       if (done) done(t.id);
     }, pk.route === 'lead' ? t : null);
   }
-  const title = str(f.title).trim() || firstLine(text).replace(/[。！？.!?].*$/, '').slice(0, 48) || text.slice(0, 48);
+  const title = str(f.title).trim() || headOf(text) || text.slice(0, 48);
   if (dir) return op('发给 Claude「' + title + '」', '在 ' + p.repo + ' 开一张卡，敲门铃叫它来看', async () => {
     x.no = (await api('POST', '/repos/' + p.repo + '/issues', { title, body: '## 要做什么\n' + all + '\n\n_从总控面板的“' + p.name + '”发来的。_', labels: ['type:task', 'status:todo', 'P1'] })).number;
     if (done) done(p.id + '-' + x.no);
@@ -1991,10 +1992,14 @@ function acceptTask(id, say) {
     await shutCard(t, '**验收通过**' + (w ? '：' + w : '') + (open.length ? '（已合并 ' + open.map(pr => '#' + pr.number).join('、') + '）' : '') + files);
   }, t)).then(ok => { if (ok) askMore(t, say || t.left); return ok; });
 }
-// 你在卡上写的话，有常驻项目负责人的游戏由它照着办（skills/producer.md）。没有的，没人接着办：问一句，替你另开一张等你派，原来那张上记下开到了哪
+// 你在卡上写的话，有常驻项目负责人的游戏由它照着办（skills/producer.md）。没有的，没人接着办：问一句，替你另开一张、马上派出去，原来那张上记下开到了哪
 const noLead = t => !!t.left && !leadOf(t.proj);
-const followUp = (t, say) => newTask({ proj: t.proj, dept: t.dept, pri: String(num(t.pri)), role: t.role, title: firstLine(cutFiles(say)[0]).slice(0, 60) || '照附件改 ' + t.code, why: '接着 ' + t.code + '「' + t.title + '」。HH 写的：' + say, dod: '', say: '' }, id => comment(t, '**另开了 #' + id.split('-').pop() + ' 去改。**'));
-const askMore = (t, say) => { if (say && !leadOf(t.proj)) toast(leadSay(t.code + ' 上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡去改吗？'), 0, { label: '开一张', on: () => followUp(t, say) }, 20000); };
+// 派给谁：原来那张有岗位的照岗位，没有的和在派活框里直接发一样
+function followUp(t, say) {
+  const r = roleOf(t.role), d = r && !r.off && r.vendor !== 'other' ? pickOfRole(r, t.proj) : null, role = d ? t.role : '', pk = firstPick(d, role); if (!pk.pin) delete pk.pin;
+  return newTask({ proj: t.proj, dept: t.dept, pri: String(num(t.pri)), role, title: headOf(cutFiles(say)[0]) || '照附件改 ' + t.code, why: '接着 ' + t.code + '「' + t.title + '」。HH 写的：' + say, dod: '', say: '' }, id => comment(t, '**另开了 #' + id.split('-').pop() + ' 去改。**'), pk);
+}
+const askMore = (t, say) => { if (say && !leadOf(t.proj)) toast(leadSay(t.code + ' 上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡，现在就派出去改吗？'), 0, { label: '开一张并派出去', on: () => followUp(t, say) }, 20000); };
 // 玩一局看完的一堆，一次通过：只收不用再合并的（做的东西已经在主分支里），再问一句才写
 function acceptPile(ts) {
   toast('这 ' + ts.length + ' 张一起通过、关掉？', 0, { label: '都通过', on: () => handled(ts, op('验收通过 ' + ts.map(t => t.code).join('、'), '关闭这 ' + ts.length + ' 张卡', async () => {
@@ -2028,14 +2033,16 @@ function composeBody(old, why, dod) {
   const done = new Set(str(sec['验收标准']).split('\n').filter(x => /\[[xX]\]/.test(x)).map(x => x.replace(/^\s*[-*]\s*\[[xX]\]\s*/, '').trim()));
   return [sec._, why ? '## 为什么\n' + why : '', '## 验收标准\n' + (dod.length ? dod.map(x => '- [' + (done.has(x) ? 'x' : ' ') + '] ' + x).join('\n') : '- [ ] 按上面的要求做完，交接里写清证据'), ...keep.map(k => '## ' + k + '\n' + sec[k])].filter(Boolean).join('\n\n') + files;
 }
-function newTask(f, done) {
+// 开一张卡。给了 pk 就接着派出去；没给，先放在“待派活”
+function newTask(f, done, pk) {
   const p = projOf(f.proj); if (!p) return;
-  const role = f.role === 'auto' ? routeGuess(f.dept) : f.role, x = { proj: p.id };
-  op('新建任务卡「' + f.title.trim() + '」', '在 ' + p.repo + ' 新建一个 Issue', async () => {
+  const role = f.role === 'auto' ? routeGuess(f.dept) : f.role, x = { proj: p.id }, lab = pk && runLabel(pk.vendor, pk.route), title = f.title.trim();
+  return op(pk ? '新建并派活「' + title + '」：' + pickLine(pk) : '新建任务卡「' + title + '」', '在 ' + p.repo + (pk ? ' 开一张任务卡，写派活评论' + (lab ? '，挂上 ' + lab : '') : ' 新建一个 Issue'), async () => {
     const ms = p.stage && p.prs ? await api('GET', '/repos/' + p.repo + '/milestones?state=open').then(l => (l.find(m => str(m.title).startsWith(p.stage.code)) || {}).number).catch(() => undefined) : undefined;
-    const iss = await api('POST', '/repos/' + p.repo + '/issues', { title: f.title.trim(), body: composeBody(f.say.trim() ? '_' + f.say.trim() + '_' : '', f.why.trim(), lines(f.dod)), milestone: ms,
-      labels: ['type:task', 'status:todo', 'dept:' + f.dept, 'P' + f.pri].concat(role === 'you' ? ['who:hh'] : role ? ['role:' + role] : []) });
+    const labels = ['type:task', 'status:todo', 'dept:' + f.dept, 'P' + f.pri].concat(role === 'you' ? ['who:hh'] : role ? ['role:' + role] : []);
+    const iss = await api('POST', '/repos/' + p.repo + '/issues', { title, body: composeBody(f.say.trim() ? '_' + f.say.trim() + '_' : '', f.why.trim(), lines(f.dod)), milestone: ms, labels });
     x.no = iss.number; if (done) await done(p.id + '-' + iss.number);
+    if (pk) { await comment(x, dispatchBody(x, pk, '')); await api('PUT', issuePath(x) + '/labels', { labels: dispatchLabels(pk)(labels) }); if (lab === 'run:local') pokeRunner(); }
   }, x);
 }
 function saveTask(t, f, ch, say) {
@@ -3654,6 +3661,16 @@ function setModel(f, mid, eff) {
   f.model = mid;
   f.effort = arr(m.efforts).includes(eff) ? eff : arr(m.efforts).includes(f.effort) && eff === undefined ? f.effort : m.effort || '';
 }
+// 一张卡派给谁，先摆上哪一家：d 是这张卡上次派活的设置，或者岗位的；都没有，就和派活框一样，用你上次选的
+function firstPick(d, role) {
+  const f = { vendor: '', model: '', effort: '', route: '', pin: d ? !!d.pin : !!P.last.pin, role };
+  if (d && vendorOf(d.vendor)) { f.vendor = d.vendor; f.model = d.model; f.route = d.route; f.effort = d.effort; if (f.vendor !== 'auto' && !modelOf(f.vendor, f.model)) setVendor(f, f.vendor); }
+  else setVendor(f, cmpWant(), true);
+  const m = modelOf(f.vendor, f.model) || {}, v = vendorOf(f.vendor) || {};
+  if (!arr(m.efforts).includes(f.effort)) f.effort = arr(m.efforts).length ? m.effort || '' : '';
+  if (!arr(v.routes).includes(f.route)) f.route = v.route || 'gh';
+  return f;
+}
 // 记住这次选的，下次派活还是它
 function rememberPick(f) {
   P.last = Object.assign({}, P.last, f.role ? null : { pick: f.vendor }, { pin: !!f.pin }, f.role || f.vendor === 'auto' ? null : { vendor: f.vendor, model: f.model, effort: f.effort, route: f.route, by: Object.assign({}, P.last.by, { [f.vendor]: { model: f.model, effort: f.effort, route: f.route } }) });
@@ -3976,11 +3993,7 @@ function openTask(id, preset) {
   if (!U.refreshing) U.att.say = isNew ? [] : arr(obj(preset).att);   // “你的话”带的附件；没发成的，连话带附件放回来（out）
   // 派给谁：默认用这张卡上次派活的设置，其次是岗位的，再次是你上次选的
   const d0 = (!isNew && pickAgain(t0, t0.st === 'review' || t0.st === 'blocked')) || (roleOf(t0.role) && roleOf(t0.role).vendor !== 'other' ? pickOfRole(roleOf(t0.role), t0.proj) : null);
-  const pk = { vendor: '', model: '', effort: '', route: '', pin: d0 ? !!d0.pin : !!P.last.pin, role: (d0 && d0.role) || t0.role }, more = extraOf(d0);   // more：会改哪些文件、要等哪几张卡，换一家做也还是这些
-  if (d0 && vendorOf(d0.vendor)) { pk.vendor = d0.vendor; pk.model = d0.model; pk.route = d0.route; pk.effort = d0.effort; if (pk.vendor !== 'auto' && !modelOf(pk.vendor, pk.model)) setVendor(pk, pk.vendor); }
-  else setVendor(pk, cmpWant(), true);
-  { const m = modelOf(pk.vendor, pk.model) || {}; if (!arr(m.efforts).includes(pk.effort)) pk.effort = arr(m.efforts).length ? m.effort || '' : ''; }
-  if (!arr((vendorOf(pk.vendor) || {}).routes).includes(pk.route)) pk.route = (vendorOf(pk.vendor) || {}).route || 'gh';
+  const pk = firstPick(d0, (d0 && d0.role) || t0.role), more = extraOf(d0);   // more：会改哪些文件、要等哪几张卡，换一家做也还是这些
   // 岗位跟着卡走：换的是哪一家来做，不是换一种活
   const repick = () => { const t = taskById(id) || t0, o = Object.assign({}, more, { vendor: pk.vendor, model: pk.model, effort: pk.effort, route: pk.route, role: (d0 && d0.role) || (t.role === 'you' ? '' : t.role) || '' }); delete o.pin; return pk.pin ? Object.assign(o, { pin: true }) : o; };
   // 关上卡，把写的话送出去：带了附件的先传附件，传好了再写卡。没传上去就把这张卡照原样打开
@@ -4038,7 +4051,7 @@ function openTask(id, preset) {
       aj ? h('div.card.flat', { style: { padding: '4px 8px' } }, jobRow(aj)) : stuck(t) ? h('div.hint.warn', sayOf(t)) : null,
       t.plain ? plainBlock(t) : rev ? [h('div.hint', '这张卡没有写给你看的说明，下面是执行者之间交接的原话。看不明白就退回，让它补一段。'), hand] : null,
       canRun && !rev ? h('div.sblock' + (preset && preset.focusRun ? '.focus' : ''), h('h4', aj ? '再派一次（换一家或换个模型）' : '派给哪一家模型'), pick) : null,
-      rev && noLead(t) ? h('div.hint.warn', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, h('span', { style: { flex: 1 } }, leadSay('这款游戏没有项目负责人，你留的这句还没人接着办：'), raw((firstLine(tidy(t.left)) || zhEn('附件', 'Attachments')).slice(0, 80) + (tidy(t.left).length > 80 ? '…' : ''))), btn('另开一张卡去改', () => { closeSheet(true); followUp(t, t.left); }, 'sm')) : null,
+      rev && noLead(t) ? h('div.hint.warn', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, h('span', { style: { flex: 1 } }, leadSay('这款游戏没有项目负责人，你留的这句还没人接着办：'), raw((firstLine(tidy(t.left)) || zhEn('附件', 'Attachments')).slice(0, 80) + (tidy(t.left).length > 80 ? '…' : ''))), btn('另开一张，派出去改', () => { closeSheet(true); followUp(t, t.left); }, 'sm')) : null,
       fld(isNew ? '备注' : rev || dir ? '你的话' : '写给执行者的话', farea(f, 'say', 2, isNew || isOpinion(t) ? '可不写' : dir && !rev ? '要补一句的写在这里，发过去 Claude 就看得到' : rev ? '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做' : '这次要它注意什么（会写在派活评论里）')), isNew ? null : attBox('say'),
       blk.length ? h('div.hint.warn', '在等：' + blk.map(b => b.code + ' ' + b.title).join('；')) : null,
       !isNew && arr(t.subs).length ? h('div.sblock', h('h4', '子卡'), h('div.rows', arr(t.subs).map(taskById).filter(Boolean).map(x => h('button.row', { type: 'button', onclick: () => openTask(x.id) },
