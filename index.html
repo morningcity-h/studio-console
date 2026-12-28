@@ -77,6 +77,8 @@ a{color:var(--acc)}
 .pj[aria-current]{background:var(--panel);border-color:var(--line);color:var(--tx);box-shadow:var(--sh)}
 .pj[aria-current] .pjm{background:var(--acc);color:var(--panel)}
 .pjm{width:26px;height:26px;border-radius:7px;background:var(--acc-bg);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.pj.ice:not([aria-current]) .pjm{background:var(--sunk);color:var(--tx3)} .pj.ice:not([aria-current]) b{color:var(--tx3);font-weight:500}
+.icel{margin-top:-8px} .icel a{font-size:inherit}
 .pj .t,.pjcard .t,.pjhead .t{flex:1;min-width:0}
 .pj .nm{display:flex;align-items:center;gap:6px}
 .pj b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1059,6 +1061,7 @@ const I18N_EN = {
   '执行器靠它判断能不能和别的活同时做。派活时单独写了的，照派活的。': 'The runner uses this to decide what can run at the same time. If a dispatch names its own files, that wins.',
   '你的电脑，看余量挑': 'Your PC, picked by quota', 'GitHub 云端，只用首选': 'GitHub cloud, first choice only',
   '有新版': 'Newer:', '模型选不到了': 'Model unavailable',
+  '已冻结': 'Frozen', '已冻结：': 'Frozen: ', '（已冻结）': ' (frozen)', '个冻结': 'frozen', '这款冻结着。写在这里，照样会马上派出去做。': 'This game is frozen. Anything you write here is still sent out right away.', '冻结着的游戏不画。': 'Frozen games are not shown.', '起不派新活。做好的照样能看、能玩。想重开，在“通用”里说一句。': '· frozen, no new work. What is done can still be viewed and played. To restart it, say so in "General".',
   '停用': 'Disabled', '启用': 'Enabled', '组织图': 'Org chart', '＋ 新增岗位': '+ Add role',
   '创意方向、优先级、预算和审批': 'Creative direction, priorities, budget and approvals',
   '路由规则': 'Routing rules',
@@ -1707,7 +1710,7 @@ async function loadAll0() {
       .map(r => Object.assign(r, { online: Date.now() - Date.parse(r.at) < 3 * 60e3 })).sort((a, b) => (str(b.at) > str(a.at) ? 1 : -1));
     applyCatalog(); claudeRefresh();
     S.projects = objs(S.files.projects.projects).map(p => Object.assign({ code: '#', mark: Array.from(str(p.name))[0] || '项' }, p));
-    S.projects = games().concat(S.projects.filter(p => directOf(p.id)));   // “通用”排在游戏后面
+    const at = p => (p.frozen ? 2 : directOf(p.id) ? 1 : 0); S.projects = S.projects.slice().sort((a, b) => at(a) - at(b));   // “通用”排在游戏后面，冻结的排在最后
     const was = S.proj; if (S.proj !== 'all' && !projOf(S.proj)) S.proj = 'all';
     if (S.proj === 'all' && S.projects.length === 1) S.proj = S.projects[0].id;
     if (S.proj !== was) fixHash();
@@ -1825,6 +1828,8 @@ const claudeUrl = u => (/^https:\/\/claude\.ai\//.test(str(u)) ? u : '');
 const leadOf = pid => claudeUrl(obj(obj(projOf(pid)).lead).url);
 // “通用”（projects.json 里 lead.direct 的那一个，HH 2026-12-27 要的）：不是游戏，卡开在工作室自己的仓库。写进去的话直接送到 Claude 的工作室对话，由它做或者分下去，不经电脑上的执行器
 const directOf = pid => (obj(obj(projOf(pid)).lead).direct ? leadOf(pid) : ''), games = () => S.projects.filter(p => !directOf(p.id));
+// 冻结的游戏（projects.json 里写了 frozen：哪天起，HH 2026-12-29 要的）：灰着排在最后，不数进“几个项目”，工作台和组织图上不占位；万一还有事等你、有活在做，照样画出来
+const asleep = p => !!p.frozen && !Object.values(tally(p.id)).some(Boolean), projOpt = p => [p.id, p.name + (p.frozen ? '（已冻结）' : '')];
 // 派给 CEO、这款游戏又有常驻的：也直接送进它的对话，靠门铃叫醒，不去 GitHub 云端另开一个临时的（2026-12-28 有一张就卡在那里，没人接）
 const isBoss = (r, pid) => !!r && r === topMgr() && !!leadOf(pid) && !directOf(pid), toLead = t => !!directOf(t.proj) || (obj(t.disp).route === 'lead' && !!leadOf(t.proj));
 const sentTo = t => t.st === 'todo' && !t.run && toLead(t);   // 发过去了，Claude 还没接
@@ -3471,12 +3476,12 @@ applyLang();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch (e) { /* 老浏览器 */ }
 
 // —— 左栏的项目：每个项目一行，点进去是它自己的页面（工作台、任务、决策、试玩、资料只剩它的）——
-const projSub = p => (p.locked ? '令牌读不到' : stageOf(p) ? stageOf(p).code + ' ' + stageOf(p).name : p.kind || '项目');
+const projSub = p => (p.locked ? '令牌读不到' : p.frozen ? '已冻结' : stageOf(p) ? stageOf(p).code + ' ' + stageOf(p).name : p.kind || '项目');
 let projSig = '';
 function paintProjSel() {
   const el = $('#projsel'); if (!el) return;
-  const rows = S.projects.map(p => [p.id, p.mark, p.name, projSub(p)]);
-  if (rows.length > 1) rows.unshift(['all', '全', '全部项目', games().length + ' 个项目']);
+  const rows = S.projects.map(p => [p.id, p.mark, p.name, projSub(p), !!p.frozen]), ice = games().filter(p => p.frozen).length;
+  if (rows.length > 1) rows.unshift(['all', '全', '全部项目', games().length - ice + ' 个项目' + (ice ? '，' + ice + ' 个冻结' : ''), false]);
   // 名单没变就不重画，只改数字、副标题和选中的是哪一行：重画会换掉按钮，正好点在那一下就点空了
   const sig = JSON.stringify([rows.map(r => r.slice(0, 3)), LANG]);
   if (sig !== projSig) {
@@ -3484,15 +3489,17 @@ function paintProjSel() {
     el.replaceChildren(h('div.navh', h('span', '项目'), desk() ? h('button', { type: 'button', title: '新项目', 'aria-label': '新项目', onclick: () => { setProj('all'); askHome(draftPlus(zhEn('开一个新项目：', 'Start a new project: '))); } }, icon('plus')) : null),
       ...rows.map(([id, mark, name]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id } }, h('span.pjm', raw(mark)), h('span.t', h('span.nm', h('b', name), h('span.ns')), h('small')))));
   }
-  for (const [id, , , sub] of rows) {
-    const a = el.querySelector('[data-p="' + id + '"]'); a.querySelector('small').textContent = tr(sub); marks(a.querySelector('.ns'), tally(id));
+  for (const [id, , , sub, cold] of rows) {
+    const a = el.querySelector('[data-p="' + id + '"]'); a.classList.toggle('ice', cold); a.querySelector('small').textContent = tr(sub); marks(a.querySelector('.ns'), tally(id));
     if (S.proj === id && !SHOP.includes(U.view)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   }
 }
 // 几个项目并排的卡片：全部项目的工作台上有一排（“通用”也在，不然几张卡片加起来对不上上面的总数）；全部项目的资料页、试玩页先选一个（试玩页只放游戏）
 function projCards(view) {
-  return h('div.pjcards', (view === 'runs' ? games() : S.projects).map(p => h('a.card.pjcard', { href: hashOf(view, '', p.id) }, h('span.pjm', raw(p.mark)),
-    h('span.t', h('b', p.name), h('small', projSub(p)), h('span.cs', tallyChips(tally(p.id)), chip('开着的 ' + S.tasks.filter(t => t.proj === p.id && t.st !== 'done' && t.st !== 'parked').length, 'mute'))))));
+  const list = view === 'runs' ? games() : S.projects, ice = list.filter(asleep), at = p => ({ href: hashOf(view, '', p.id) });
+  return [h('div.pjcards', list.filter(p => !ice.includes(p)).map(p => h('a.card.pjcard', at(p), h('span.pjm', raw(p.mark)),
+    h('span.t', h('b', p.name), h('small', projSub(p)), h('span.cs', tallyChips(tally(p.id)), chip('开着的 ' + S.tasks.filter(t => t.proj === p.id && t.st !== 'done' && t.st !== 'parked').length, 'mute')))))),
+    ice.length ? h('p.small.muted.icel', '已冻结：', ice.map((p, i) => [i ? zhEn('、', ', ') : null, h('a.linkish', at(p), p.name)])) : null];
 }
 
 // —— 手机上的左侧栏 ——
@@ -3718,10 +3725,10 @@ function composer() {
   const where = f.task ? '写到 ' + (taskById(f.task) || {}).code + ' 上' : p ? '在' + p.name + '开一张新卡' : '开一张新卡';
   const bill = obj(routeOf(f.route).bill)[f.vendor] || '';
   return h('section.card.composer',
-    h('div.cmp-top', h('h2', icon('send'), '派活'), h('p', dir ? ['和哪款游戏都没关系的事写在这里。直接送到 Claude 的工作室对话，不进任何一款游戏；答复写在卡上，在面板里看。', allProj() ? '给某款游戏的活，先把下面的“项目”换成那款游戏。' : null] : talk ? leadSay('直接送到项目负责人的对话，由它自己做，或者拆给合适的岗位；做到哪、答复都写在卡上。') : leadSay('在下面的框里写一句话就能派。面板会' + where + '，交给你选的模型去做，做完' + (leadOf(f.proj) ? '先由项目负责人核对。' : '交回来等你验收。')))),
+    h('div.cmp-top', h('h2', icon('send'), '派活'), h('p', dir ? ['和哪款游戏都没关系的事写在这里。直接送到 Claude 的工作室对话，不进任何一款游戏；答复写在卡上，在面板里看。', allProj() ? '给某款游戏的活，先把下面的“项目”换成那款游戏。' : null] : obj(p).frozen ? '这款冻结着。写在这里，照样会马上派出去做。' : talk ? leadSay('直接送到项目负责人的对话，由它自己做，或者拆给合适的岗位；做到哪、答复都写在卡上。') : leadSay('在下面的框里写一句话就能派。面板会' + where + '，交给你选的模型去做，做完' + (leadOf(f.proj) ? '先由项目负责人核对。' : '交回来等你验收。')))),
     h('div.cmp-box', { onclick: e => { if (e.target !== ta && !e.target.closest('.atts')) ta.focus(); } }, h('label', { for: 'cmp-text' }, icon('pen'), '在这里写要做的事'), ta, attBox('cmp-text')),
     h('div.cmp-bar',
-      S.projects.length > 1 && allProj() ? fld('项目', fsel(f, 'proj', [desk()].concat(games()).filter(Boolean).map(x => [x.id, x.name]), () => { f.task = ''; if (f.role) setRole(f, directOf(f.proj) ? '' : f.role); redraw(); }, Object.assign({ id: 'cmp-proj' }, ND))) : null,
+      S.projects.length > 1 && allProj() ? fld('项目', fsel(f, 'proj', [desk()].concat(games()).filter(Boolean).map(projOpt), () => { f.task = ''; if (f.role) setRole(f, directOf(f.proj) ? '' : f.role); redraw(); }, Object.assign({ id: 'cmp-proj' }, ND))) : null,
       dir ? null : fld('岗位', fsel(f, 'role', [['', '不指定']].concat(S.roles.filter(r => !r.off).map(r => [r.id, r.name])), val => { setRole(f, val); redraw(); }, Object.assign({ id: 'cmp-role' }, ND))),
       talk ? null : fld('厂商', vsel), auto || talk ? null : [fld(zhEn('模型', 'Model'), msel), h('div.fld.wide', h('span', '思考强度'), eseg), h('label.fld.widem', h('span', '在哪跑'), rsel)], h('label.fld.wide', h('span', '挂到'), tsel),
       h('div.cmp-go', btn([icon('send'), '派出去'], send, 'pri lg'), h('small.muted', 'Ctrl + Enter'))),
@@ -3841,7 +3848,7 @@ function viewHome() {
   const recent = jobsIn().filter(j => !ACTIVE.includes(j.st) && j.st !== 'lost').slice(0, U.home.done ? 20 : 6);
   const p = allProj() ? null : projOf(S.proj), ms = stageOf(p), gates = ms ? objs(ms.gates) : [], openG = gates.filter(g => g.st !== 'pass');
   return h('div.page',
-    p ? S.projects.length > 1 ? h('section.card.pjhead', h('span.pjm', raw(p.mark)), h('div.t', h('h2', p.name), h('p', raw(tr(p.sub || p.kind || '')))),
+    p ? S.projects.length > 1 ? h('section.card.pjhead', h('span.pjm', raw(p.mark)), h('div.t', h('h2', p.name, p.frozen ? [' ', chip('已冻结', 'mute')] : null), h('p', raw(tr(p.sub || p.kind || ''))), p.frozen ? h('p.cold', p.frozen + ' 起不派新活。做好的照样能看、能玩。想重开，在“通用”里说一句。') : null),
       p.play ? btn([icon('play'), '试玩主分支'], () => playBuild(p.id, ''), 'sm') : null, h('a.btn.sm.ghost', { href: 'https://github.com/' + p.repo, target: '_blank', rel: 'noopener' }, icon('ext'), raw('GitHub'))) : null : projCards('home'),
     composer(),
     kpis,
@@ -4043,7 +4050,7 @@ function openTask(id, preset) {
       t.log.length ? h('div.sblock', h('h4', '记录'), h('div.logl', t.log.slice().reverse().slice(0, U.logAll === t.id ? 200 : 8).map(l => h('div.it', h('small', fmtStamp(l.at) + ' · ' + roleName(l.by)), h('div.md', mdInline(l.x.length > 1500 ? l.x.slice(0, 1500) + '…' : l.x, docLinks(t)))))),
         t.log.length > 8 && U.logAll !== t.id ? btn('其余 ' + (t.log.length - 8) + ' 条', () => { U.logAll = t.id; openTask(id); }, 'ghost sm') : null) : null];
     const body = h('div.body',
-      isNew ? fld('项目', fsel(f, 'proj', S.projects.map(x => [x.id, x.name])))
+      isNew ? fld('项目', fsel(f, 'proj', S.projects.map(projOpt)))
         : h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
           chip(stText(t), stTone(t)), pchip(t.proj),
           t.legacy ? chip('原 ' + t.legacy, 'mute') : null, t.ap ? chip('待批 ' + t.ap, 'bad') : null, r ? rchip(r.id) : null,
@@ -4179,7 +4186,7 @@ function orgChart(live) {
     return h('div.ocol', nodeOf('.lead', h('span.pjm', raw(p.mark)), p.name, [h('span.tx2', directOf(p.id) ? '改平台、问事情' : mgr ? mgr.name : '项目负责人'), url ? 'Claude，在项目聊天里' : '没有常驻的，你直接派活，或把大活交给它拆', last ? '最近派活：' + ago(last) : '', back.length ? h('span.wait', '等它核对：' + back.map(t => t.code).join('、')) : '', chips(tally(p.id)), all.length > mine.length ? zhEn('其中 ' + (all.length - mine.length) + ' 件在“' + side.map(r => r.name).join('、') + '”那一列', all.length - mine.length + ' of these are under ' + side.map(r => tr(r.name)).join(', ')) : ''], url),
       h('div.ocl', mine.length ? crew(mine).map(x => cloneNode(x)) : none()));
   };
-  const games = h('div.ocols', S.projects.map(ofProj));
+  const games = h('div.ocols', S.projects.filter(p => !asleep(p)).map(ofProj));
   return h('div.ochart', nodeOf('.you', h('span.av', { style: { background: 'var(--acc)' } }, 'HH'), '你', ['创意方向、优先级、预算和审批']),
     h('div.obr' + (side.length ? '' : '.one'), h('div.ocol', C.name ? nodeOf('.chief', h('span.av.claude', first(C.name)), C.name, [C.job], claudeUrl(C.url)) : null, games),
       side.map(r => { const mine = live.filter(j => roleIdOf(j) === r.id); return h('div.ocol', nodeOf('.lead', h('span.av', { style: { background: 'var(--tx2)', color: 'var(--panel)' } }, first(r.name)), r.name, ['直接向你汇报，不经负责人', (n => (n ? h('span.wait', n + ' 份意见你还没看') : ''))(S.tasks.filter(t => isOpinion(t) && lastRole(t) === r.id).length), chips({ run: working(mine).length, q: waiting(mine).length })]), h('div.ocl', mine.length ? crew(mine).map(x => cloneNode(x, true)) : none())); })));
@@ -4198,7 +4205,7 @@ function viewTeam() {
   const live = S.jobs.filter(j => ACTIVE.includes(j.st)), run = working(live).length, q = live.length - run;
   return h('div.page',
     h('section.card', sec('组织图', '', PHONE ? null : h('a.more', { href: liveUrl(), target: '_blank', rel: 'noopener' }, '实时画面 ›')),
-      h('p.small.tx2', { style: { marginBottom: '12px' } }, run ? run + ' 个分身在干活' : '现在没有分身在干活', q ? '，' + q + ' 张卡在排队' : null, '。', roomLine(1), live.length ? [zhEn('', ' '), '点一个看它的过程。'] : null),
+      h('p.small.tx2', { style: { marginBottom: '12px' } }, run ? run + ' 个分身在干活' : '现在没有分身在干活', q ? '，' + q + ' 张卡在排队' : null, '。', roomLine(1), live.length ? [zhEn('', ' '), '点一个看它的过程。'] : null, S.projects.some(asleep) ? [zhEn('', ' '), '冻结着的游戏不画。'] : null),
       orgChart(live)),
     h('section.card', sec('岗位表', S.roles.length, h('button.more', { type: 'button', onclick: () => openRole(null) }, '＋ 新增岗位')),
       h('p.small.tx2', { style: { marginBottom: '6px' } }, '每个岗位照先后写着几个备选模型，派活时执行器看余量挑一个。岗位不是必须的，工作台上也能直接选模型。',
