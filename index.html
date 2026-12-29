@@ -156,7 +156,7 @@ a{color:var(--acc)}
 .chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.bad{background:var(--bad-bg);color:var(--bad)}
 .chip.info{background:var(--info-bg);color:var(--info)} .chip.acc{background:var(--acc-bg);color:var(--acc)} .chip.mute{background:var(--sunk);color:var(--tx3)}
 .chip .dot{width:6px;height:6px;box-shadow:none;background:currentColor}
-.code{font:12px var(--mono);color:var(--tx3);white-space:nowrap}
+.code{font:12px var(--mono);color:var(--tx3);white-space:nowrap} .row .code{min-width:4ch}
 .av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none;background:var(--v-other)}
 .av.auto{background:var(--acc)} .av.claude{background:var(--v-claude)} .av.chatgpt{background:var(--v-chatgpt)} .av.kimi{background:var(--v-kimi)}
 .av.sm{width:22px;height:22px;border-radius:7px;font-size:11px}
@@ -396,6 +396,10 @@ ul.bul{padding-left:1.2em;display:flex;flex-direction:column;gap:4px;margin-top:
 .plain .ask{background:var(--sunk);border-radius:var(--r2);padding:12px 14px;display:flex;flex-direction:column;gap:8px} .plain .ask small{color:var(--tx2);font-size:12.5px}
 .plain .ask.acc{background:var(--acc-bg)}
 .plain .ask h4 .chip{background:var(--panel)} .plain .see{display:flex;gap:8px;flex-wrap:wrap}
+/* 你留的话，和谁回了什么：卡的最上面、清单的一行、工作台的一栏 */
+.talk{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--line2);padding:2px 0 2px 14px} .talk h4{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:var(--tx3)} .talk small{color:var(--tx3);font-size:12px} .talk .md{color:var(--tx2);overflow-wrap:anywhere}
+.talk .re{background:var(--sunk);border-radius:var(--r2);padding:10px 12px;display:flex;flex-direction:column;gap:4px} .talk .re .md{color:var(--tx)}
+.re i{font-style:normal;font-weight:600;color:var(--tx)} .row.go{cursor:pointer} .row.go .main{display:flex;flex-direction:column;gap:2px} .nxt{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--tx3);margin-top:2px} span.nxt{gap:6px} button.chip{border:0;cursor:pointer;font-family:inherit}
 .fold > summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--tx2)} .fold > div{display:flex;flex-direction:column;gap:12px;margin-top:12px} .fold .doc{padding:0;font-size:13.5px}
 .turn{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tx3);white-space:nowrap}
 .logl{display:flex;flex-direction:column;gap:10px}
@@ -880,12 +884,11 @@ const I18N_EN = {
   '先选一个项目。': 'Pick a project first.', '先写一句要做什么。': 'Write what you want done first.', '那张任务卡找不到了。': 'That task card can no longer be found.',
   '新建并派活「': 'Created and dispatched "', '开一张任务卡，写派活评论': 'open a task card and write the dispatch comment',
   '发给 Claude「': 'Sent to Claude "', '开一张卡，敲门铃叫它来看': 'open a card and ring the bell', '补充': 'Added to', '写到': 'write on',
-  '这张卡没有指派岗位：在“派给谁”里选一家模型，或者先指派岗位。': 'This card has no role: choose a model in the dispatch options, or assign a role first.',
-  '你接了': 'You took', '把': 'Set', '改成进行中': 'to In progress', '这个岗位停用了，先启用它，或者换一个岗位。': 'This role is disabled. Enable it or choose another role.',
+  '把': 'Set',
   '验收通过': 'Accept', '合并': 'Merge', '，任务卡随之关闭': ', which closes the task card',
   '退回': 'Send back', '写退回理由': 'write the reason', '，并叫': ', and ask', '接着改': 'to continue',
   '恢复': 'Resume', '的状态改成': 'status to', '新建任务卡「': 'Created task card "', '新建一个 Issue': 'create an Issue',
-  '改任务卡': 'Edited task card', '，加了一句话': ', added a note', '改': 'Edit', '标题': 'Title', '执行岗位': 'Assigned role', '分量': 'Priority',
+  '改任务卡': 'Edited task card', '改': 'Edit', '标题': 'Title', '执行岗位': 'Assigned role', '分量': 'Priority',
   '写下决定并关闭，在 decisions/log.md 记一条': 'write the decision, close it, and add an entry to decisions/log.md',
   '改主意：': 'Reopened decision:', '重新打开': 'Reopen', '先不合并': 'Hold off merging', '的 PR': 'PR', '在 PR': 'On PR', '上写理由': 'write the reason',
   '批准': 'Approve', '不批': 'Reject', '写批准，叫执行者接着做': 'write the approval and tell the agent to continue', '写不批的理由，卡改成暂停': 'write the reason for rejecting and pause the card',
@@ -952,10 +955,10 @@ const I18N_EN = {
   '和哪款游戏都没关系的事写在这里。直接送到 Claude 的工作室对话，不进任何一款游戏；答复写在卡上，在面板里看。': 'For anything that is not about one game. It goes straight to Claude\'s studio thread, not into any game. The answer is written on the card, here in the console.', '给某款游戏的活，先把下面的“项目”换成那款游戏。': 'For work on a game, switch Project below to that game first.',
   '门铃没接上': 'Doorbell off', 'Claude 马上就会看到。不用选模型；想让别家来做，在话里写一句。': 'Claude sees it right away. There is no model to pick; if you want another vendor to do it, just say so.',
   '发出去先放着，Claude 要晚些才看得到。着急就到那个对话里说一声。': 'It waits on the card until Claude next looks. If it is urgent, say so in the thread.', '打开那个对话 ›': 'Open the thread ›',
-  '等 Claude 接': 'Waiting for Claude', '等项目负责人接': 'Waiting for the project lead', '等项目负责人接，通常几分钟内': 'Waiting for the project lead, usually a few minutes',
+  '等项目负责人接': 'Waiting for the project lead', '等项目负责人接，通常几分钟内': 'Waiting for the project lead, usually a few minutes',
   '直接送到项目负责人的对话，由它自己做，或者拆给合适的岗位；做到哪、答复都写在卡上。': 'Goes straight to the project lead\'s thread. It does the work or splits it among roles; progress and answers are written on the card.', '项目负责人马上就会看到，不用选模型。': 'The project lead sees it right away. There is no model to pick.', '派给项目负责人': 'Send to the project lead',
   '不用管，轮到了自动开工': 'Nothing to do: each starts when its turn comes', '你自己在做': 'You are on these',
-  '等 Claude 接，通常几分钟内': 'Waiting for Claude, usually a few minutes', '过了一刻钟还没接，多半没听到：到那个对话里叫它一声': 'Not picked up after 15 minutes, so it probably did not hear: say a word in the thread', '门铃没接上，Claude 要晚些才看得到': 'The doorbell is off, so Claude will see this later',
+  '过了一刻钟还没接，多半没听到：到那个对话里叫它一声': 'Not picked up after 15 minutes, so it probably did not hear: say a word in the thread', '门铃没接上，Claude 要晚些才看得到': 'The doorbell is off, so Claude will see this later',
   '要补一句的写在这里，发过去 Claude 就看得到': 'Anything to add goes here; Claude sees it once you send', '发过去': 'Send', '改平台、问事情': 'Platform changes, questions', '和哪款游戏都没关系的事（改面板、改平台、问个问题）：项目选“通用”，直接送到 Claude 的工作室对话，答复写在卡上。': 'For anything that is not about one game (the console, the platform, a question): set Project to General. It goes straight to Claude\'s studio thread, and the answer is written on the card.',
   '现在可以先看界面、选模型。连上 GitHub 之后，在上面的框里写一句话就能派活。': 'For now you can look around and pick models. Once GitHub is connected, write one sentence in the box above to dispatch.',
   '，计入': ', billed to', '怎么接通 ›': 'How to set it up ›',
@@ -983,7 +986,6 @@ const I18N_EN = {
   '看过程': 'View progress', '空闲': 'Idle',
   '等你处理': 'Waiting on you', '个决策 ·': 'decisions ·', '张任务卡': 'task cards', '都空闲': 'All idle',
   '本周交回': 'Handed back this week', '次运行': 'runs', '次失败': 'failed', '本周花费（折算）': 'Spend this week (estimated)',
-  
   '，等你批': ', awaiting your approval', '待批': 'Needs approval', '卡住了，等你回话': 'Blocked, waiting for your reply', '交回了，等你验收': 'Handed back, waiting for your review',
   '卡住': 'Blocked', '验收': 'Review', '各家状态 ›': 'Vendor status ›',
   '现在没有模型在干活。上面写一句话就能派。': 'No model is working right now. Write one sentence above to dispatch.', '现在没有等你的事。': 'Nothing is waiting on you right now.',
@@ -1014,7 +1016,14 @@ const I18N_EN = {
   // —— 任务 ——
   '开着的': 'Open', '等你': 'Waiting on you', '已完成': 'Done', '原': 'was', '的子卡': 'sub-card', '等': 'waiting on',
   // 写给你看的那一段，和照它分的几组
-  '等你拍板': 'Your call', '等你试玩': 'Play it', '看一眼就行': 'Take a look', '不用你做什么': 'Nothing needed', '等你一句话才能往下走': 'Work is waiting on your answer', '打开玩一局，再点通过或退回': 'Play a round, then accept or send back', '看过点通过': 'Accept once you have looked', '点通过就关掉': 'Accept to close it',
+  '等你拍板': 'Your call', '等你试玩': 'Play it', '看一眼就行': 'Take a look', '不用你做什么': 'Nothing needed', '等你一句话才能往下走': 'Work is waiting on your answer', '打开玩一局，再点通过或退回': 'Play a round, then accept or send back', '看过点通过': 'Accept once you have looked',
+  // 你留的话，和谁回了什么
+  '你留的话': 'Messages you left', '你留了话，等项目负责人回': 'You left a message; waiting for the project lead', '不点也行，项目负责人会收掉。想现在收，就点“验收通过”。': 'You can leave it: the project lead closes it. To close it now, just accept it.', '还没人接着办': 'Nobody is on it yet',
+  '项目负责人回了': 'The project lead replied', '项目负责人回了：': 'The project lead: ', '等项目负责人回': 'Waiting for the project lead', '接着做：': 'Continues on:', '催一句': 'Remind',
+  '留话': 'Message on', '催回话': 'Reminder on', '再敲一次门铃': 'ring the bell again',
+  '项目负责人会在这张卡上回你，一般几分钟。回了面板会说一声。': 'The project lead replies on this card, usually within minutes. The panel tells you when it does.',
+  '满意就通过；方向不对就退回重做；拿不准能不能通过，或者另有想法，点“留话给项目负责人”：它会在这张卡上回你，不影响通过的替你收掉，另开一张卡去做。': 'Happy with it: accept. Wrong direction: send it back. Not sure, or you have other thoughts: message the project lead. It replies on this card; if your point does not hold the card up, it closes the card for you and opens a new one for the rest.',
+  '等项目负责人回你': 'Waiting for the project lead to reply', '你留了话，它会在那张卡上回': 'You left a message; the reply goes on that card', '做完了，等项目负责人收掉；你想收也可以点': 'Finished; the project lead closes these, or you can', '都收掉': 'Close all',
   '要你做什么': 'What you need to do', '要知道的': 'Good to know', '都通过': 'Accept all', '一张张看': 'Go through them',
   '看完点“看过了”就行，不挡进度。': 'Just mark it as read when you are done; nothing waits on it.', '点“验收通过”，这一版就合并进主分支。': 'Accept merges this version into the main branch.', '这是只给你比较的试验版：点“验收通过”只关掉这张卡，不合并。': 'This is a trial build for you to compare: Accept only closes the card, nothing is merged.', '点“验收通过”只是关掉这张卡，游戏不会变。': 'Accept only closes the card; the game does not change.', '点“验收通过”只是关掉这张卡。': 'Accept only closes the card.',
   '写完这段以后又交回过一次，最新的改动在下面的“细节”里。': 'It was handed back once more after this was written; the latest changes are under "Details" below.',
@@ -1026,8 +1035,7 @@ const I18N_EN = {
   '没有。': 'None.', '没有符合的任务卡。': 'No matching task cards.', '先写一句任务是什么。': 'Write what the task is first.',
   '不指定': 'Unspecified', '你自己': 'Yourself', '在 GitHub 打开 ›': 'Open on GitHub ›',
   '再派一次（换一家或换个模型）': 'Dispatch again (another vendor or model)', '退回后交给谁接着改': 'Who continues after sending back', '派给哪一家模型': 'Which model to dispatch to',
-  '备注': 'Note', '写给执行者的话': 'Message to the agent', '可不写': 'Optional', '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做': 'What you are not happy with. Small things: accept and open a new card for them. Wrong direction: send it back', '上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡，现在就派出去改吗？': 'has your note, but nobody will act on it: this game has no project lead. Open a new card and send it out now?', '开一张并派出去': 'Open one and send it',
-  '这款游戏没有项目负责人，你留的这句还没人接着办：': 'This game has no project lead, so nobody is acting on what you left here: ', '另开一张，派出去改': 'Open a new card and send it out',
+  '备注': 'Note', '写给执行者的话': 'Message to the agent', '可不写': 'Optional', '不满意的、另外想到的，都写在这里': 'Anything you are not happy with, or thought of along the way', '还有话，写在这里': 'Something to add? Write it here',
   '这次要它注意什么（会写在派活评论里）': 'What it should watch for this time (goes into the dispatch comment)',
   '已合并': 'Merged', '开着': 'Open', '已关': 'Closed', '试玩': 'Play', '看改动': 'View changes', '运行记录': 'Run history', '汇报线': 'Reporting line',
   '父卡': 'Parent card', '子卡': 'Sub-cards', '在等：': 'Waiting on:', '改卡：标题、岗位、目标、验收标准': 'Edit card: title, role, goal, acceptance criteria',
@@ -1036,7 +1044,7 @@ const I18N_EN = {
   '一行一条。执行者交回时逐条对照。': 'One per line. The agent checks each one when handing back.', '记录': 'Log', '条': 'entries', '开卡': 'Create card',
   '开了卡先在“待派活”，选一家模型派出去才开始。': 'A new card starts under "To dispatch". Work begins once you dispatch it to a model.',
   '验收通过并合并': 'Accept and merge', '回话并重派': 'Reply and redispatch', '退回重做': 'Send back',
-  '先在“你的话”里写原因。': 'Write the reason under "Your message" first.', '先在“你的话”里写。': 'Write something under "Your message" first.', '只留话': 'Just comment', '写在卡上，先不通过也不退回': 'Goes on the card without accepting or sending back', '上一张': 'Previous card', '下一张': 'Next card', '等你看的都看完了。': 'That was the last one waiting for you.',
+  '先在“你的话”里写原因。': 'Write the reason under "Your message" first.', '先在“你的话”里写。': 'Write something under "Your message" first.', '只留话': 'Just comment', '留话给项目负责人': 'Message the project lead', '写在卡上，先不通过也不退回': 'Goes on the card without accepting or sending back', '上一张': 'Previous card', '下一张': 'Next card', '等你看的都看完了。': 'That was the last one waiting for you.',
   '再派一次': 'Dispatch again', '交给': 'Hand to', '拆卡': 'to split up',
   '保存改动': 'Save changes', '新任务卡': 'New task card',
 
@@ -1206,6 +1214,7 @@ const I18N_RE = [
   [/^这 (\d+) 张一起通过、关掉？$/, m => 'Accept and close all ' + m[1] + ' cards?'],
   [/^关闭这 (\d+) 张卡$/, m => 'Closes these ' + m[1] + ' cards'],
   [/^(\d+) 份意见你还没看$/, m => m[1] + (m[1] === '1' ? ' note' : ' notes') + ' you have not read'],
+  [/^另有 (\d+) 张做完了，不用你做什么 ›$/, m => m[1] + ' more finished, nothing needed from you ›'],
   [/^另有 (\d+) 张交回了，项目负责人先核对 ›$/, m => m[1] + ' more handed back; the project lead checks ' + (m[1] === '1' ? 'it' : 'them') + ' first ›'],
   [/^没写明要改哪些文件，先等同一个项目的 (#\d+) 做完$/, m => 'It does not say which files it will change, so it waits for ' + m[1] + ' in the same project'],
   [/^(#\d+) 没写明在改哪些文件，先等它做完$/, m => m[1] + ' does not say which files it is changing, so this waits for it'],
@@ -1534,10 +1543,16 @@ function parsePlain(text) {
 }
 const firstLine = s => str(s).replace(META_RE, '').replace(/[*_`>#]/g, '').trim().split('\n').find(x => x.trim()) || '';
 
-// 评论是谁写的：你、某个岗位、或者某个执行者
+// 评论是谁写的：你、某个岗位、或者某个执行者。项目对话里的 Claude 和电脑上的执行器都借你的账号写：前一种带着署名，后一种是交接的样子
+const signed = c => /Generated by \[Claude Code\]/.test(str(c.body)), HAND_RE = /^#{2,4}[ \t]*(?:交接|给[ \t]*HH[ \t]*看)/m;
 function whoOf(c, t) {
-  const login = c.user && c.user.login || '';
-  if (S.me && login === S.me) return /Generated by \[Claude Code\]/.test(str(c.body)) ? '@Claude' : 'you';   // 项目对话里的 Claude 借你的账号写，带着署名
+  const login = c.user && c.user.login || '', b = str(c.body);
+  if (S.me && login === S.me) {
+    if (signed(c)) return '@Claude';
+    if (/^(?:本地执行器|已开 Claude)/.test(b)) return '@本地执行器';
+    if (!HAND_RE.test(b)) return 'you';
+    const j = obj(t && t.jobs[t.jobs.length - 1]); return roleOf(j.role) ? j.role : '@' + (j.vendor ? vendorName(j.vendor) : '本地执行器');
+  }
   if (/claude/i.test(login)) return t && t.role && t.role !== 'you' ? t.role : '@Claude';
   if (/kimi/i.test(login)) return '@Kimi';
   if (/codex|openai/i.test(login)) return t && t.role && t.role !== 'you' ? t.role : '@Codex';
@@ -1545,7 +1560,13 @@ function whoOf(c, t) {
   return '@' + login;
 }
 // 你自己写的话：不是照按钮写的（**验收通过** 之类），也不是执行者、线程借你的账号写的（带记号、标题或署名）
-const byHand = c => !!S.me && obj(c.user).login === S.me && !/<!--|Generated by|^\s*(\*\*|#|🔔|本地执行器|已开 Claude)/.test(str(c.body).replace(FILES_RE, ''));
+const byHand = c => !!S.me && obj(c.user).login === S.me && !/<!--|Generated by|^\s*(\*\*|#(?!\d)|🔔|本地执行器|已开 Claude)/.test(str(c.body).replace(FILES_RE, '')) && !HAND_RE.test(str(c.body));
+// 你在卡上写的话：直接留的，和点“通过”“看过了”“批准”时一起写的
+function wordsOf(c) {
+  if (byHand(c)) return tidy(c.body) || zhEn('（附件）', '(attachments)');
+  const m = !!S.me && obj(c.user).login === S.me && !signed(c) && /^\*\*(?:验收通过|看过了|批准|不批)\*\*(?:（[^）]*）)?[：:]\s*([\s\S]+)$/.exec(tidy(c.body));
+  return m ? m[1].replace(/（已合并 [#\d、]+）$|\n+可以按上面写的做了。$/, '').trim() : '';
+}
 
 function toTask(p, iss, cs) {
   const L = labelsOf(iss), sec = sections(iss.body), meta = marker(iss.body) || {};
@@ -1563,12 +1584,16 @@ function toTask(p, iss, cs) {
   };
   const pm = PARENT_RE.exec(t.body); if (pm) t.up = p.id + '-' + pm[1];
   t.files = filesIn(t.body, t.born).concat(arr(cs).flatMap(c => filesIn(c.body, c.created_at)));
-  t.jobs = []; t.disp = null; let waited = '', asked = t.born;
+  t.jobs = []; t.disp = null; t.talk = []; let waited = '', since = t.born;   // talk：你留过的每一句，和后来谁回了什么
   const jobOf = run => t.jobs.find(j => j.run && j.run === run);
   for (const c of arr(cs)) {
-    const m = marker(c.body);
-    t.left = byHand(c) ? str(c.body).trim() : '';   // 你留的话，后面还没有别人写过东西
-    if (t.left || /^\*\*(退回重做|批准)\*\*/.test(str(c.body))) asked = c.created_at;
+    const m = marker(c.body), say = wordsOf(c), q = lastSay(t), b = str(c.body);
+    if (say || /^\*\*(退回重做|批准)\*\*/.test(b)) since = c.created_at;
+    // 你留的话和它的下文。回话认 Claude 署了名的（派了活也算）；你自己又派了、退回了、另开了卡，就不用等谁回那一句
+    if (say && q && unheard(t)) Object.assign(q, { at: c.created_at, x: q.x + '\n' + say });
+    else if (say) t.talk.push({ at: c.created_at, x: say, re: [] });
+    else if (q && signed(c)) q.re.push({ at: c.created_at, x: tidy(b) });
+    else if (q && ((m && m.kind === 'dispatch') || /^\*\*(退回重做|另开了 #)/.test(b))) q.moved = true;
     // 执行者的三种记号：接卡（start）、进度（progress，会被反复改写）、收工记账（run）
     if (m && m.kind === 'start') { t.jobs.push(Object.assign({ st: 'running', steps: [], n: 0, now: '', task: t.id, proj: p.id }, m, { at: m.at || c.created_at })); continue; }
     if (m && m.kind === 'progress') {
@@ -1607,7 +1632,7 @@ function toTask(p, iss, cs) {
   } else {
     // 不经执行器的：发给项目对话里那位 Claude 的，和它自己动手做的。卡上没有执行器的记号，照卡的状态算一件活，点进去就是那个对话
     const own = t.st === 'doing' && !t.run && t.role !== 'you' && !['running', 'handed', 'stale'].includes(obj(t.jobs[t.jobs.length - 1]).st);
-    if (own || sentTo(t)) put({ st: own ? 'handed' : 'queued', at: own ? [asked].concat(t.jobs.map(j => str(j.end || j.at))).sort().pop() : asked, vendor: 'claude', model: 'Claude', effort: '', role: directOf(p.id) ? '' : obj(topMgr()).id || '', route: 'cloud', session: leadOf(p.id) });
+    if (own || sentTo(t)) put({ st: own ? 'handed' : 'queued', at: own ? [since].concat(t.jobs.map(j => str(j.end || j.at))).sort().pop() : since, vendor: 'claude', model: 'Claude', effort: '', role: directOf(p.id) ? '' : obj(topMgr()).id || '', route: 'cloud', session: leadOf(p.id) });
   }
   return t;
 }
@@ -1766,7 +1791,7 @@ async function loadAll0() {
       t.prs = arr((S.projects.find(p => p.id === t.proj) || {}).prs).filter(pr => arr(pr._tasks).includes(t.id));
       if (t.up) { const up = tasks.find(x => x.id === t.up); if (up) up.subs.push(t.id); else t.up = ''; }
     }
-    S.tasks = tasks; S.runs = runs;
+    const old = S.tasks; S.tasks = tasks; S.runs = runs; replied(old);
     S.jobs = tasks.flatMap(t => t.jobs).sort((a, b) => (str(b.at) > str(a.at) ? 1 : -1));
     S.decisions = decs.concat(approvals(tasks));
     for (const r of S.roles) r.week = runs.filter(x => x.role === r.id && x.at >= week0()).length;
@@ -1775,6 +1800,13 @@ async function loadAll0() {
     { const lp = libProj(); if (lp) libLoad(lp); }   // 资料页的目录顺手读一遍（两分钟内读过就不再读），查找里也能搜到文档
   } catch (e) { S.err = e.message || String(e); console.error(e); }
   S.busy--; paint();
+}
+// 面板开着、你留的话刚有人回：说一声，点一下就到那张卡
+function replied(old) {
+  for (const t of S.tasks) {
+    const q = lastSay(t), r = q && q.re[0], o = r && old.find(x => x.id === t.id), p = o && lastSay(o);
+    if (o && Date.now() - Date.parse(r.at) < 9e5 && !(p && p.at === q.at && p.re.length) && U.open !== 'task:' + t.id) toast(t.code + zhEn(' 有回话了：', ' has a reply: ') + plainMd(reText(lastRe(t))).slice(0, 70), 0, { label: '看看', on: () => openTask(t.id) }, 20000);
+  }
 }
 // 待批事项：卡上标了 ap: 并等 HH 的任务卡；还有没对上任务卡的开着的 PR（等你决定合不合并）
 function approvals(tasks) {
@@ -1801,7 +1833,6 @@ async function loadIssueFull(t) {
 const labelsFor = t => [t.st !== 'done' ? 'status:' + t.st : '', t.role && t.role !== 'you' ? 'role:' + t.role : '', t.role === 'you' || t.withYou ? 'who:hh' : '', 'dept:' + t.dept, 'P' + t.pri, t.needs ? 'needs:hh' : '', t.ap ? 'ap:' + t.ap : '', t.run ? 'run:' + t.run : '', 'type:task'].filter(Boolean);
 
 // —— 取数的小工具（页面只通过它们读编制）——
-const DEPT_IDS = ['prod', 'design', 'art', 'eng', 'ux', 'audio', 'qa', 'pub', 'biz'];
 const projOf = id => S.projects.find(p => p.id === id) || null;
 const roleOf = id => S.roles.find(r => r.id === id) || null;
 const chiefOf = () => obj(obj(S.files.roster).chief);   // 总负责人：项目聊天里的 Claude，不是派得动的岗位
@@ -1854,12 +1885,22 @@ async function handled(ts, p) {
   const ok = await p; for (const t of ts) if (ok) GONE.set(t.id, obj(taskById(t.id)).ua); else GONE.delete(t.id);
   paint(); return ok;
 }
-const withLead = t => (t.st === 'review' || t.st === 'blocked') && !t.needs && !!leadOf(t.proj) && fresh(t.ua) && !opinion(t);
-const atHH = t => (t.st === 'review' || t.st === 'blocked' ? !withLead(t) && !opinion(t) : stuck(t)) && !gone(t);   // 在 HH 手上的；其中等批的（ap:）列在决策里，下面不再算一次
+const back = t => t.st === 'review' || t.st === 'blocked';   // 交回了，或者没做成
+// 你留了话还没人回的：先归 CEO，不算“等你”（HH 2026-12-29：留了话，卡上看着像没人理）。半天没人回，照旧放回来
+const lastSay = t => t.talk[t.talk.length - 1], lastRe = t => (q => q && q.re[q.re.length - 1])(lastSay(t)), unheard = t => (q => !!q && !q.re.length && !q.moved)(lastSay(t));
+const talked = t => (q => !!q && (!!q.re.length || !q.moved) && Date.now() - Date.parse((lastRe(t) || q).at) < 3 * 864e5)(lastSay(t));   // 这三天里的，页面上才摆出来；再早的在卡的“记录”里
+// 回话的头一句：写了“给 HH 看”的用那一段的；nextOf 是回话里提到的卡，接着在那里做。交接里的不看，那里会提到别的仓库的卡
+const reText = r => (parsePlain(r.x) || {}).head || r.x.split('\n').map(x => x.replace(/^\s*(?:[-*>]|#{1,6})\s+/, '').trim()).find(Boolean) || '';
+const nextOf = t => [...new Set(arr(obj(lastSay(t)).re).flatMap(r => (p => (p ? [p.head, ...p.did, ...p.you, ...p.know].join('\n') : r.x.split(/^#{2,4} *交接/m)[0]))(parsePlain(r.x)).match(/#\d+(?!\w)/g) || []))].map(n => taskNo(t.proj, +n.slice(1))).filter(x => x && x !== t).slice(0, 4);
+const inTalk = t => back(t) && unheard(t) && !!leadOf(t.proj) && !(t.ap && t.needs) && fresh(lastSay(t).at);
+const withLead = t => back(t) && !!leadOf(t.proj) && !opinion(t) && (inTalk(t) || (!t.needs && fresh(t.ua)));
+// 写着“不用管”、也没有要合并的：做完了，只差收卡，那是 CEO 的事（skills/producer.md）。所以从不算“等你”，另列一组，你想收也可以一次收掉
+const idle = t => t.st === 'review' && kindOf(t) === '不用管' && !t.ap && !withLead(t) && !opinion(t) && !gone(t);
+const atHH = t => (back(t) ? !withLead(t) && !opinion(t) && !idle(t) : stuck(t)) && !gone(t);   // 在 HH 手上的；其中等批的（ap:）列在决策里，下面不再算一次
 const waitsHH = t => atHH(t) && (t.st === 'review' ? !(t.ap && t.needs) : stuck(t) || (!t.ap && (t.needs || !!leadOf(t.proj))));
 // 等你的卡照“要你做什么”排：卡住的、要拍板的在前，再是试玩、看一眼，没写明的在后。要试玩的，玩同一版（同一个没合并的分支，或者都已经在主分支里）的归成一堆：玩一局，一起看完
-const kindOf = t => obj(t.plain).kind || '', openPr = t => arr(t.prs).find(x => x.state === 'open'), buildOf = t => str(obj(obj(openPr(t)).head).ref);
-const RANK = ['拍板', '试玩', '看一眼', '', '不用管'], pileOf = t => (t.st === 'review' && kindOf(t) === '试玩' && obj(projOf(t.proj)).play ? t.proj + '/' + buildOf(t) : t.id);
+const kindOf = t => (k => (k === '不用管' && mergeable(t).length ? '看一眼' : k))(obj(t.plain).kind || ''), openPr = t => arr(t.prs).find(x => x.state === 'open'), buildOf = t => str(obj(obj(openPr(t)).head).ref);
+const RANK = ['拍板', '试玩', '看一眼', ''], pileOf = t => (t.st === 'review' && kindOf(t) === '试玩' && obj(projOf(t.proj)).play ? t.proj + '/' + buildOf(t) : t.id);
 function piles(list) {
   const at = t => [t.st === 'review' ? 1 : 0, RANK.indexOf(kindOf(t)), S.projects.findIndex(p => p.id === t.proj)], m = new Map();
   for (const t of list.slice().sort((a, b) => { const x = at(a), y = at(b), i = x.findIndex((v, k) => v !== y[k]); return i < 0 ? a.no - b.no : x[i] - y[i]; })) m.set(pileOf(t), (m.get(pileOf(t)) || []).concat(t));
@@ -1868,14 +1909,14 @@ function piles(list) {
 const newest = (a, b) => (a.ua < b.ua ? 1 : -1);
 // 点开一张等你的卡，能接着看的是哪些、照什么先后（和清单上一样）
 const turnOf = t => (waitsHH(t) ? piles(S.tasks.filter(x => inProj(x) && waitsHH(x))).flat() : isOpinion(t) ? S.tasks.filter(x => inProj(x) && isOpinion(x)).sort(newest) : []);
-// 每款游戏的负责人叫什么，照岗位表（HH 2026-12-25 把它改名叫 CEO）：话里照常写“项目负责人”，放上页面时换成现在的名字，英文名夹在中文里两边空一格
-function leadSay(s) {
-  const n = str((topMgr() || {}).name) || '项目负责人', cjk = /[\u3400-\u9fff]/;
+// 每款游戏的负责人叫什么，照岗位表（HH 2026-12-25 把它改名叫 CEO）：话里照常写“项目负责人”，放上页面时换成现在的名字，英文名夹在中文里两边空一格。带上卡的，“通用”那边接的是 Claude，就写 Claude
+function leadSay(s, t) {
+  const own = t && directOf(t.proj), n = own ? 'Claude' : str((topMgr() || {}).name) || '项目负责人', cjk = /[\u3400-\u9fff]/;
   if (n === '项目负责人') return s;
-  if (LANG === 'en') return tr(s).replace(/project lead/gi, tr(n));
+  if (LANG === 'en') return tr(s).replace(own ? /the project lead/gi : /project lead/gi, tr(n));
   return str(s).replace(/项目负责人/g, (m, i) => (i && cjk.test(s[i - 1]) && !cjk.test(n[0]) ? ' ' : '') + n + (cjk.test(s[i + m.length] || '') && !cjk.test(n[n.length - 1]) ? ' ' : ''));
 }
-const stText = t => (stuck(t) ? JST[t.jobs[t.jobs.length - 1].st][0] : sentTo(t) ? leadSay(directOf(t.proj) ? '等 Claude 接' : '等项目负责人接') : onRun(t) ? JST.running[0] : onQueue(t) ? JST.queued[0] : isOpinion(t) ? '给你看的意见' : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : t.drop ? '不做了' : t.st === 'review' && KIND[kindOf(t)] ? KIND[kindOf(t)][0] : ST[t.st]);
+const stText = t => (stuck(t) ? JST[t.jobs[t.jobs.length - 1].st][0] : sentTo(t) ? leadSay('等项目负责人接', t) : onRun(t) ? JST.running[0] : onQueue(t) ? JST.queued[0] : isOpinion(t) ? '给你看的意见' : inTalk(t) ? leadSay('你留了话，等项目负责人回', t) : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : t.drop ? '不做了' : t.st === 'review' && KIND[kindOf(t)] ? KIND[kindOf(t)][0] : ST[t.st]);
 const stTone = t => (waitsHH(t) ? 'bad' : onQueue(t) ? 'warn' : onRun(t) || t.st === 'doing' ? 'info' : t.st === 'done' && !t.drop ? 'ok' : 'mute');   // 红黄蓝只给等你、排队、在跑，和数字标记一个意思；等别人的是灰的
 const isTrial = pr => str(pr.body).includes('<!-- studio-trial -->');   // 试验的 PR：只给你试玩比较，从不合并（执行器写的记号）
 const mergeable = t => t.prs.filter(pr => pr.state === 'open' && !isTrial(pr));
@@ -1888,11 +1929,11 @@ function tally(id) {
 
 // —— 写：每一步都是一次公开的 GitHub 操作，做完重读一遍。返回写成了没有（没写成，页面要把人写的字留着）——
 // x 是动的那张卡：写成了，在这款游戏的门铃上留一句，项目负责人几秒内就醒来看（runner/README.md“门铃”）。叫不响也不要紧，它还会定时回来看
-async function op(what, gh, fn, x) {
+async function op(what, gh, fn, x, hint) {
   let ok = false; const bye = flash('正在写进 GitHub…', 0, null, 60e3);
   S.busy++; paint();
   try { await fn(); ok = true; const p = x && projOf(x.proj), n = x && (x.pr || x.issue || x.no);
-    if (p && p.bell) await comment({ proj: p.id, no: p.bell }, '🔔 HH 在面板上' + what + (!n || what.includes('#' + n) ? '' : '（#' + n + '）') + '。\n\n_面板自动留的一句。原话在卡上，以那里为准。_').catch(() => null);
+    if (p && p.bell) await comment({ proj: p.id, no: p.bell }, '🔔 HH 在面板上' + what + (!n || what.includes('#' + n) ? '' : '（#' + n + '）') + '。' + (hint || '') + '\n\n_面板自动留的一句。原话在卡上，以那里为准。_').catch(() => null);
     S.ops.unshift({ at: nowISO(), what, gh }); bye(); toast(what + '：已写进 GitHub'); }
   catch (e) { S.ops.unshift({ at: nowISO(), what: what + '（失败）', gh: e.message }); bye(); toast(what + ' 没成功：' + e.message, 1, null, 8000); }
   S.busy--; await loadAll();
@@ -1990,20 +2031,10 @@ function runPrompt(f, done) {
 function goNow(t) {
   toast('现在就开，可能和正在改的撞上，合并时要多核对一次。', 0, { label: '就现在开', on: () => dispatchRun(t.id, Object.assign(pickAgain(t), { now: true }), str(t.disp.say)) });
 }
-function dispatchTask(id, say, pk) {
-  const t = taskById(id); if (!t) return;
-  if (pk) return dispatchRun(id, pk, say);
-  if (!t.role) return toast('这张卡没有指派岗位：在“派给谁”里选一家模型，或者先指派岗位。', 1);
-  if (t.role === 'you') return op('你接了 ' + t.code, '把 ' + cardRef(t) + ' 改成进行中', () => writeCard(t, '', L => without(L, 'status:', 'run:').concat('status:doing', 'who:hh')));
-  const r = roleOf(t.role);
-  if (!r || r.off) return toast('这个岗位停用了，先启用它，或者换一个岗位。', 1);
-  return dispatchRun(id, pickOfRole(r, t.proj), say);
-}
 // 交给项目负责人：它接卡后自己决定拆不拆、派给谁，做完汇总向你汇报
 function handToMgr(id, say) {
   const t = taskById(id); if (!t) return;
-  const m = mgrFor(t); if (!m) return dispatchTask(id, say);
-  const pick = roleOf(t.role);
+  const m = mgrFor(t), pick = roleOf(t.role);
   return dispatchRun(id, pickOfRole(m, t.proj), say, '请按路由规则拆卡或直接派给合适的岗位' + (pick ? '（HH 预选的执行岗位是「' + pick.name + '」）' : '') + '，做完汇总向 HH 汇报。');
 }
 const shutCard = (t, say) => writeCard(t, say, L => without(L, 'needs:hh', 'run:', 'status:'), SHUT);
@@ -2013,28 +2044,30 @@ function acceptTask(id, say) {
   return handled([t], op('验收通过 ' + t.code, open.length ? '合并 ' + open.map(pr => 'PR ' + pr.number).join('、') + '，任务卡随之关闭' : '关闭 ' + cardRef(t), async () => {
     for (const pr of open) await mergePr(t, pr.number, 'squash');
     await shutCard(t, '**验收通过**' + (w ? '：' + w : '') + (open.length ? '（已合并 ' + open.map(pr => '#' + pr.number).join('、') + '）' : '') + files);
-  }, t)).then(ok => { if (ok) askMore(t, say || t.left); return ok; });
+  }, t, say ? TALK_ASK : ''));
 }
-// 你在卡上写的话，有常驻项目负责人的游戏由它照着办（skills/producer.md）。没有的，没人接着办：问一句，替你另开一张、马上派出去，原来那张上记下开到了哪
-const noLead = t => !!t.left && !leadOf(t.proj);
-// 派给谁：原来那张有岗位的照岗位，没有的和在派活框里直接发一样
-function followUp(t, say) {
-  const r = roleOf(t.role), d = r && !r.off && r.vendor !== 'other' ? pickOfRole(r, t.proj) : null, role = d ? t.role : '', pk = firstPick(d, role); if (!pk.pin) delete pk.pin;
-  return newTask({ proj: t.proj, dept: t.dept, pri: String(num(t.pri)), role, title: headOf(cutFiles(say)[0]) || '照附件改 ' + t.code, why: '接着 ' + t.code + '「' + t.title + '」。HH 写的：' + say, dod: '', say: '' }, id => comment(t, '**另开了 #' + id.split('-').pop() + ' 去改。**'), pk);
+// 只留话（拿不准能不能通过，或者另有想法）：写在卡上，拿掉 needs:hh，球就到了 CEO 那边；敲门铃叫它来，在卡上回，再给卡一个结局（skills/producer.md）。等批的（ap:）还是等你批，标签不动
+const TALK_ASK = 'HH 写了话：照规矩里“HH 在卡上留了话”那一节，在那张卡上回一句，再给卡一个结局。';
+function leaveWords(t, say) {
+  const lead = leadOf(t.proj), hand = back(t) && !!lead && !t.ap;
+  return handled(hand ? [t] : [], op('留话 ' + t.code, '写到 ' + cardRef(t), () => (hand && t.needs ? writeCard(t, say, L => without(L, 'needs:hh')) : comment(t, say)), t, TALK_ASK)).then(ok => {
+    if (ok && lead) toast(leadSay('项目负责人会在这张卡上回你，一般几分钟。回了面板会说一声。', t), 0, null, 6000);
+    return ok;
+  });
 }
-const askMore = (t, say) => { if (say && !leadOf(t.proj)) toast(leadSay(t.code + ' 上你写的那句没人接着办：这款游戏没有项目负责人。另开一张卡，现在就派出去改吗？'), 0, { label: '开一张并派出去', on: () => followUp(t, say) }, 20000); };
+const nudge = t => op('催回话 ' + t.code, '再敲一次门铃', async () => {}, t, TALK_ASK);
 // 玩一局看完的一堆，一次通过：只收不用再合并的（做的东西已经在主分支里），再问一句才写
 function acceptPile(ts) {
   toast('这 ' + ts.length + ' 张一起通过、关掉？', 0, { label: '都通过', on: () => handled(ts, op('验收通过 ' + ts.map(t => t.code).join('、'), '关闭这 ' + ts.length + ' 张卡', async () => {
     for (const t of ts) await shutCard(t, '**验收通过**（和 ' + ts.filter(x => x !== t).map(x => x.code).join('、') + ' 一起，在面板上一次通过的）');
-  }, ts[0])).then(ok => { if (ok) for (const t of ts) askMore(t, t.left); }) });
+  }, ts[0])) });
 }
 // 意见看过了：记一句、关卡，可以一次几张。没有要项目负责人做的事，所以不敲门铃；你留了话的才敲
 function readOpinions(list, say) {
   const ts = list.filter(isOpinion).slice(0, 20), [w, files] = cutFiles(say); if (!ts.length) return;
   return handled(ts, op('看过了 ' + (ts.length > 1 ? ts.length + ' 份意见' : ts[0].code) + (say ? '，留了话' : ''), '在卡上记一句，然后关掉', async () => {
     for (const t of ts) await shutCard(t, '**看过了**' + (w ? '：' + w : files ? '' : '（HH 在面板上点的。只表示看过，不等于同意里面的每一条建议）') + files);
-  }, say ? ts[0] : null));
+  }, say ? ts[0] : null, TALK_ASK));
 }
 // 退回、批准以后叫谁接着做：上次干活的那一家（最近一条派活的设置），没有就按岗位；发给工作室的，还是 Claude 接
 function lastPick(t, same) { const r = roleOf(t.role); return toLead(t) ? null : pickAgain(t, same) || (r && !r.off ? pickOfRole(r, t.proj) : null); }
@@ -2057,28 +2090,23 @@ function composeBody(old, why, dod) {
   return [sec._, why ? '## 为什么\n' + why : '', '## 验收标准\n' + (dod.length ? dod.map(x => '- [' + (done.has(x) ? 'x' : ' ') + '] ' + x).join('\n') : '- [ ] 按上面的要求做完，交接里写清证据'), ...keep.map(k => '## ' + k + '\n' + sec[k])].filter(Boolean).join('\n\n') + files;
 }
 // 开一张卡。给了 pk 就接着派出去；没给，先放在“待派活”
-function newTask(f, done, pk) {
+function newTask(f, done) {
   const p = projOf(f.proj); if (!p) return;
-  const role = f.role === 'auto' ? routeGuess(f.dept) : f.role, x = { proj: p.id }, lab = pk && runLabel(pk.vendor, pk.route), title = f.title.trim();
-  return op(pk ? '新建并派活「' + title + '」：' + pickLine(pk) : '新建任务卡「' + title + '」', '在 ' + p.repo + (pk ? ' 开一张任务卡，写派活评论' + (lab ? '，挂上 ' + lab : '') : ' 新建一个 Issue'), async () => {
+  const role = f.role, x = { proj: p.id }, title = f.title.trim();
+  return op('新建任务卡「' + title + '」', '在 ' + p.repo + ' 新建一个 Issue', async () => {
     const ms = p.stage && p.prs ? await api('GET', '/repos/' + p.repo + '/milestones?state=open').then(l => (l.find(m => str(m.title).startsWith(p.stage.code)) || {}).number).catch(() => undefined) : undefined;
     const labels = ['type:task', 'status:todo', 'dept:' + f.dept, 'P' + f.pri].concat(role === 'you' ? ['who:hh'] : role ? ['role:' + role] : []);
     const iss = await api('POST', '/repos/' + p.repo + '/issues', { title, body: composeBody(f.say.trim() ? '_' + f.say.trim() + '_' : '', f.why.trim(), lines(f.dod)), milestone: ms, labels });
     x.no = iss.number; if (done) await done(p.id + '-' + iss.number);
-    if (pk) { await comment(x, dispatchBody(x, pk, '')); await api('PUT', issuePath(x) + '/labels', { labels: dispatchLabels(pk)(labels) }); if (lab === 'run:local') pokeRunner(); }
   }, x);
 }
 function saveTask(t, f, ch, say) {
-  return op('改任务卡 ' + t.code + (ch.length ? '：' + ch.join('、') : '，加了一句话'), '改 ' + cardRef(t), async () => {
+  if (!ch.length) return leaveWords(t, say.trim());
+  return op('改任务卡 ' + t.code + '：' + ch.join('、'), '改 ' + cardRef(t), async () => {
     if (ch.some(x => x === '标题' || x === '目标' || x === '验收标准')) await api('PATCH', issuePath(t), { title: f.title.trim(), body: composeBody(t.body, f.why.trim(), lines(f.dod)) });
     if (ch.includes('执行岗位') || ch.includes('分量')) await writeCard(t, '', L => without(L, 'role:', 'who:hh', 'P0', 'P1', 'P2', 'run:').concat('P' + f.pri, f.role === 'you' ? 'who:hh' : f.role ? 'role:' + f.role : []).flat());
     if (say) await comment(t, say.trim());
   }, t);
-}
-// 按路由规则猜一个默认岗位：按部门套；正式的路由由项目负责人读 routing.md
-function routeGuess(dept) {
-  const on = id => roleOf(id) && !roleOf(id).off, want = { design: 'design', art: 'art', ux: 'art', pub: 'copy', qa: 'sim' }[dept];
-  return on(want) ? want : DEPT_IDS.includes(dept) && on('lead') ? 'lead' : '';
 }
 
 // —— 决策与待批 ——
@@ -2315,7 +2343,7 @@ function runnerState() {
 function waitOf(j) {
   if (j.route === 'gh') return { why: '等 GitHub 开工（通常一分钟内）' };
   const R = runnerState(), t = taskById(j.task) || {}, p = projOf(j.proj) || {}, q = arr(R.queue).find(x => x.repo === p.repo && x.issue === t.no);
-  if (sentTo(t)) return { why: !p.bell ? '门铃没接上，Claude 要晚些才看得到' : Date.now() - Date.parse(j.at) >= 15 * 60e3 ? '过了一刻钟还没接，多半没听到：到那个对话里叫它一声' : leadSay(directOf(t.proj) ? '等 Claude 接，通常几分钟内' : '等项目负责人接，通常几分钟内') };
+  if (sentTo(t)) return { why: !p.bell ? '门铃没接上，Claude 要晚些才看得到' : Date.now() - Date.parse(j.at) >= 15 * 60e3 ? '过了一刻钟还没接，多半没听到：到那个对话里叫它一声' : leadSay('等项目负责人接，通常几分钟内', t) };
   if (!R.on) return { why: R.unknown ? '' : '家里的电脑不在线，上线就接着排', code: 'off' };
   return q ? { why: leadSay(str(q.why)), code: q.code, until: q.until } : { why: '等你的电脑来接（每 20 秒看一次）' };
 }
@@ -3834,6 +3862,26 @@ function vendorCards() {
 const plainMd = s => str(s).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '');
 // 清单里的一句话：写了给 HH 看的那段就用它的头一句；没写的拿交接的头一句顶上（解谜的游戏那里可能写着谜底，不摊出来）
 const sayOf = t => (stuck(t) ? (t.jobs[t.jobs.length - 1].st === 'lost' ? '派到 GitHub 云端，十分钟了还没开工。点开再派一次，或者换到你的电脑上做。' : '做到一半，三小时没动静了，多半断了。点开再派一次。') : t.plain ? raw(plainMd(t.plain.head)) : !t.hand ? '' : answersChip(t.proj) ? '写着谜底，点开看。' : raw(plainMd(arr(t.hand.did)[0]).slice(0, 160)));
+// 你留的话回了没有、回了什么：清单里占一行。回的就是“给 HH 看”那一段的，不重复写。还在等的摆出你的话，状态那里写着等谁回；等久了写明多久了
+const talkLine = (t, tag) => { const q = lastSay(t), r = lastRe(t); return !talked(t) ? null : h(tag + '.say.re', r ? [h('i', leadSay('项目负责人回了：', t)), raw(plainMd(reText(r)))] : inTalk(t) ? yours(q) : zhEn('你 ' + ago(q.at) + '留的话，还没人回', 'No reply yet to what you wrote ' + tr(ago(q.at)))); };
+const yours = q => [zhEn('你：', 'You: '), raw(plainMd(q.x))];
+const sayRows = (t, tag, say) => [say && !(talked(t) && lastRe(t) && t.plain && reText(lastRe(t)) === t.plain.head) ? h(tag + '.say', say) : null, talkLine(t, tag)];
+const nextRow = t => (l => (l.length ? h('span.nxt', '接着做：', l.map(x => h('button.chip.' + stTone(x), { type: 'button', title: x.title, onclick: e => { e.stopPropagation(); openTask(x.id); } }, raw(x.code + ' '), stText(x)))) : null))(nextOf(t));
+// 你最近留的话，关了的卡也在：谁回了、回了什么、接着在哪张卡上做（HH 2026-12-29：“或者是有反应但我不知道”）
+function talkCard(ts) {
+  const l = ts.filter(talked).sort((a, b) => (lastSay(a).at < lastSay(b).at ? 1 : -1)), cap = 3; if (!l.length) return null;
+  return h('section#talks.card', sec('你留的话', l.length), h('div.rows', (U.home.talk ? l : l.slice(0, cap)).map(t => h('div.row.go', { role: 'button', tabindex: '0', onclick: () => openTask(t.id), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openTask(t.id); } },
+    h('span.code', t.code), h('span.main', h('b', t.title), h('small', yours(lastSay(t))), inTalk(t) ? null : talkLine(t, 'small'), nextRow(t)), chip(stText(t), stTone(t))))),
+    l.length > cap ? btn(U.home.talk ? '收起' : '其余 ' + (l.length - cap) + ' 件', () => { U.home.talk = !U.home.talk; paint(); }, 'ghost sm') : null);
+}
+// 卡的最上面：你留的话，下面是谁回了什么。全部来回在“记录”里
+function talkBlock(t) {
+  const q = lastSay(t), r = lastRe(t), p = projOf(t.proj) || {}, ctx = docLinks(t), x = r ? (parsePlain(r.x) || {}).head || r.x : '', late = unheard(t) && Date.now() - Date.parse(q.at) > 18e5;
+  return h('div.talk', h('h4', '你留的话', chip(r ? leadSay('项目负责人回了', t) : !leadOf(t.proj) ? '还没人接着办' : leadSay('等项目负责人回', t), r ? 'ok' : 'mute')),
+    h('div.md', mdInline(q.x.length > 400 ? q.x.slice(0, 400) + '…' : q.x, ctx)), h('small', fmtStamp(q.at)),
+    r ? h('div.re', h('div.md', mdInline(x.length > 600 ? x.slice(0, 600) + '…' : x, ctx)), h('small', fmtStamp(r.at))) : null, nextRow(t),
+    late && leadOf(t.proj) && p.bell ? h('div', btn('催一句', () => nudge(t), 'sm')) : null);
+}
 const kindChip = t => (stuck(t) ? chip(stText(t), 'bad') : (k => (k ? chip(k[0], k[1]) : chip(t.st === 'blocked' ? '卡住' : '验收', 'bad')))(t.st === 'review' && KIND[kindOf(t)]));
 const pileName = l => (n => zhEn(n + '：玩一局，' + l.length + ' 张一起看完', n + ': one playthrough covers these ' + l.length))((projOf(l[0].proj) || {}).name);
 const opinionName = list => { const ids = [...new Set(list.map(lastRole))], n = ids.length === 1 ? roleName(ids[0]) : ''; return n ? zhEn(n + '的意见', tr(n) + ': notes for you') : '给你看的意见'; };
@@ -3849,7 +3897,7 @@ function opinionCard(list) {
 const toWait = at => { P.tab.tasks = 'open'; U.tasks.f = 'open'; go('tasks', at); };   // 任务页上等你的那几组
 function viewHome() {
   const ts = S.tasks.filter(inProj), ds = S.decisions.filter(inProj);
-  const rev = piles(ts.filter(waitsHH)).flat(), pend = ds.filter(waitsYou), led = ts.filter(withLead).length;
+  const rev = piles(ts.filter(waitsHH)).flat(), pend = ds.filter(waitsYou), led = ts.filter(withLead).length, over = ts.filter(idle).length;
   const act = activeJobs(), run = working(act), wait = inLine(waiting(act));
   const wk = S.runs.filter(x => inProj(x) && x.at >= week0()), back = wk.filter(x => x.ok).length;
   // 全部项目：照执行器记的账（37_usage）；只看一款游戏时，账里不分游戏，把它自己卡上记的加起来
@@ -3864,7 +3912,7 @@ function viewHome() {
     h('span.code', d.code), h('span.main', h('b', d.title), h('small.say', d.ask ? raw(firstLine(d.ask)) : d.ap ? d.ap + '，等你批' : '等你定')), chip(d.ap ? '待批' : zhEn('决策', 'Decision'), 'bad')))
     .concat(piles(rev).map(([t, ...more]) => (more.length ? h('button.row', { type: 'button', onclick: () => toWait('pile-' + t.id) },
       h('span.code', zhEn(more.length + 1 + '张', more.length + 1 + ' cards')), h('span.main', h('b', pileName([t, ...more])), h('small.say', raw([t, ...more].map(x => x.code + ' ' + x.title).join('；')))), kindChip(t))
-      : h('button.row', { type: 'button', onclick: () => openTask(t.id) }, h('span.code', t.code), h('span.main', h('b', t.title), h('small.say', sayOf(t) || (t.st === 'blocked' ? '卡住了，等你回话' : '交回了，等你验收'))), kindChip(t)))));
+      : h('button.row', { type: 'button', onclick: () => openTask(t.id) }, h('span.code', t.code), h('span.main', h('b', t.title), sayRows(t, 'small', sayOf(t) || (t.st === 'blocked' ? '卡住了，等你回话' : '交回了，等你验收'))), kindChip(t)))));
   const cap = 6, shown = U.home.more ? waitRows : waitRows.slice(0, cap);
   const recent = jobsIn().filter(j => !ACTIVE.includes(j.st) && j.st !== 'lost').slice(0, U.home.done ? 20 : 6);
   const p = allProj() ? null : projOf(S.proj), ms = stageOf(p), gates = ms ? objs(ms.gates) : [], openG = gates.filter(g => g.st !== 'pass');
@@ -3879,8 +3927,9 @@ function viewHome() {
           wait.length ? [h('h4.subh', '排队', h('span.n.y', String(wait.length))), h('div', wait.map(j => jobRow(j)))] : null),
         h('section.card', sec('等你处理', pend.length + rev.length || null, rev.length > 1 ? btn('一张张看', () => openTask(rev[0].id), 'sm', { style: { marginLeft: 'auto' } }) : null, ''), waitRows.length ? h('div.rows', shown) : h('div.empty', '现在没有等你的事。'),
           waitRows.length > cap ? btn(U.home.more ? '收起' : '其余 ' + (waitRows.length - cap) + ' 件', () => { U.home.more = !U.home.more; paint(); }, 'ghost sm') : null,
-          led ? h('button.linkish', { type: 'button', onclick: () => go('tasks') }, leadSay('另有 ' + led + ' 张交回了，项目负责人先核对 ›')) : null),
-        opinionCard(ts),
+          led || over ? h('div.nxt', led ? h('button.linkish', { type: 'button', onclick: () => go('tasks') }, leadSay('另有 ' + led + ' 张交回了，项目负责人先核对 ›')) : null,
+            over ? h('button.linkish', { type: 'button', onclick: () => toWait('idle') }, '另有 ' + over + ' 张做完了，不用你做什么 ›') : null) : null),
+        talkCard(ts), opinionCard(ts),
         h('section.card', sec('最近交回', null, recent.length >= 6 ? h('button.more', { type: 'button', onclick: () => { U.home.done = !U.home.done; paint(); } }, U.home.done ? '收起' : '更多') : null),
           recent.length ? h('div', recent.map(j => jobRow(j, { short: true, cost: true }))) : h('div.empty', '还没有交回的活。'))),
       h('div.stack',
@@ -3923,9 +3972,9 @@ function handBlock(hd, ctx) {
 }
 // 一张卡最上面的那一段，写给做游戏的人看（10_store 的 parsePlain）：做成了什么、要你做什么、要知道什么。不用去 GitHub 翻
 function plainBlock(t) {
-  const x = t.plain, ctx = docLinks(t), wait = atHH(t), merge = mergeable(t), see = seeBtns(t), k = KIND[x.kind];
+  const x = t.plain, ctx = docLinks(t), wait = atHH(t), merge = mergeable(t), see = seeBtns(t), k = KIND[t.st === 'review' ? kindOf(t) : x.kind];
   const say = k => { const l = x[k], n = x.top[k] || l.length === 1 ? 1 : 0; return [n ? h('p', mdInline(l[0], ctx)) : null, l.length > n ? h('ul.bul', l.slice(n).map(y => h('li', mdInline(y, ctx)))) : null]; };
-  const then = isOpinion(t) ? '看完点“看过了”就行，不挡进度。' : !wait ? '' : merge.length ? '点“验收通过”，这一版就合并进主分支。' : openPr(t) ? '这是只给你比较的试验版：点“验收通过”只关掉这张卡，不合并。' : directOf(t.proj) ? '点“验收通过”只是关掉这张卡。' : '点“验收通过”只是关掉这张卡，游戏不会变。';
+  const then = isOpinion(t) ? '看完点“看过了”就行，不挡进度。' : idle(t) ? leadSay('不点也行，项目负责人会收掉。想现在收，就点“验收通过”。', t) : !wait ? '' : merge.length ? '点“验收通过”，这一版就合并进主分支。' : openPr(t) ? '这是只给你比较的试验版：点“验收通过”只关掉这张卡，不合并。' : directOf(t.proj) ? '点“验收通过”只是关掉这张卡。' : '点“验收通过”只是关掉这张卡，游戏不会变。';
   return h('div.plain', h('p.lead', mdInline(x.head, ctx)),
     x.did.length ? h('div', h('h4', '做了什么'), say('did')) : null,
     x.you.length || k || see.length ? h('div.ask' + (k && k[1] !== 'mute' && (wait || isOpinion(t)) ? '.acc' : ''), h('h4', '要你做什么', k ? chip(k[0], k[1]) : null), say('you'), see.length ? h('div.see', see) : null, then ? h('small', then) : null) : null,
@@ -3941,7 +3990,7 @@ const seeBtns = t => t.prs.flatMap(pr => prBtns(t, pr, kindOf(t) === '看一眼'
 // 任务：一张清单，等你的在最上面。点开一张卡：看交接、PR、每次运行，派给某一家模型，验收或退回
 const TF = [['open', '开着的'], ['wait', '等你', ''], ['doing', '在跑', '.b'], ['queue', '排队', '.y'], ['todo', '待派活'], ['backlog', '稍后'], ['done', '已完成'], ['parked', '暂停']];   // 第三样是数目的颜色，和左栏的标记一样
 // 一张卡归哪一类，只归一类：分组和上面的筛选都照它。从上往下，头一个对得上的算数
-const LANE = [['wait', waitsHH], ['held', atHH], ['note', isOpinion], ['lead', withLead], ['doing', onRun], ['queue', onQueue], ['mine', t => t.st === 'doing'], ['todo', t => t.st === 'todo'], ['backlog', t => t.st === 'backlog']];
+const LANE = [['wait', waitsHH], ['held', atHH], ['note', isOpinion], ['talk', inTalk], ['lead', withLead], ['idle', idle], ['doing', onRun], ['queue', onQueue], ['mine', t => t.st === 'doing'], ['todo', t => t.st === 'todo'], ['backlog', t => t.st === 'backlog']];
 const laneOf = t => (t.st === 'done' || t.st === 'parked' ? t.st : (LANE.find(([, is]) => is(t)) || [''])[0]);
 const tfilter = k => (k === 'open' ? t => t.st !== 'done' && t.st !== 'parked' : t => laneOf(t) === k);
 const lineUp = ts => inLine(ts.map(t => t.jobs.find(j => j.st === 'queued'))).map(j => taskById(j.task));   // 排队的，照执行器排的先后
@@ -3954,7 +4003,7 @@ function trow(t, acts) {
     onkeydown: e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); openTask(t.id); } },
   },
     aj ? vav(aj.vendor, 1) : h('span', { style: { width: '22px', display: 'grid', placeItems: 'center', flex: 'none' } }, h('i.dot.' + stTone(t))),
-    h('span.tt', h('b', t.title), say ? h('span.say', say) : null, h('small', sub.map(x => h('span', x)))),
+    h('span.tt', h('b', t.title), sayRows(t, 'span', say), h('small', sub.map(x => h('span', x)))),
     h('span.side', pchip(t.proj), aj ? (c => (c.classList.add('run'), c))(chip((JST[aj.st] || [''])[0] + ' · ' + modelName(aj.vendor, aj.model), JST[aj.st] ? JST[aj.st][1] : 'mute', aj.st === 'running')) : rchip(holder(t), t.withYou), acts || null));
   return row;
 }
@@ -3973,20 +4022,22 @@ function viewTasks() {
     if (stuck(t) || laneOf(t) === 'todo') return btn([icon('send'), stuck(t) ? '再派一次' : '派活'], () => openTask(t.id, { focusRun: true }), 'sm');
     return null;
   };
-  const group = (title, l, sub, rows, tone) => (l.length ? h('section.tsec', h('header', h('h3', title), h(tone != null ? 'span.n' + tone : 'span.cnt', String(l.length)), sub ? h('span.sub', sub) : null), h('div.tlist', rows ? rows(l) : l.map(t => trow(t, acts(t))))) : null);
+  const group = (title, l, sub, rows, tone, more) => (l.length ? h('section.tsec', h('header', h('h3', title), h(tone != null ? 'span.n' + tone : 'span.cnt', String(l.length)), sub ? h('span.sub', sub) : null, more), h('div.tlist', rows ? rows(l) : l.map(t => trow(t, acts(t))))) : null);
   // 等你的，照要你做什么分开；玩同一版就能看完的归成一堆（10_store 的 piles）：打一局，一起通过
   const heap = l => piles(l).map(p => [p.length > 1 ? h('div.pile#pile-' + p[0].id, h('b', pileName(p)), btn([icon('play'), '试玩'], () => playBuild(p[0].proj, buildOf(p[0])), 'sm'),
     p.some(t => mergeable(t).length) ? null : btn('都通过', () => acceptPile(p), 'sm ok')) : null, p.map(t => trow(t, acts(t)))]);
   const G = k => list.filter(t => laneOf(t) === k), mine = G('wait'), of = k => mine.filter(t => t.st === 'review' && kindOf(t) === k);
   const ask = (title, l, sub) => group(title, l, sub, heap, '');   // 这几组加起来，就是“等你”的那个数
   const waits = [ask('卡住了', mine.filter(t => t.st !== 'review'), '等你回话，或者没做成要再派一次'), ask('等你拍板', of('拍板'), '等你一句话才能往下走'), ask('等你试玩', of('试玩'), '打开玩一局，再点通过或退回'),
-    ask('看一眼就行', of('看一眼'), '看过点通过'), ask('等你验收', of(''), '模型交回了，看过点通过或退回'), ask('不用你做什么', of('不用管'), '点通过就关掉')];
+    ask('看一眼就行', of('看一眼'), '看过点通过'), ask('等你验收', of(''), '模型交回了，看过点通过或退回')];
   let body;
   if (f === 'wait') body = waits;
   else if (f === 'open') {
     const nowStage = t => { const st = stageOf(projOf(t.proj)); return !st || !t.ms || t.ms === st.id; };
-    body = [...waits, group('等一个决定', G('held'), '在“决策”页里定了，它就接着走'), group(opinionName(G('note')), G('note').sort(newest), opinionNote()),
+    const over = G('idle');
+    body = [...waits, group('等一个决定', G('held'), '在“决策”页里定了，它就接着走'), group(leadSay('等项目负责人回你'), G('talk'), '你留了话，它会在那张卡上回'), group(opinionName(G('note')), G('note').sort(newest), opinionNote()),
       group(leadSay('等项目负责人核对'), G('lead'), '先由它核对、合并，要你看的它会放到上面来'),
+      group(h('span#idle', '不用你做什么'), over, leadSay('做完了，等项目负责人收掉；你想收也可以点'), null, null, over.length > 1 ? btn('都收掉', () => acceptPile(over), 'sm') : null),
       group('在跑', G('doing'), '', null, '.b'), group('排队', lineUp(G('queue')), '不用管，轮到了自动开工', null, '.y'), group('你自己在做', G('mine')),
       group('待派活', G('todo'), '点“派活”选一家模型'), group('稍后', G('backlog').filter(nowStage), '当前阶段的'), group('后面的阶段', G('backlog').filter(t => !nowStage(t)))];
   } else {
@@ -4044,8 +4095,7 @@ function openTask(id, preset) {
     if (+f.pri !== t.pri) ch.push('分量');
     if (f.why.trim() !== str(t.why)) ch.push('目标');
     if (JSON.stringify(dod) !== JSON.stringify(t.dod)) ch.push('验收标准');
-    if (!ch.length && !say) return;
-    saveTask(t, f, ch, say).then(ok => { if (ok && (t.st === 'review' || t.st === 'blocked')) askMore(t, say); });
+    if (ch.length || say) saveTask(t, f, ch, say);
   }
   const go2 = () => { if (held()) return; const how = repick(); rememberPick(pk); out(say => dispatchRun(id, how, say)); };
   // 通过、退回、看过了：做完接着打开下一张。按钮还在原来的地方，所以隔一会儿才认下一次点，免得连点两下把下一张也点了
@@ -4058,7 +4108,7 @@ function openTask(id, preset) {
   openSheet(() => {
     const t = isNew ? t0 : taskById(id) || t0, r = roleOf(t.role), hr = isNew ? null : roleOf(holder(t)), blk = isNew || t.st === 'review' ? [] : blockedBy(t);
     const roleOpts = [['', '不指定']].concat(S.roles.filter(x => !x.off || x.id === t.role).map(x => [x.id, x.name]), [['you', '你自己']]);
-    const aj = isNew ? null : t.jobs.find(j => ACTIVE.includes(j.st)), rev = t.st === 'review' || t.st === 'blocked', live = !isNew && t.st !== 'done', boss = live && !toLead(t) && isBoss(r, t.proj) && !aj, dir = live && (toLead(t) || boss), canRun = live && !dir;   // dir：发给项目对话里的 Claude 的，不用挑模型；boss：岗位写着 CEO、还没派过去
+    const aj = isNew ? null : t.jobs.find(j => ACTIVE.includes(j.st)), rev = back(t), lead = !isNew && leadOf(t.proj), shut = lead && t.st === 'done', live = !isNew && t.st !== 'done', boss = live && !toLead(t) && isBoss(r, t.proj) && !aj, dir = live && (toLead(t) || boss), canRun = live && !dir;   // dir：发给项目对话里的 Claude 的，不用挑模型；boss：岗位写着 CEO、还没派过去
     const pause = () => btn(t.st === 'parked' ? '恢复' : zhEn('暂停', 'Pause'), () => { closeSheet(true); pauseTask(id); }, 'ghost sm');
     const pick = canRun ? [runPicker(pk, t.proj),
       Array.isArray(more.files) || arr(more.after).length || more.trial ? h('p.small.tx2', Array.isArray(more.files) ? [more.files.length ? '只改：' : '不改现有的文件。', raw(more.files.join('、')), more.files.length ? '。' : ''] : null, arr(more.after).length ? ['先等：', raw(more.after.map(x => (/#/.test(x) ? x : '#' + x)).join('、')), '。'] : null, more.trial ? '试验，做完不合并。' : null) : null] : null;
@@ -4077,10 +4127,11 @@ function openTask(id, preset) {
           t.legacy ? chip('原 ' + t.legacy, 'mute') : null, t.ap ? chip('待批 ' + t.ap, 'bad') : null, r ? rchip(r.id) : null,
           h('a.linkish', { href: t.url, target: '_blank', rel: 'noopener', style: { marginLeft: 'auto' } }, '在 GitHub 打开 ›')),
       aj ? h('div.card.flat', { style: { padding: '4px 8px' } }, jobRow(aj)) : stuck(t) ? h('div.hint.warn', sayOf(t)) : null,
+      !isNew && talked(t) ? talkBlock(t) : null,
       t.plain ? plainBlock(t) : rev ? [h('div.hint', '这张卡没有写给你看的说明，下面是执行者之间交接的原话。看不明白就退回，让它补一段。'), hand] : null,
       canRun && !rev ? h('div.sblock' + (preset && preset.focusRun ? '.focus' : ''), h('h4', aj ? '再派一次（换一家或换个模型）' : '派给哪一家模型'), pick) : null,
-      rev && noLead(t) ? h('div.hint.warn', { style: { display: 'flex', gap: '10px', alignItems: 'center' } }, h('span', { style: { flex: 1 } }, leadSay('这款游戏没有项目负责人，你留的这句还没人接着办：'), raw((firstLine(tidy(t.left)) || zhEn('附件', 'Attachments')).slice(0, 80) + (tidy(t.left).length > 80 ? '…' : ''))), btn('另开一张，派出去改', () => { closeSheet(true); followUp(t, t.left); }, 'sm')) : null,
-      fld(isNew ? '备注' : rev || dir ? '你的话' : '写给执行者的话', farea(f, 'say', 2, isNew || isOpinion(t) ? '可不写' : dir && !rev ? '要补一句的写在这里，发过去 Claude 就看得到' : rev ? '不满意的写在这里。小地方可以先通过，另开一张卡改；方向不对就退回重做' : '这次要它注意什么（会写在派活评论里）')), isNew ? null : attBox('say'),
+      fld(isNew ? '备注' : rev || dir || shut ? '你的话' : '写给执行者的话', farea(f, 'say', 2, isNew || isOpinion(t) ? '可不写' : dir && !rev ? '要补一句的写在这里，发过去 Claude 就看得到' : shut ? '还有话，写在这里' : rev ? '不满意的、另外想到的，都写在这里' : '这次要它注意什么（会写在派活评论里）'),
+        rev && lead ? leadSay('满意就通过；方向不对就退回重做；拿不准能不能通过，或者另有想法，点“留话给项目负责人”：它会在这张卡上回你，不影响通过的替你收掉，另开一张卡去做。', t) : null), isNew ? null : attBox('say'),
       blk.length ? h('div.hint.warn', '在等：' + blk.map(b => b.code + ' ' + b.title).join('；')) : null,
       !isNew && arr(t.subs).length ? h('div.sblock', h('h4', '子卡'), h('div.rows', arr(t.subs).map(taskById).filter(Boolean).map(x => h('button.row', { type: 'button', onclick: () => openTask(x.id) },
         h('span.code', x.code), h('span.main', h('b', x.title)), rchip(x.role), chip(stText(x), stTone(x)))))) : null,
@@ -4098,13 +4149,13 @@ function openTask(id, preset) {
       : h('footer',
         isOpinion(t) ? btn('看过了', () => done(say => readOpinions([t], say)), 'ok') : rev ? btn(mergeable(t).length ? '验收通过并合并' : '验收通过', () => done(say => acceptTask(id, say)), 'ok') : null,
         rev ? btn(t.st === 'blocked' ? '回话并重派' : '退回重做', () => { if (!f.say.trim()) return toast('先在“你的话”里写原因。', 1); done(say => { t.disp = repick(); rejectTask(id, say); }); }) : null,
-        canRun && !rev ? btn([icon('send'), aj || stuck(t) ? '再派一次' : '派出去'], go2, 'pri') : boss && !rev ? btn([icon('send'), leadSay('派给项目负责人')], () => held() || out(say => dispatchTask(id, say)), 'pri') : dir && !rev ? btn([icon('send'), '发过去'], () => (f.say.trim() || attOf('say').length ? save() : toast('先在“你的话”里写。', 1)), 'pri') : null,
+        canRun && !rev ? btn([icon('send'), aj || stuck(t) ? '再派一次' : '派出去'], go2, 'pri') : boss && !rev ? btn([icon('send'), leadSay('派给项目负责人')], () => held() || out(say => dispatchRun(id, pickOfRole(r, t.proj), say)), 'pri') : dir && !rev ? btn([icon('send'), '发过去'], () => (f.say.trim() || attOf('say').length ? save() : toast('先在“你的话”里写。', 1)), 'pri') : null,
         mgr ? btn('交给' + mgr.name + '拆卡', () => held() || out(say => handToMgr(id, say))) : null,
-        rev ? btn('只留话', () => (f.say.trim() || attOf('say').length ? done(write) : toast('先在“你的话”里写。', 1)), 'ghost', { title: '写在卡上，先不通过也不退回' }) : btn('保存改动', save, 'ghost'), h('span.sp'),
+        rev || shut ? btn(!lead ? '只留话' : leadSay('留话给项目负责人', t), () => (f.say.trim() || attOf('say').length ? done(write) : toast('先在“你的话”里写。', 1)), rev ? '' : 'pri', { title: '写在卡上，先不通过也不退回' }) : btn('保存改动', save, 'ghost'), h('span.sp'),
         turn.length > 1 ? h('span.turn', step('‹', turn[at - 1], '上一张'), h('span', at + 1 + ' / ' + turn.length), step('›', turn[at + 1], '下一张')) : null,
         live && !rev ? pause() : null);
     return [sheetHead(isNew ? '新任务卡' : t.title, isNew ? '' : t.code), body, foot];
-  }, isNew ? null : { key: 'task:' + id, get: () => { const t = taskById(id); return t && { st: t.st, n: t.log.length, j: t.jobs.map(j => j.st + j.n).join(), pr: t.prs.length }; }, reopen: () => openTask(id) });
+  }, isNew ? null : { key: 'task:' + id, get: () => { const t = taskById(id); return t && { st: t.st, w: unheard(t), n: t.log.length, j: t.jobs.map(j => j.st + j.n).join(), pr: t.prs.length }; }, reopen: () => openTask(id) });
   if (f.say) U.sheetDirty = true;   // 放回来的话：后台读到新的也别重画掉
 }
 
@@ -4882,7 +4933,7 @@ buildNav(); route();
 // 有活在跑时每 20 秒重读一次，平时每 2 分钟；切回这个页面时也重读。正在填表时不打断。左栏标着每个项目的数字，所以哪一款在跑都算，不只看眼前这一款
 setInterval(() => {
   if (document.hidden || !token() || S.busy || U.sheetDirty || Date.now() < restUntil) return;
-  const every = S.jobs.some(j => ACTIVE.includes(j.st)) ? 20000 : 120000;
+  const every = S.jobs.some(j => ACTIVE.includes(j.st)) || S.tasks.some(t => unheard(t) && Date.now() - Date.parse(lastSay(t).at) < 9e5) ? 20000 : 120000;   // 刚留了话，等着看回话的，也读得勤一点
   if (Date.now() - lastLoad >= every) loadAll();
 }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && !S.busy && Date.now() >= restUntil && S.at && Date.now() - Date.parse(S.at) > 30000 && !U.sheetDirty) loadAll(); });
