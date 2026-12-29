@@ -1996,8 +1996,8 @@ const mergePr = (x, n, how) => { const at = '/repos/' + repoOf(x) + '/pulls/' + 
 // pick = { vendor, model, effort, route, role? }。执行者从最近一条派活评论读这些设置
 // 岗位的活默认不指名：执行器照岗位的备选、看余量挑。在 GitHub 上跑的（项目负责人）和执行器不会自己挑的时候，用头一个备选
 const pickOfRole = (r, pid) => (isBoss(r, pid) ? { vendor: 'claude', model: '', effort: '', route: 'lead', role: r.id } : r.route === 'local' && canAuto() ? { vendor: 'auto', model: '', effort: '', route: 'local', role: r.id } : { vendor: r.vendor, model: r.model, effort: r.effort, route: r.route, role: r.id });
-// 派活时写的这件活自己的事：会改哪些文件、要等哪几张卡、是不是不合并的试验、避开哪一家、只走订阅。再派一次都带上
-const EXTRA = ['files', 'after', 'trial', 'not', 'pin'];
+// 派活时写的这件活自己的事：会改哪些文件、要等哪几张卡、是不是不合并的试验、避开哪一家、只走订阅、要不要 Blender 窗口、要不要 Unity。再派一次都带上
+const EXTRA = ['files', 'after', 'trial', 'not', 'pin', 'blender', 'unity'];
 const extraOf = d => { const o = {}; for (const k of EXTRA) if (obj(d)[k] != null) o[k] = d[k]; return o; };
 // 照上一次的再派。退回重做（same）还交给上次干活的那一家：派的时候写“自动”的，就是实际挑中的那一家
 function pickAgain(t, same) {
