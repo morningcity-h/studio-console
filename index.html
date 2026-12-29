@@ -1016,7 +1016,7 @@ const I18N_EN = {
   // —— 任务 ——
   '开着的': 'Open', '等你': 'Waiting on you', '已完成': 'Done', '原': 'was', '的子卡': 'sub-card', '等': 'waiting on',
   // 写给你看的那一段，和照它分的几组
-  '等你拍板': 'Your call', '等你试玩': 'Play it', '看一眼就行': 'Take a look', '不用你做什么': 'Nothing needed', '等你一句话才能往下走': 'Work is waiting on your answer', '打开玩一局，再点通过或退回': 'Play a round, then accept or send back', '看过点通过': 'Accept once you have looked',
+  '等你拍板': 'Your call', '要你动手': 'Something for you to do', '照卡上写的做一步，做完留一句': 'Do the step on the card, then leave a note', '做完在下面写一句，点“留话给项目负责人”，它就接着做。': 'When it is done, write a line below and message the project lead. The work goes on from there.', '等你试玩': 'Play it', '看一眼就行': 'Take a look', '不用你做什么': 'Nothing needed', '等你一句话才能往下走': 'Work is waiting on your answer', '打开玩一局，再点通过或退回': 'Play a round, then accept or send back', '看过点通过': 'Accept once you have looked',
   // 你留的话，和谁回了什么
   '你留的话': 'Messages you left', '你留了话，等项目负责人回': 'You left a message; waiting for the project lead', '不点也行，项目负责人会收掉。想现在收，就点“验收通过”。': 'You can leave it: the project lead closes it. To close it now, just accept it.', '还没人接着办': 'Nobody is on it yet',
   '项目负责人回了': 'The project lead replied', '项目负责人回了：': 'The project lead: ', '等项目负责人回': 'Waiting for the project lead', '接着做：': 'Continues on:', '催一句': 'Remind',
@@ -1527,7 +1527,7 @@ function parseHand(text) {
 }
 // 交接前面的“给 HH 看”（AGENTS.md）：用做游戏的人听得懂的话写做成了什么、要你做什么、要知道什么。也可以单独写在一条评论里（CEO 改写的）；一张卡上最新的一段算数
 const PLAIN_KEYS = { 做了什么: 'did', 要你做什么: 'you', '要 HH 做什么': 'you', 要知道的: 'know' };
-const KIND = { 拍板: ['等你拍板', 'bad'], 试玩: ['等你试玩', 'bad'], 看一眼: ['看一眼就行', 'bad'], 不用管: ['不用你做什么', 'mute'] }, KIND_RE = new RegExp('^(?:\\*\\*)?(' + Object.keys(KIND).join('|') + ')(?:\\*\\*)?[。，、；：.,;:\\s]*');
+const KIND = { 拍板: ['等你拍板', 'bad'], 动手: ['要你动手', 'bad'], 试玩: ['等你试玩', 'bad'], 看一眼: ['看一眼就行', 'bad'], 不用管: ['不用你做什么', 'mute'] }, KIND_RE = new RegExp('^(?:\\*\\*)?(' + Object.keys(KIND).join('|') + ')(?:\\*\\*)?[。，、；：.,;:\\s]*');
 function parsePlain(text) {
   text = tidy(text); const at = /^#{2,4}[ \t]*给[ \t]*HH[ \t]*看[ \t]*$/m.exec(text); if (!at) return null;
   const x = { head: [], did: [], you: [], know: [], top: {} }; let cur = 'head';   // top：哪几条在名字后面就写了话，下面的小条是它的细目
@@ -1899,9 +1899,9 @@ const withLead = t => back(t) && !!leadOf(t.proj) && !opinion(t) && (inTalk(t) |
 const idle = t => t.st === 'review' && kindOf(t) === '不用管' && !t.ap && !withLead(t) && !opinion(t) && !gone(t);
 const atHH = t => (back(t) ? !withLead(t) && !opinion(t) && !idle(t) : stuck(t)) && !gone(t);   // 在 HH 手上的；其中等批的（ap:）列在决策里，下面不再算一次
 const waitsHH = t => atHH(t) && (t.st === 'review' ? !(t.ap && t.needs) : stuck(t) || (!t.ap && (t.needs || !!leadOf(t.proj))));
-// 等你的卡照“要你做什么”排：卡住的、要拍板的在前，再是试玩、看一眼，没写明的在后。要试玩的，玩同一版（同一个没合并的分支，或者都已经在主分支里）的归成一堆：玩一局，一起看完
+// 等你的卡照“要你做什么”排：卡住的、要拍板的、要动手的在前，再是试玩、看一眼，没写明的在后。要试玩的，玩同一版（同一个没合并的分支，或者都已经在主分支里）的归成一堆：玩一局，一起看完
 const kindOf = t => (k => (k === '不用管' && mergeable(t).length ? '看一眼' : k))(obj(t.plain).kind || ''), openPr = t => arr(t.prs).find(x => x.state === 'open'), buildOf = t => str(obj(obj(openPr(t)).head).ref);
-const RANK = ['拍板', '试玩', '看一眼', ''], pileOf = t => (t.st === 'review' && kindOf(t) === '试玩' && obj(projOf(t.proj)).play ? t.proj + '/' + buildOf(t) : t.id);
+const RANK = ['拍板', '动手', '试玩', '看一眼', ''], hands = t => back(t) && kindOf(t) === '动手', pileOf = t => (t.st === 'review' && kindOf(t) === '试玩' && obj(projOf(t.proj)).play ? t.proj + '/' + buildOf(t) : t.id);
 function piles(list) {
   const at = t => [t.st === 'review' ? 1 : 0, RANK.indexOf(kindOf(t)), S.projects.findIndex(p => p.id === t.proj)], m = new Map();
   for (const t of list.slice().sort((a, b) => { const x = at(a), y = at(b), i = x.findIndex((v, k) => v !== y[k]); return i < 0 ? a.no - b.no : x[i] - y[i]; })) m.set(pileOf(t), (m.get(pileOf(t)) || []).concat(t));
@@ -1917,7 +1917,7 @@ function leadSay(s, t) {
   if (LANG === 'en') return tr(s).replace(own ? /the project lead/gi : /project lead/gi, tr(n));
   return str(s).replace(/项目负责人/g, (m, i) => (i && cjk.test(s[i - 1]) && !cjk.test(n[0]) ? ' ' : '') + n + (cjk.test(s[i + m.length] || '') && !cjk.test(n[n.length - 1]) ? ' ' : ''));
 }
-const stText = t => (stuck(t) ? JST[t.jobs[t.jobs.length - 1].st][0] : sentTo(t) ? leadSay('等项目负责人接', t) : onRun(t) ? JST.running[0] : onQueue(t) ? JST.queued[0] : isOpinion(t) ? '给你看的意见' : inTalk(t) ? leadSay('你留了话，等项目负责人回', t) : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : t.drop ? '不做了' : t.st === 'review' && KIND[kindOf(t)] ? KIND[kindOf(t)][0] : ST[t.st]);
+const stText = t => (stuck(t) ? JST[t.jobs[t.jobs.length - 1].st][0] : sentTo(t) ? leadSay('等项目负责人接', t) : onRun(t) ? JST.running[0] : onQueue(t) ? JST.queued[0] : isOpinion(t) ? '给你看的意见' : inTalk(t) ? leadSay('你留了话，等项目负责人回', t) : withLead(t) ? leadSay(t.st === 'review' ? '等项目负责人核对' : '没做完，等项目负责人处理') : t.drop ? '不做了' : (t.st === 'review' || hands(t)) && KIND[kindOf(t)] ? KIND[kindOf(t)][0] : ST[t.st]);
 const stTone = t => (waitsHH(t) ? 'bad' : onQueue(t) ? 'warn' : onRun(t) || t.st === 'doing' ? 'info' : t.st === 'done' && !t.drop ? 'ok' : 'mute');   // 红黄蓝只给等你、排队、在跑，和数字标记一个意思；等别人的是灰的
 const isTrial = pr => str(pr.body).includes('<!-- studio-trial -->');   // 试验的 PR：只给你试玩比较，从不合并（执行器写的记号）
 const mergeable = t => t.prs.filter(pr => pr.state === 'open' && !isTrial(pr));
@@ -3883,7 +3883,7 @@ function talkBlock(t) {
     r ? h('div.re', h('div.md', mdInline(x.length > 600 ? x.slice(0, 600) + '…' : x, ctx)), h('small', fmtStamp(r.at))) : null, nextRow(t),
     late && leadOf(t.proj) && p.bell ? h('div', btn('催一句', () => nudge(t), 'sm')) : null);
 }
-const kindChip = t => (stuck(t) ? chip(stText(t), 'bad') : (k => (k ? chip(k[0], k[1]) : chip(t.st === 'blocked' ? '卡住' : '验收', 'bad')))(t.st === 'review' && KIND[kindOf(t)]));
+const kindChip = t => (stuck(t) ? chip(stText(t), 'bad') : (k => (k ? chip(k[0], k[1]) : chip(t.st === 'blocked' ? '卡住' : '验收', 'bad')))((t.st === 'review' || hands(t)) && KIND[kindOf(t)]));
 const pileName = l => (n => zhEn(n + '：玩一局，' + l.length + ' 张一起看完', n + ': one playthrough covers these ' + l.length))((projOf(l[0].proj) || {}).name);
 const opinionName = list => { const ids = [...new Set(list.map(lastRole))], n = ids.length === 1 ? roleName(ids[0]) : ''; return n ? zhEn(n + '的意见', tr(n) + ': notes for you') : '给你看的意见'; };
 const opinionNote = () => leadSay('直接写给你的原话。项目负责人同时在照着改，看不看都不挡进度。');
@@ -3975,7 +3975,7 @@ function handBlock(hd, ctx) {
 function plainBlock(t) {
   const x = t.plain, ctx = docLinks(t), wait = atHH(t), merge = mergeable(t), see = seeBtns(t), k = KIND[t.st === 'review' ? kindOf(t) : x.kind];
   const say = k => { const l = x[k], n = x.top[k] || l.length === 1 ? 1 : 0; return [n ? h('p', mdInline(l[0], ctx)) : null, l.length > n ? h('ul.bul', l.slice(n).map(y => h('li', mdInline(y, ctx)))) : null]; };
-  const then = isOpinion(t) ? '看完点“看过了”就行，不挡进度。' : idle(t) ? leadSay('不点也行，项目负责人会收掉。想现在收，就点“验收通过”。', t) : !wait ? '' : merge.length ? '点“验收通过”，这一版就合并进主分支。' : openPr(t) ? '这是只给你比较的试验版：点“验收通过”只关掉这张卡，不合并。' : directOf(t.proj) ? '点“验收通过”只是关掉这张卡。' : '点“验收通过”只是关掉这张卡，游戏不会变。';
+  const then = isOpinion(t) ? '看完点“看过了”就行，不挡进度。' : idle(t) ? leadSay('不点也行，项目负责人会收掉。想现在收，就点“验收通过”。', t) : !wait ? '' : hands(t) ? leadSay('做完在下面写一句，点“留话给项目负责人”，它就接着做。', t) : merge.length ? '点“验收通过”，这一版就合并进主分支。' : openPr(t) ? '这是只给你比较的试验版：点“验收通过”只关掉这张卡，不合并。' : directOf(t.proj) ? '点“验收通过”只是关掉这张卡。' : '点“验收通过”只是关掉这张卡，游戏不会变。';
   return h('div.plain', h('p.lead', mdInline(x.head, ctx)),
     x.did.length ? h('div', h('h4', '做了什么'), say('did')) : null,
     x.you.length || k || see.length ? h('div.ask' + (k && k[1] !== 'mute' && (wait || isOpinion(t)) ? '.acc' : ''), h('h4', '要你做什么', k ? chip(k[0], k[1]) : null), say('you'), see.length ? h('div.see', see) : null, then ? h('small', then) : null) : null,
@@ -4029,7 +4029,7 @@ function viewTasks() {
     p.some(t => mergeable(t).length) ? null : btn('都通过', () => acceptPile(p), 'sm ok')) : null, p.map(t => trow(t, acts(t)))]);
   const G = k => list.filter(t => laneOf(t) === k), mine = G('wait'), of = k => mine.filter(t => t.st === 'review' && kindOf(t) === k);
   const ask = (title, l, sub) => group(title, l, sub, heap, '');   // 这几组加起来，就是“等你”的那个数
-  const waits = [ask('卡住了', mine.filter(t => t.st !== 'review'), '等你回话，或者没做成要再派一次'), ask('等你拍板', of('拍板'), '等你一句话才能往下走'), ask('等你试玩', of('试玩'), '打开玩一局，再点通过或退回'),
+  const waits = [ask('卡住了', mine.filter(t => t.st !== 'review' && !hands(t)), '等你回话，或者没做成要再派一次'), ask('等你拍板', of('拍板'), '等你一句话才能往下走'), ask('要你动手', mine.filter(hands), '照卡上写的做一步，做完留一句'), ask('等你试玩', of('试玩'), '打开玩一局，再点通过或退回'),
     ask('看一眼就行', of('看一眼'), '看过点通过'), ask('等你验收', of(''), '模型交回了，看过点通过或退回')];
   let body;
   if (f === 'wait') body = waits;
