@@ -2425,7 +2425,7 @@ const U = {
   att: {},                           // 还没发出去的附件：哪个框 → 几份（24_files）
   tasks: { q: '', f: 'open' }, home: {}, dec: { q: '' },   // home.sent：刚派出去、要亮一下的那一件；dec.q：已定的决策里搜的字
   pg: {}, tab: {}, enter: null, pin: null, tops: {}, nav: false,   // 每一处长清单翻到第几页；工作台上两张卡停在哪一签；刚换上来、要淡入的是哪一块；翻页按钮原来在屏幕上的哪里；每一页上次滚到哪；这回换页是不是点出来的（不是，就是“后退”）
-  lib: { path: '', q: '', toc: false, sec: -1 },   // 资料页：正在看哪一篇、搜的字、“本篇目录”开着没有、停在第几节
+  lib: { path: '', q: '', toc: false, sec: -1, at: '' },   // 资料页：正在看哪一篇、搜的字、“本篇目录”开着没有、停在第几节、左边那一列翻到了哪一篇
   runs: { id: '', only: false },     // 试玩页：正在看哪一局、时间线是不是只看标出来的
   use: { v: '', by: 'tok', per: 'day', sel: '', x: null },   // 额度页：看哪一家、颜色按什么、一格是一天还是一周、正指着哪一格、往回翻到哪
   sheet: null, sheetDirty: false, sheetWarned: false, back: null,
@@ -4576,10 +4576,10 @@ const libDoc = (p, f) => { const D = LIBDOC[f.sha] || (LIBDOC[f.sha] = { text: n
 function libSections(L) {
   const by = {}, out = [];
   for (const f of L.files) (by[libDir(f.path)] || (by[libDir(f.path)] = [])).push(f);
-  const key = f => (/^(readme|project)$/i.test(libBase(f.path)) ? '0 ' : '1 ') + libBase(f.path);   // 说明和概况排最前
-  for (const [dir] of LIB_DIRS) if (by[dir]) { out.push({ dir, main: true, files: by[dir] }); delete by[dir]; }
-  for (const dir of Object.keys(by).sort()) out.push({ dir, main: false, files: by[dir] });
-  for (const s of out) s.files.sort((a, b) => key(a).localeCompare(key(b), 'zh', { numeric: true }));
+  const dated = f => /\d{4}-\d\d-\d\d/.test(libBase(f.path)), key = f => (/^(readme|project)$/i.test(libBase(f.path)) ? '0 ' : dated(f) ? '2 ' : '1 ') + libBase(f.path);   // 说明和概况排最前；名字里带日期的（报告、试玩、交接）新的在前
+  for (const [dir] of LIB_DIRS) if (by[dir]) { out.push({ dir, files: by[dir] }); delete by[dir]; }
+  for (const dir of Object.keys(by).sort()) out.push({ dir, files: by[dir] });
+  for (const s of out) s.files.sort((a, b) => (dated(a) && dated(b) ? -1 : 1) * key(a).localeCompare(key(b), 'zh', { numeric: true }));
   return out;
 }
 // 文档里的链接：外面的网址开新页；相对的算成仓库里的路径，怎么打开交给 open（返回给 <a> 的属性，或者 null）
@@ -4639,7 +4639,7 @@ function viewLibrary() {
   if (allProj() && !U.lib.path) return h('div.page', projCards('library'));
   const L = libLoad(p), secs = libSections(L), q = U.lib.q.trim().toLowerCase();
   const at = x => L.files.find(f => f.path === x) || null;
-  const cur = U.lib.path ? at(U.lib.path) : at('docs/project.md') || at('README.md') || L.files.find(f => !isPage(f.path)) || null;
+  const cur = U.lib.path ? at(U.lib.path) : at('docs/project.md') || at('README.md') || L.files.find(f => !isPage(f.path)) || null, here = cur ? p.id + '/' + cur.path : '', came = here !== U.lib.at; U.lib.at = here;   // 刚换了一篇：左边那一列翻到有它的那一页
   const list = h('aside.lib-list',
     h('input#libq.inp', { type: 'search', placeholder: '搜文件名', value: U.lib.q, oninput: e => { U.lib.q = e.target.value; paint(); } }),
     L.err ? h('div.hint.warn', '目录没读出来：', raw(L.err), ' ', btn('重试', () => { libLoad(p, true); paint(); }, 'sm')) : null,
@@ -4647,9 +4647,9 @@ function viewLibrary() {
     secs.map((s, i) => {
       const fs = s.files.filter(f => !q || f.path.toLowerCase().includes(q));
       if (!fs.length) return null;
-      // 手机上先只列文件夹；电脑上常看的几个开着
+      // 先只列文件夹，几十个也一眼看全；电脑上正在看的那一篇在哪个，哪个开着。自己点开的记住
       return fold((q ? 'lib-' + q : '@lib-' + p.id) + '/' + s.dir, [h('b', libDirName(s.dir)), h('span.cnt', String(fs.length))],
-        h('div.lib-files', paged('lib' + i, fs, PHONE_W.matches ? 12 : 40, l => l.map(f => h('a' + (cur && cur.path === f.path ? '.on' : ''), isPage(f.path) ? pageAt(p.id, '', f.path) : { href: libHref(f.path) }, libLabel(f), isPage(f.path) ? chip('网页', 'mute') : null, libAnswer(p, f) ? chip('含谜底', 'mute') : null)), { mini: true, sig: s.dir + q })), q || (!PHONE_W.matches && (s.main || !!(cur && libDir(cur.path) === s.dir))), '.lib-sec');
+        h('div.lib-files', paged('lib' + i, fs, PHONE_W.matches ? 12 : 20, l => l.map(f => h('a' + (cur && cur.path === f.path ? '.on' : ''), isPage(f.path) ? pageAt(p.id, '', f.path) : { href: libHref(f.path) }, libLabel(f), isPage(f.path) ? chip('网页', 'mute') : null, libAnswer(p, f) ? chip('含谜底', 'mute') : null)), { mini: true, sig: s.dir + q, at: came ? fs.indexOf(cur) : -1 })), q || (!PHONE_W.matches && !!cur && libDir(cur.path) === s.dir), '.lib-sec');
     }),
     q && !secs.some(s => s.files.some(f => f.path.toLowerCase().includes(q))) ? h('div.empty', '没有文件名里带这几个字的文档。') : null);
   const doc = cur ? libDocPane(p, L, cur)
@@ -4981,14 +4981,15 @@ const BOX = '.page,.stack,.pair,.grid2,.dlist,.tlist,.rows,.tbar,.pgbox,.tabbox,
 const held = el => (el.querySelectorAll ? [...el.querySelectorAll('input,select,textarea')].concat(el.matches('input,select,textarea') ? el : []).map(x => (x.type === 'checkbox' ? x.checked : x.value)).join('\n') : '');
 // 长文章、一局的时间线：画好一份就一直用那一份，已经在页面上的不拿下来重放（横着滚到哪、选着的字都还在）
 function keep(id, node) { PUT_BACK.clear(); PUT_BACK.set(id, node); node.dataset.kept = id; return document.contains(node) ? h('i', { data: { stay: id } }) : node; }
+const refill = k => { if (k.querySelectorAll) k.querySelectorAll('i[data-stay]').forEach(e => { const n = PUT_BACK.get(e.dataset.stay); if (n) e.replaceWith(n); }); return k; };   // 整块换上去的，里面那篇长文章也放回去，不然是一片白
 function swap(el, kids) {
   const old = [...el.childNodes]; let n = 0;
   kids.forEach((k, i) => {
     const o = old[i], stay = obj(k.dataset).stay; if (stay && o && obj(o.dataset).kept === stay) return; if (stay) k = PUT_BACK.get(stay);
-    if (!o) { el.append(k); n++; }
+    if (!o) { el.append(refill(k)); n++; }
     else if (o.isEqualNode(k) && held(o) === held(k)) return;
     else if (k.matches && k.matches(BOX) && shell(o).isEqualNode(shell(k))) n += swap(o, [...k.childNodes]);
-    else { o.replaceWith(k); n++; }
+    else { o.replaceWith(refill(k)); n++; }
   });
   for (const o of old.slice(kids.length)) { o.remove(); n++; }
   return n;
