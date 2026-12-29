@@ -3869,7 +3869,7 @@ const sayRows = (t, tag, say) => [say && !(talked(t) && lastRe(t) && t.plain && 
 const nextRow = t => (l => (l.length ? h('span.nxt', '接着做：', l.map(x => h('button.chip.' + stTone(x), { type: 'button', title: x.title, onclick: e => { e.stopPropagation(); openTask(x.id); } }, raw(x.code + ' '), stText(x)))) : null))(nextOf(t));
 // 你最近留的话，关了的卡也在：谁回了、回了什么、接着在哪张卡上做（HH 2026-12-29：“或者是有反应但我不知道”）
 function talkCard(ts) {
-  const l = ts.filter(talked).sort((a, b) => (lastSay(a).at < lastSay(b).at ? 1 : -1)), cap = 3; if (!l.length) return null;
+  const l = ts.filter(talked).sort((a, b) => !!lastRe(a) - !!lastRe(b) || (lastSay(a).at < lastSay(b).at ? 1 : -1)), cap = 3;   // 还没人回的在前 if (!l.length) return null;
   return h('section#talks.card', sec('你留的话', l.length), h('div.rows', (U.home.talk ? l : l.slice(0, cap)).map(t => h('div.row.go', { role: 'button', tabindex: '0', onclick: () => openTask(t.id), onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) openTask(t.id); } },
     h('span.code', t.code), h('span.main', h('b', t.title), h('small', yours(lastSay(t))), inTalk(t) ? null : talkLine(t, 'small'), nextRow(t)), chip(stText(t), stTone(t))))),
     l.length > cap ? btn(U.home.talk ? '收起' : '其余 ' + (l.length - cap) + ' 件', () => { U.home.talk = !U.home.talk; paint(); }, 'ghost sm') : null);
