@@ -59,8 +59,9 @@ a{color:var(--acc)}
 ::-webkit-scrollbar{width:10px;height:10px} ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px;border:3px solid transparent;background-clip:content-box}
 
 /* —— 外壳 —— */
-#app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100%}
-#side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:16px 12px 12px;gap:14px}
+#app{display:grid;grid-template-columns:248px minmax(0,1fr);height:100%}
+/* 左栏一眼看全：项目一款一行，九页都摆得下，不在里面再滚一层。窗口实在矮，整条左栏一起滚 */
+#side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:16px 12px 12px;gap:14px;overflow:hidden auto;overscroll-behavior:contain}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
 .logo{width:34px;height:34px;border-radius:10px;flex:none;display:block;box-shadow:0 1px 2px rgba(17,24,39,.18)}
 :root[data-theme="dark"] .logo{box-shadow:0 0 0 1px rgba(255,255,255,.14)}
@@ -72,7 +73,7 @@ a{color:var(--acc)}
 #nav .navh:not(:first-child){margin-top:10px}
 .navh button{border:0;background:none;color:var(--tx3);cursor:pointer;border-radius:6px;padding:3px;display:grid}
 .navh button:hover{background:var(--hover);color:var(--tx)}
-.pj{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid transparent;border-radius:9px;color:var(--tx2);text-decoration:none}
+.pj{display:flex;align-items:center;gap:10px;padding:4px 10px;border:1px solid transparent;border-radius:9px;color:var(--tx2);text-decoration:none}
 .pj:hover{background:var(--hover);color:var(--tx)}
 .pj[aria-current]{background:var(--panel);border-color:var(--line);color:var(--tx);box-shadow:var(--sh)}
 .pj[aria-current] .pjm{background:var(--acc);color:var(--panel)}
@@ -85,8 +86,9 @@ a{color:var(--acc)}
 #icebox > div{display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
 .icel{margin-top:-8px} .icel a{font-size:inherit}
 .pj .t,.pjcard .t,.pjhead .t{flex:1;min-width:0}
-.pj .nm{display:flex;align-items:center;gap:6px}
-.pj b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj .t{display:flex;align-items:baseline;gap:4px} .pj .ns{align-self:center}
+.pj b{flex:0 1 auto;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pj small{flex:1 1 0;min-width:0}
+.pj small:not(#icet *){display:flex;flex-wrap:wrap;gap:0 4px;height:18px;line-height:18px} .pj small:not(#icet *)::before{content:"\200b"} #icet small{margin-left:4px}   /* 数字标记多、放不下的词整个不摆，不留半截 */
 .pj small,.pjcard small{display:block;color:var(--tx3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pjcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(186px,1fr));gap:12px}
 .pjcard{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;color:var(--tx);text-decoration:none}
@@ -95,20 +97,21 @@ a{color:var(--acc)}
 .pjhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pjhead h2{font-size:17px}.pjhead p{color:var(--tx3);font-size:12.5px}
 .pjhead .t{min-width:180px}
-#nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow:auto}
-#nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--tx2);text-decoration:none;font-weight:500}
+#nav{display:flex;flex-direction:column;gap:2px;flex:1 0 auto}
+#nav a{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:9px;color:var(--tx2);text-decoration:none;font-weight:500}
 #nav a:hover{background:var(--hover);color:var(--tx)}
-#nav a[aria-current="page"]{background:var(--panel);color:var(--tx);box-shadow:var(--sh);border:1px solid var(--line);padding:7px 9px}
+#nav a[aria-current="page"]{background:var(--panel);color:var(--tx);box-shadow:var(--sh);border:1px solid var(--line);padding:5px 9px}
 #nav a[aria-current="page"] .ic{color:var(--acc)}
+@media (min-width:821px) and (max-height:840px){ #side{gap:8px;padding-top:10px;padding-bottom:8px} .pj{padding-block:2px} #nav a{padding-block:4px!important} }
 /* 数字标记：红的等你、蓝的在跑、黄的在排队，照这个先后（10_store 的 TALLY）。哪一页上都是这三种颜色 */
 .ns{display:flex;gap:3px;margin-left:auto;flex:none}
 .n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:600;display:inline-grid;place-items:center;flex:none}
 .n.b{background:var(--info)} .n.y{background:#f6b51e;color:#3b2700}
 :root[data-theme="dark"] .n{color:var(--bg)} :root[data-theme="dark"] .n.y{background:var(--warn)}
 #sidefoot{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
-.stl{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:8px;border:0;background:none;cursor:pointer;text-align:left;width:100%}
+.stl{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px;border:0;background:none;cursor:pointer;text-align:left;width:100%}
 .stl:hover{background:var(--hover)}
-.stl .t{min-width:0;flex:1} .stl b{display:block;font-size:12.5px;font-weight:600} .stl small{display:block;color:var(--tx3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stl .t{min-width:0;flex:1;display:flex;align-items:baseline;gap:7px} .stl b{flex:none;font-size:12.5px;font-weight:600} .stl small{flex:1 1 0;min-width:0;color:var(--tx3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--tx3);flex:none}
 .dot.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)} .dot.warn{background:var(--warn);box-shadow:0 0 0 3px var(--warn-bg)} .dot.bad{background:var(--bad);box-shadow:0 0 0 3px var(--bad-bg)} .dot.info{background:var(--info);box-shadow:0 0 0 3px var(--info-bg)}
 .dot.pulse{animation:pulse 1.6s ease-in-out infinite}
@@ -613,6 +616,7 @@ a.row{text-decoration:none}
   #app.menu-open #veil{opacity:1;visibility:visible;transition-delay:0s}
   #side,#nav,#veil{touch-action:pan-y}
   .brand{cursor:pointer} #sideoff{display:inline-flex;margin-left:auto;padding:0 8px}
+  .pj,#nav a,.stl{min-height:40px} #nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;align-content:start} #nav .navh,#nav a:nth-of-type(1){grid-column:1/-1}   /* 九页排成两列，一屏放得下 */
   #menu{display:inline-flex}
   #top{padding:10px 14px;gap:8px}
   #vt{font-size:16px;white-space:nowrap}
@@ -2541,11 +2545,11 @@ function sec(label, cnt, more, tone) {
 }
 // 数字标记（10_store 的 tally）：红的等你、蓝的在跑、黄的在排队，没有就不画。原地改 el 里的数字，变了的轻轻弹一下；停在上面、读屏都说得出各是什么
 function marks(el, x) {
-  for (const [k, , cls] of TALLY) {
+  for (const [i, [k, , cls]] of TALLY.entries()) {
     let b = el.querySelector('[data-n="' + k + '"]'); const n = String(num(x[k]));
     if (n === '0') { if (b) b.remove(); continue; }
     if (b && b.textContent !== n) move(b, [{ transform: 'none' }, { transform: 'scale(1.3)' }, { transform: 'none' }], 340);
-    if (!b) { b = h('span.n' + cls, { data: { n: k } }); el.append(b); move(b, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); }
+    if (!b) { b = h('span.n' + cls, { data: { n: k } }); el.insertBefore(b, TALLY.slice(i + 1).map(([x]) => el.querySelector('[data-n="' + x + '"]')).find(Boolean) || null); move(b, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220); }
     b.textContent = n;
   }
   const say = TALLY.filter(([k]) => x[k]).map(([k, zh]) => tr(zh) + ' ' + x[k]).join(zhEn('，', ', '));
@@ -3627,12 +3631,12 @@ function paintProjSel() {
   const sig = JSON.stringify([rows, ice].map(l => l.map(r => r.slice(0, 3))).concat(LANG));
   if (sig !== projSig) {
     projSig = sig;
-    const inside = (mark, name) => [h('span.pjm', mark), h('span.t', h('span.nm', h('b', name), h('span.ns')), h('small'))], item = ([id, mark, name]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id } }, inside(raw(mark), name));
+    const inside = (mark, name) => [h('span.pjm', mark), h('span.t', h('b', name), h('small'), h('span.ns'))], item = ([id, mark, name]) => h('a.pj', { href: hashOf('home', '', id), data: { p: id } }, inside(raw(mark), name));
     el.replaceChildren(h('div.navh', h('span', '项目'), desk() ? h('button', { type: 'button', title: '新项目', 'aria-label': '新项目', onclick: () => { setProj('all'); askHome(draftPlus(zhEn('开一个新项目：', 'Start a new project: '))); } }, icon('plus')) : null), ...rows.map(item),
       // 冻结的收成一行（HH 2026-12-29：“冻结状态的项目可以折叠收纳起来”），点一下展开，再点收起，记着上次的样子。手机上点它不关左侧栏
       ...(ice.length ? [h('button.pj', { type: 'button', id: 'icet', 'aria-controls': 'icebox', onclick: e => { e.stopPropagation(); P.ice = !P.ice; savePrefs(); paintProjSel(); } }, inside(icon('chev'), '已冻结')), h('div', { id: 'icebox' }, h('div', ice.map(item)))] : []));
   }
-  const show = (a, sub, x, cur) => { a.querySelector('small').textContent = sub; marks(a.querySelector('.ns'), x); if (cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };
+  const show = (a, sub, x, cur) => { if (a.title !== sub) { a.title = sub; a.querySelector('small').replaceChildren(...(/^(M\d+) (.+)$/.exec(sub) || [0, sub]).slice(1).map(w => h('span', raw(w)))); } marks(a.querySelector('.ns'), x); if (cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); };
   const here = id => S.proj === id && !SHOP.includes(U.view);
   for (const [id, , , sub] of rows.concat(ice)) show(el.querySelector('[data-p="' + id + '"]'), tr(sub), tally(id), here(id));
   if (!ice.length) return;
@@ -3681,10 +3685,10 @@ function sideWire() {
 // —— 左栏底部：GitHub 和本地执行器连没连上。点它们去设置或模型页 ——
 function paintFoot() {
   const foot = $('#sidefoot'); if (!foot) return;
-  const gh = !token() ? ['bad', 'GitHub 没连接', '点这里连接'] : S.busy ? ['info pulse', 'GitHub 同步中', '正在读写…'] : S.err ? ['bad', 'GitHub 出错', S.err] : ['ok', 'GitHub 已连接', (S.me || '') + (S.at ? ' · ' + zhEn(fmtClock(S.at) + ' 读的', 'read ' + fmtClock(S.at)) : '')];
+  const gh = !token() ? ['bad', 'GitHub 没连接', '点这里连接'] : S.busy ? ['info pulse', 'GitHub 同步中', '正在读写…'] : S.err ? ['bad', 'GitHub 出错', S.err] : ['ok', 'GitHub 已连接', S.at ? zhEn(fmtClock(S.at) + ' 读的', 'read ' + fmtClock(S.at)) : '', S.me];
   const R = runnerState(), busy = R.jobs.filter(j => j.st === 'running' || j.st === 'queued').length, inQ = arr(R.queue).length;
-  const rn = R.on ? ['ok', (LOCAL ? '本地执行器' : '电脑') + ' 在线', R.host + (busy ? ' · 在跑 ' + busy + ' 件' : ' · 空闲') + (inQ ? ' · 排队 ' + inQ + ' 件' : '')] : R.unknown ? ['', '本地执行器', R.why] : R.never ? ['', '本地执行器', '还没装'] : ['warn', (LOCAL ? '本地执行器' : '电脑') + ' 离线', R.why || ''];
-  const line = (st, on) => h('button.stl', { type: 'button', title: st[2], onclick: on }, h('i.dot' + (st[0] ? '.' + st[0].split(' ').join('.') : '')), h('span.t', h('b', st[1]), h('small', st[2])));
+  const rn = R.on ? ['ok', (LOCAL ? '本地执行器' : '电脑') + ' 在线', [busy ? zhEn('在跑 ' + busy, busy + ' running') : inQ ? '' : tr('空闲'), inQ ? zhEn('排队 ' + inQ, inQ + ' queued') : ''].filter(Boolean).join(' · '), R.host] : R.unknown ? ['', '本地执行器', R.why] : R.never ? ['', '本地执行器', '还没装'] : ['warn', (LOCAL ? '本地执行器' : '电脑') + ' 离线', R.why || ''];
+  const line = (st, on) => h('button.stl', { type: 'button', title: [st[3], tr(st[2])].filter(Boolean).join(' · '), onclick: on }, h('i.dot' + (st[0] ? '.' + st[0].split(' ').join('.') : '')), h('span.t', h('b', st[1]), h('small', st[2])));
   swap(foot, [line(gh, () => (token() ? loadAll() : openConnect())), line(rn, () => go('models'))]);
 }
 // —— 右上角：查找、刷新、语言、主题 ——
