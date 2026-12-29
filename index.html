@@ -1614,7 +1614,7 @@ function toTask(p, iss, cs) {
     if (m && m.kind === 'dispatch') { t.by = m.by || 'you'; t.disp = Object.assign({ at: c.created_at }, m); }
     if (m && m.kind === 'nokey') t.nokey = m.harness || 'claude';
     const hd = parseHand(c.body), pl = parsePlain(c.body); if (hd) t.hand = hd;
-    if (pl) t.plain = pl; else if (hd && t.plain) t.plain.old = true;   // 后来又交回过一次，那次没写这一段
+    if (pl) { t.plain = pl; if (!hd && signed(c) && !/^(不用管)?$/.test(pl.kind)) pl.ask = c.created_at; } else if (hd && t.plain) t.plain.old = true;   // 后来又交回过一次，那次没写这一段。ask：CEO 写了要你动手的
     t.log.push({ at: c.created_at, by: whoOf(c, t), x: tidy(c.body) });
   }
   // 派了活还没开工：门铃标签还在，最近一次派活（或者停在半路放回去排队）晚于最近一次接卡
@@ -1893,7 +1893,8 @@ const talked = t => (q => !!q && (!!q.re.length || !q.moved) && Date.now() - Dat
 const reText = r => (parsePlain(r.x) || {}).head || r.x.split('\n').map(x => x.replace(/^\s*(?:[-*>]|#{1,6})\s+/, '').trim()).find(Boolean) || '';
 const nextOf = t => [...new Set(arr(obj(lastSay(t)).re).flatMap(r => (p => (p ? [p.head, ...p.did, ...p.you, ...p.know].join('\n') : r.x.split(/^#{2,4} *交接/m)[0]))(parsePlain(r.x)).match(/#\d+(?!\w)/g) || []))].map(n => taskNo(t.proj, +n.slice(1))).filter(x => x && x !== t).slice(0, 4);
 const inTalk = t => back(t) && unheard(t) && !!leadOf(t.proj) && !(t.ap && t.needs) && fresh(lastSay(t).at);
-const withLead = t => back(t) && !!leadOf(t.proj) && !opinion(t) && (inTalk(t) || (!t.needs && fresh(t.ua)));
+const asks = t => (a => !!a && !t.plain.old && a > str(obj(lastSay(t)).at) && a > str(obj(t.disp).at))(obj(t.plain).ask);   // CEO 写了要你动手，却忘了挂 needs:hh：照样列给你（12-29 #134 就这样停着）
+const withLead = t => back(t) && !!leadOf(t.proj) && !opinion(t) && (inTalk(t) || (!t.needs && !asks(t) && fresh(t.ua)));
 // 写着“不用管”、也没有要合并的：做完了，只差收卡，那是 CEO 的事（skills/producer.md）。所以从不算“等你”，另列一组，你想收也可以一次收掉
 const idle = t => t.st === 'review' && kindOf(t) === '不用管' && !t.ap && !withLead(t) && !opinion(t) && !gone(t);
 const atHH = t => (back(t) ? !withLead(t) && !opinion(t) && !idle(t) : stuck(t)) && !gone(t);   // 在 HH 手上的；其中等批的（ap:）列在决策里，下面不再算一次
