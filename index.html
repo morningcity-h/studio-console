@@ -875,7 +875,7 @@ const I18N_EN = {
   '定了': 'Decided', '时间': 'Time', '游戏': 'Game',
   'AP1 立项': 'AP1 New project', 'AP2 支出': 'AP2 Spending', 'AP3 对外': 'AP3 Public release', 'AP4 方向': 'AP4 Direction', 'AP5 不可逆': 'AP5 Irreversible',
   '合并 PR': 'Merge PR', '这个 PR 没有对上任务卡。': 'This PR is not linked to a task card.', '分支': 'Branch', '。批准就是合并进': '. Approving merges it into',
-  '：已写进 GitHub': ': written to GitHub', '（失败）': '(failed)', '没成功：': 'failed:',
+  '：已写进 GitHub': ': written to GitHub', '（失败）': '(failed)', '没成功：': 'failed:', '连不上 GitHub，可能是网断了': 'cannot reach GitHub, the network may be down',
   '· 思考强度': '· effort', '派活': 'Dispatch', '在': 'In', '写派活评论': 'write the dispatch comment', '，挂上': ', add label',
   '先选一个项目。': 'Pick a project first.', '先写一句要做什么。': 'Write what you want done first.', '那张任务卡找不到了。': 'That task card can no longer be found.',
   '新建并派活「': 'Created and dispatched "', '开一张任务卡，写派活评论': 'open a task card and write the dispatch comment',
@@ -1406,12 +1406,15 @@ function seen(key, v) {
   if (v) { SEEN.set(key, v); seenLen += v.txt.length; }
   for (const [k, x] of SEEN) { if (seenLen <= 12e6) break; SEEN.delete(k); seenLen -= x.txt.length; }
 }
+// 断网、切到后台的那一下没有状态码，GitHub 偶尔也回 5xx。改和合并（重做一遍结果也一样的）等一等再写，别让一串写停在半路；新添一条的不能闷头重来，见 comment
+const nap = ms => new Promise(f => setTimeout(f, ms)), shaky = e => !e.status || e.status >= 500;
+const again = async fn => { for (let i = 0; ; i++) try { return await fn(); } catch (e) { if (i > 1 || !shaky(e)) throw e; await nap(1000 + 2000 * i); } };
 async function api(method, path, body, raw, text) {
   const t = token(); if (!t) throw new Error('还没连接 GitHub');
   const url = path.startsWith('http') ? path : 'https://api.github.com' + path, was = method === 'GET' && !text ? SEEN.get(url) : null;
   const r = await fetch(url, {
     method, cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
-    headers: Object.assign({ authorization: 'Bearer ' + t, accept: text ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' }, was ? { 'if-none-match': was.tag } : null) });
+    headers: Object.assign({ authorization: 'Bearer ' + t, accept: text ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' }, was ? { 'if-none-match': was.tag } : null) }).catch(() => { throw new Error('连不上 GitHub，可能是网断了'); });
   if (was && r.status === 304) { seen(url, was); return JSON.parse(was.txt); }
   if (r.status === 204 || (raw && r.status === 404)) return null;
   if (text === 'blob' && r.ok) return r.blob();
@@ -1437,19 +1440,16 @@ async function getFile(repo, path, ref) {
   const b = !j.content && num(j.size) ? await api('GET', '/repos/' + repo + '/git/blobs/' + j.sha) : j;   // 超过 1 MB 的，上面只给个头，正文要另取
   return { text: b64d(b.content || ''), sha: j.sha };
 }
-async function putFile(repo, path, text, msg) {
-  const old = await getFile(repo, path).catch(() => null);
-  return api('PUT', '/repos/' + repo + '/contents/' + encodeURI(path), { message: msg, content: b64e(text), sha: old && old.sha || undefined });
-}
 // 在原文上改：读出来、改一改、写回去。读不到就报错（不能当成空文件，不然会把原来的内容盖掉）；中间被别人抢先提交了，重来一次
 async function editFile(repo, path, fn, msg) {
   for (let i = 0; ; i++) {
     const f = await getFile(repo, path), text = fn(f ? f.text : '');
     if (text === (f ? f.text : '')) return null;
-    try { return await api('PUT', '/repos/' + repo + '/contents/' + encodeURI(path), { message: msg, content: b64e(text), sha: f ? f.sha : undefined }); }
+    try { return await again(() => api('PUT', '/repos/' + repo + '/contents/' + encodeURI(path), { message: msg, content: b64e(text), sha: f ? f.sha : undefined })); }
     catch (e) { if (i || (e.status !== 409 && e.status !== 422)) throw e; }
   }
 }
+const putFile = (repo, path, text, msg) => editFile(repo, path, () => text, msg);
 // 一页一百条。第一页满了，后面的四页一起取，不一页一页等
 async function pages(path, max) {
   const top = max || 5, get = p => api('GET', path + (path.includes('?') ? '&' : '?') + 'per_page=100&page=' + p);
@@ -1892,7 +1892,7 @@ async function op(what, gh, fn, x) {
   let ok = false; const bye = flash('正在写进 GitHub…', 0, null, 60e3);
   S.busy++; paint();
   try { await fn(); ok = true; const p = x && projOf(x.proj), n = x && (x.pr || x.issue || x.no);
-    if (p && p.bell) await api('POST', '/repos/' + p.repo + '/issues/' + p.bell + '/comments', { body: '🔔 HH 在面板上' + what + (!n || what.includes('#' + n) ? '' : '（#' + n + '）') + '。\n\n_面板自动留的一句。原话在卡上，以那里为准。_' }).catch(() => null);
+    if (p && p.bell) await comment({ proj: p.id, no: p.bell }, '🔔 HH 在面板上' + what + (!n || what.includes('#' + n) ? '' : '（#' + n + '）') + '。\n\n_面板自动留的一句。原话在卡上，以那里为准。_').catch(() => null);
     S.ops.unshift({ at: nowISO(), what, gh }); bye(); toast(what + '：已写进 GitHub'); }
   catch (e) { S.ops.unshift({ at: nowISO(), what: what + '（失败）', gh: e.message }); bye(); toast(what + ' 没成功：' + e.message, 1, null, 8000); }
   S.busy--; await loadAll();
@@ -1900,12 +1900,25 @@ async function op(what, gh, fn, x) {
 }
 const repoOf = x => projOf(x.proj).repo;
 const issuePath = x => '/repos/' + repoOf(x) + '/issues/' + (x.issue || x.no);
-async function setLabels(t, fn) {
+// 在卡上留一句（空着就不留），再改标签；more 是一起改的别的：关卡、重开。要读的先读，标签和关卡一次写进去：
+// 分开写过，断在中间，“等你”的标签没了、卡还开着，看着像办完了（2026-12-29 #92）
+async function writeCard(t, say, fn, more) {
   const cur = labelsOf(await api('GET', issuePath(t)));
-  await api('PUT', issuePath(t) + '/labels', { labels: [...new Set(fn(cur))] });
+  if (say) await comment(t, say);
+  await again(() => api('PATCH', issuePath(t), Object.assign({ labels: [...new Set(fn(cur))] }, more)));
 }
+const SHUT = { state: 'closed', state_reason: 'completed' };
 const without = (L, ...pre) => L.filter(l => !pre.some(p => l === p || (p.endsWith(':') && l.startsWith(p))));
-const comment = (t, body) => api('POST', issuePath(t) + '/comments', { body });
+// 断在写评论的当口，不知道 GitHub 收到没有：先看卡上有没有这一句，没有再写一次
+async function comment(t, body) {
+  const to = issuePath(t) + '/comments', put = () => api('POST', to, { body }), at = new Date(Date.now() - 6e5).toISOString();
+  try { return await put(); } catch (e) {
+    if (!shaky(e)) throw e;
+    await nap(1500); return (await api('GET', to + '?per_page=100&since=' + at)).find(c => c.body === body) || put();
+  }
+}
+// 合并：回音丢了、再发一次，GitHub 会说合不了，那是已经合上了
+const mergePr = (x, n, how) => { const at = '/repos/' + repoOf(x) + '/pulls/' + n; return again(() => api('PUT', at + '/merge', { merge_method: how })).catch(async e => { if (e.status !== 405 || !(await api('GET', at)).merged) throw e; }); };
 
 // —— 派活：在卡上写一条带标记的派活评论（厂商、模型、思考强度、在哪跑），再挂上门铃标签 ——
 // pick = { vendor, model, effort, route, role? }。执行者从最近一条派活评论读这些设置
@@ -1938,7 +1951,7 @@ function dispatchRun(id, pk, say, extra) {
   const t = taskById(id); if (!t) return;
   const lab = runLabel(pk.vendor, pk.route);
   return op('派活 ' + t.code + '：' + pickLine(pk), '在 ' + cardRef(t) + ' 写派活评论' + (lab ? '，挂上 ' + lab : ''), async () => {
-    await comment(t, dispatchBody(t, pk, say, extra)); await setLabels(t, dispatchLabels(pk));
+    await writeCard(t, dispatchBody(t, pk, say, extra), dispatchLabels(pk));
     if (lab === 'run:local') pokeRunner();
   }, pk.route === 'lead' ? t : null);
 }
@@ -1951,9 +1964,9 @@ function runPrompt(f, done) {
   const lab = runLabel(pk.vendor, pk.route), dir = directOf(p.id), all = text + str(f.note);
   if (f.task) {
     const t = taskById(f.task); if (!t) return toast('那张任务卡找不到了。', 1);
-    if (dir) return op('补充 ' + t.code, '写到 ' + cardRef(t), async () => { await comment(t, all); await setLabels(t, L => (L.includes('status:doing') ? L : without(L, 'status:', 'needs:hh').concat('status:todo'))); if (done) done(t.id); }, t);
+    if (dir) return op('补充 ' + t.code, '写到 ' + cardRef(t), async () => { await writeCard(t, all, L => (L.includes('status:doing') ? L : without(L, 'status:', 'needs:hh').concat('status:todo'))); if (done) done(t.id); }, t);
     return op('派活 ' + t.code + '：' + pickLine(pk), '在 ' + cardRef(t) + ' 写派活评论' + (lab ? '，挂上 ' + lab : ''), async () => {
-      await comment(t, dispatchBody(t, pk, all)); await setLabels(t, dispatchLabels(pk));
+      await writeCard(t, dispatchBody(t, pk, all), dispatchLabels(pk));
       if (lab === 'run:local') pokeRunner();
       if (done) done(t.id);
     }, pk.route === 'lead' ? t : null);
@@ -1967,7 +1980,7 @@ function runPrompt(f, done) {
     const iss = await api('POST', '/repos/' + p.repo + '/issues', { title, body: '## 要做什么\n' + all + '\n\n## 验收标准\n- [ ] 按上面的要求做完，交接里写清证据\n\n_从总控面板的工作台直接派的活。_',
       labels: ['type:task', 'status:todo', 'P1'].concat(pk.role ? ['role:' + pk.role] : []) });
     const t = { no: iss.number, proj: p.id }; x.no = iss.number;
-    await api('POST', '/repos/' + p.repo + '/issues/' + iss.number + '/comments', { body: dispatchBody(t, pk, '') });
+    await comment(t, dispatchBody(t, pk, ''));
     await api('PUT', '/repos/' + p.repo + '/issues/' + iss.number + '/labels', { labels: dispatchLabels(pk)(['type:task', 'P1']) });
     if (lab === 'run:local') pokeRunner();
     if (done) done(p.id + '-' + iss.number);
@@ -1981,7 +1994,7 @@ function dispatchTask(id, say, pk) {
   const t = taskById(id); if (!t) return;
   if (pk) return dispatchRun(id, pk, say);
   if (!t.role) return toast('这张卡没有指派岗位：在“派给谁”里选一家模型，或者先指派岗位。', 1);
-  if (t.role === 'you') return op('你接了 ' + t.code, '把 ' + cardRef(t) + ' 改成进行中', () => setLabels(t, L => without(L, 'status:', 'run:').concat('status:doing', 'who:hh')));
+  if (t.role === 'you') return op('你接了 ' + t.code, '把 ' + cardRef(t) + ' 改成进行中', () => writeCard(t, '', L => without(L, 'status:', 'run:').concat('status:doing', 'who:hh')));
   const r = roleOf(t.role);
   if (!r || r.off) return toast('这个岗位停用了，先启用它，或者换一个岗位。', 1);
   return dispatchRun(id, pickOfRole(r, t.proj), say);
@@ -1993,12 +2006,12 @@ function handToMgr(id, say) {
   const pick = roleOf(t.role);
   return dispatchRun(id, pickOfRole(m, t.proj), say, '请按路由规则拆卡或直接派给合适的岗位' + (pick ? '（HH 预选的执行岗位是「' + pick.name + '」）' : '') + '，做完汇总向 HH 汇报。');
 }
-const shutCard = async (t, say) => { await comment(t, say); await setLabels(t, L => without(L, 'needs:hh', 'run:', 'status:')); await api('PATCH', issuePath(t), { state: 'closed', state_reason: 'completed' }); };
+const shutCard = (t, say) => writeCard(t, say, L => without(L, 'needs:hh', 'run:', 'status:'), SHUT);
 function acceptTask(id, say) {
   const t = taskById(id); if (!t) return;
   const open = mergeable(t), [w, files] = cutFiles(say);
   return handled([t], op('验收通过 ' + t.code, open.length ? '合并 ' + open.map(pr => 'PR ' + pr.number).join('、') + '，任务卡随之关闭' : '关闭 ' + cardRef(t), async () => {
-    for (const pr of open) await api('PUT', '/repos/' + repoOf(t) + '/pulls/' + pr.number + '/merge', { merge_method: 'squash' });
+    for (const pr of open) await mergePr(t, pr.number, 'squash');
     await shutCard(t, '**验收通过**' + (w ? '：' + w : '') + (open.length ? '（已合并 ' + open.map(pr => '#' + pr.number).join('、') + '）' : '') + files);
   }, t)).then(ok => { if (ok) askMore(t, say || t.left); return ok; });
 }
@@ -2029,14 +2042,14 @@ function rejectTask(id, why) {
   const t = taskById(id); if (!t) return;
   const last = lastPick(t, true), [w, files] = cutFiles(why);
   return handled([t], op('退回 ' + t.code, '在 ' + cardRef(t) + ' 写退回理由' + (last ? '，并叫 ' + pickLine(last) + ' 接着改' : ''), async () => {
-    await comment(t, (last ? dispatchBody(t, last, '', '') + '\n' : '') + '**退回重做**：' + w + (t.prs.some(pr => pr.state === 'open') ? '\n\n请在原来的分支和 PR 上接着改。' : '') + files);
-    await setLabels(t, L => (last ? dispatchLabels(last)(L) : without(L, 'status:', 'needs:hh').concat('status:todo')));
+    await writeCard(t, (last ? dispatchBody(t, last, '', '') + '\n' : '') + '**退回重做**：' + w + (t.prs.some(pr => pr.state === 'open') ? '\n\n请在原来的分支和 PR 上接着改。' : '') + files,
+      L => (last ? dispatchLabels(last)(L) : without(L, 'status:', 'needs:hh').concat('status:todo')));
   }, t));
 }
 function pauseTask(id) {
   const t = taskById(id); if (!t) return;
   const back = t.st === 'parked';
-  op((back ? '恢复 ' : '暂停 ') + t.code, '把 ' + cardRef(t) + ' 的状态改成' + (back ? '稍后' : '暂停'), () => setLabels(t, L => without(L, 'status:', 'run:').concat(back ? 'status:backlog' : 'status:parked')), t);
+  op((back ? '恢复 ' : '暂停 ') + t.code, '把 ' + cardRef(t) + ' 的状态改成' + (back ? '稍后' : '暂停'), () => writeCard(t, '', L => without(L, 'status:', 'run:').concat(back ? 'status:backlog' : 'status:parked')), t);
 }
 function composeBody(old, why, dod) {
   const files = (str(old).match(FILES_RE) || []).map(x => '\n\n' + x.trim()).join(''), sec = sections(str(old).replace(FILES_RE, ''), true), keep = Object.keys(sec).filter(k => k !== '_' && k !== '为什么' && k !== '目标' && k !== '验收标准');
@@ -2058,7 +2071,7 @@ function newTask(f, done, pk) {
 function saveTask(t, f, ch, say) {
   return op('改任务卡 ' + t.code + (ch.length ? '：' + ch.join('、') : '，加了一句话'), '改 ' + cardRef(t), async () => {
     if (ch.some(x => x === '标题' || x === '目标' || x === '验收标准')) await api('PATCH', issuePath(t), { title: f.title.trim(), body: composeBody(t.body, f.why.trim(), lines(f.dod)) });
-    if (ch.includes('执行岗位') || ch.includes('分量')) await setLabels(t, L => without(L, 'role:', 'who:hh', 'P0', 'P1', 'P2', 'run:').concat('P' + f.pri, f.role === 'you' ? 'who:hh' : f.role ? 'role:' + f.role : []).flat());
+    if (ch.includes('执行岗位') || ch.includes('分量')) await writeCard(t, '', L => without(L, 'role:', 'who:hh', 'P0', 'P1', 'P2', 'run:').concat('P' + f.pri, f.role === 'you' ? 'who:hh' : f.role ? 'role:' + f.role : []).flat());
     if (say) await comment(t, say.trim());
   }, t);
 }
@@ -2076,10 +2089,9 @@ function writeDecision(d, pick, note) {
   const text = o ? pick + '：' + o.t : (d.opts.length ? OTHER + '：' : '') + ls[0].trim(), more = (o ? note : ls.slice(1).join('\n')).trim();
   return op('定了 ' + d.code + '「' + d.title + '」', '在 ' + repoOf(d) + '#' + d.issue + ' 写下决定并关闭，在 decisions/log.md 记一条', async () => {
     if (!(await isOpen(d))) throw new Error('这件事已经定过了，可能是在另一台设备上定的。要改，先到“已定”里点“改主意”。');
-    await comment(d, '**决定：' + text + '**' + (more ? '\n\n' + more : ''));
-    await setLabels(d, L => without(L, 'needs:hh'));
-    await api('PATCH', issuePath(d), { state: 'closed', state_reason: 'completed' });
-    await editFile(repoOf(d), LOG_MD, s => (s ? s.replace(/\s*$/, '\n') : '# 决策日志\n') + '\n## ' + d.code + ' ' + d.title + '\n\n- 定了：' + text + '\n- 时间：' + today() + '\n- 决策卡：#' + d.issue + (more ? '\n- 备注：' + more.replace(/\n+/g, '\n  ') : '') + '\n', '决策日志：' + d.code + ' ' + d.title)
+    await writeCard(d, '**决定：' + text + '**' + (more ? '\n\n' + more : ''), L => without(L, 'needs:hh'), SHUT);
+    const add = '\n## ' + d.code + ' ' + d.title + '\n\n- 定了：' + text + '\n- 时间：' + today() + '\n- 决策卡：#' + d.issue + (more ? '\n- 备注：' + more.replace(/\n+/g, '\n  ') : '') + '\n';
+    await editFile(repoOf(d), LOG_MD, s => (s.endsWith(add) ? s : (s ? s.replace(/\s*$/, '\n') : '# 决策日志\n') + add), '决策日志：' + d.code + ' ' + d.title)
       .catch(e => { throw new Error('决定已经写在卡上，但 decisions/log.md 没记上：' + e.message); });
   }, d);
 }
@@ -2087,22 +2099,20 @@ function writeDecision(d, pick, note) {
 function reopenDecision(d) {
   return op('改主意：' + d.code, '重新打开 ' + repoOf(d) + '#' + d.issue + '，在 decisions/log.md 把原来那条标成已撤回', async () => {
     if (!(await isOpen(d))) {
-      await api('PATCH', issuePath(d), { state: 'open' }); await setLabels(d, L => without(L, 'dec:').concat('dec:pending', 'needs:hh'));
-      await comment(d, '改主意：标回待定。decisions/log.md 里原来那条标了“已撤回”，重新定了会再记一条。');
+      await writeCard(d, '改主意：标回待定。decisions/log.md 里原来那条标了“已撤回”，重新定了会再记一条。', L => without(L, 'dec:').concat('dec:pending', 'needs:hh'), { state: 'open' });
     }
     await editFile(repoOf(d), LOG_MD, s => s.split(/\n(?=## )/).map(x => (new RegExp('\\n- 决策卡[：:]\\s*#' + d.issue + '(?!\\d)').test(x) && !/\n- 状态[：:]/.test(x) ? x.trimEnd() + '\n- 状态：已撤回（' + today() + '），等重新定\n' : x)).join('\n'), '决策日志：' + d.code + ' 撤回，等重新定');
   }, d);
 }
 function approveItem(d, ok, note) {
   if (d.pr) return op((ok ? '合并 ' : '先不合并 ') + d.code, ok ? '合并 ' + repoOf(d) + ' 的 PR ' + d.pr : '在 PR ' + d.pr + ' 上写理由', async () => {
-    if (ok) await api('PUT', '/repos/' + repoOf(d) + '/pulls/' + d.pr + '/merge', { merge_method: 'merge' });
-    if (note || !ok) await api('POST', '/repos/' + repoOf(d) + '/issues/' + d.pr + '/comments', { body: (ok ? '**合并**' : '**先不合并**') + (note ? '：' + note : '') });
+    if (ok) await mergePr(d, d.pr, 'merge');
+    if (note || !ok) await comment({ proj: d.proj, no: d.pr }, (ok ? '**合并**' : '**先不合并**') + (note ? '：' + note : ''));
   }, d);
   const t = taskById(d.task); if (!t) return;
   return op((ok ? '批准 ' : '不批 ') + t.code, ok ? '在 ' + cardRef(t) + ' 写批准，叫执行者接着做' : '在 ' + cardRef(t) + ' 写不批的理由，卡改成暂停', async () => {
-    await comment(t, (ok ? '**批准**（' + d.ap + '）' : '**不批**（' + d.ap + '）') + (note ? '：' + note : '') + (ok ? '\n\n可以按上面写的做了。' : ''));
     const last = lastPick(t);
-    await setLabels(t, L => (ok && last ? dispatchLabels(last)(without(L, 'ap:')) : without(L, 'status:', 'needs:hh', 'run:', 'ap:').concat(ok ? 'status:todo' : 'status:parked')));
+    await writeCard(t, (ok ? '**批准**（' + d.ap + '）' : '**不批**（' + d.ap + '）') + (note ? '：' + note : '') + (ok ? '\n\n可以按上面写的做了。' : ''), L => (ok && last ? dispatchLabels(last)(without(L, 'ap:')) : without(L, 'status:', 'needs:hh', 'run:', 'ap:').concat(ok ? 'status:todo' : 'status:parked')));
   }, t);
 }
 
