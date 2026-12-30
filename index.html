@@ -97,7 +97,7 @@ a{color:var(--acc)}
 .pjhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pjhead h2{font-size:17px}.pjhead p{color:var(--tx3);font-size:12.5px}
 .pjhead .t{min-width:180px}
-#nav{display:flex;flex-direction:column;gap:2px;flex:1 0 auto}
+#nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;align-content:start;flex:1 0 auto} #nav .navh,#nav a{grid-column:1/-1} #nav .navh ~ .navh ~ a{grid-column:auto}   /* “整个工作室”那四页排成两列：再多开一两款游戏，左栏还是一眼看全 */
 #nav a{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:9px;color:var(--tx2);text-decoration:none;font-weight:500}
 #nav a:hover{background:var(--hover);color:var(--tx)}
 #nav a[aria-current="page"]{background:var(--panel);color:var(--tx);box-shadow:var(--sh);border:1px solid var(--line);padding:5px 9px}
@@ -610,13 +610,13 @@ a.row{text-decoration:none}
 @media (max-width:820px){
   #app{grid-template-columns:minmax(0,1fr)}
   /* 左侧栏平时收在屏幕左边外面，点左上角滑出来；往左划能跟着手指收回去（25_shell 的 sideWire） */
-  #side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:45;transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ez),visibility 0s .3s}
+  #side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);gap:10px;z-index:45;transform:translateX(-100%);visibility:hidden;transition:transform .3s var(--ez),visibility 0s .3s}
   #app.menu-open #side{transform:none;visibility:visible;transition-delay:0s;box-shadow:var(--sh2)}
   #veil{display:block;position:fixed;inset:0;z-index:44;background:rgba(15,18,25,.4);opacity:0;visibility:hidden;transition:opacity .24s,visibility 0s .24s}
   #app.menu-open #veil{opacity:1;visibility:visible;transition-delay:0s}
   #side,#nav,#veil{touch-action:pan-y}
   .brand{cursor:pointer} #sideoff{display:inline-flex;margin-left:auto;padding:0 8px}
-  .pj,#nav a,.stl{min-height:40px} #nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px;align-content:start} #nav .navh,#nav a:nth-of-type(1){grid-column:1/-1}   /* 九页排成两列，一屏放得下 */
+  .pj,#nav a,.stl{min-height:40px} #nav a:nth-of-type(n+2){grid-column:auto}   /* 九页都排成两列，一屏放得下 */
   #menu{display:inline-flex}
   #top{padding:10px 14px;gap:8px}
   #vt{font-size:16px;white-space:nowrap}
