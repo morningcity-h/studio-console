@@ -1166,6 +1166,8 @@ const I18N_EN = {
   '这个仓库里还没有文档。': 'This repository has no documents yet.', '没有文件名里带这几个字的文档。': 'No document has that in its file name.', '仓库里没有这一篇：': 'The repository has no such document:',
   // —— 试玩（自动记下的每一局） ——
   '每一局试玩自动记下来的过程：每一步操作、停顿、帧时间': 'What was recorded automatically for each playtest: every action, the pauses and the frame times', '这一局的试玩记录存好了。': 'The record of this run is saved.', '看记录': 'View record',
+  '这一版一打开就报错，可能是接不上上次的存档。': 'This build failed as it opened. It may not be able to read the last save.', '丢掉存档，重开': 'Drop the save and reopen',
+  '游戏的存档没存上，这一局关掉就没了。原因：': 'The game could not be saved, so this run is lost once you close it. Reason: ',
   '没复制上，请手动选中再复制。': 'Could not copy. Please select the text and copy it by hand.', '试玩记录 ›': 'Playtest records ›',
   // —— 附件 ——
   '附件': 'Attach', '拿掉': 'Remove', '图片': 'Image', '文字': 'Text', '图片、PDF、文字文件。也可以直接粘贴、拖进来': 'Images, PDFs, text files. You can also paste or drag them in', '正在转成图': 'Converting', '正在打开…': 'Opening…', '附件没打开：': 'Could not open the attachment: ',
@@ -1266,6 +1268,7 @@ const I18N_RE = [
   [/^，第 (\d+) 回合$/, m => ', round ' + m[1]],
   [/^，停在第 (\d+) 回合$/, m => ', stopped in round ' + m[1]],
   [/^第 (\d+) 回合$/, m => 'Round ' + m[1]],
+  [/^接着上次打的，从第 (\d+) 回合起$/, m => 'Continued from last time, starting in round ' + m[1]],
   [/^(\d+) 次$/, m => m[1] + '×'],
   [/^(\d+) 帧$/, m => m[1] + (m[1] === '1' ? ' frame' : ' frames')],
   [/^(?:操作 (\d+) 次|(\d+) 次操作)$/, m => (m[1] || m[2]) + ((m[1] || m[2]) === '1' ? ' action' : ' actions')],
@@ -2208,8 +2211,9 @@ async function playBuild(projId, ref) {
     const [head, dir] = await Promise.all([getFile(p.repo, cfg.dir + '/' + cfg.head, at), getFile(p.repo, cfg.dir + '/' + cfg.src, at)]);
     const names = arr(dir && dir.list).filter(x => x.type === 'file' && x.name.endsWith('.js')).map(x => x.name).sort();
     const srcs = await Promise.all(names.map(n => getFile(p.repo, cfg.dir + '/' + cfg.src + '/' + n, at)));
-    // 游戏脚本前后各加一段记录器（21_rec）：游戏的源码一个字不动
-    here.show(head.text + REC_PRE + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n' + recPost() + '</body></html>', { proj: p.id, name: p.name, repo: p.repo, ref: ref || '', commit });
+    // 游戏脚本前后各加一段记录器，前面再放好上次的存档（都在 21_rec）：游戏的源码一个字不动
+    const meta = { proj: p.id, name: p.name, repo: p.repo, ref: ref || '', commit }, save = saveRead(meta); meta.kept = save !== '{}';
+    here.show(head.text + REC_PRE + keepPre(save) + '<script>\n' + srcs.map(s => s.text).join('\n') + '\n<\/script>\n' + recPost() + '</body></html>', meta);
   } catch (e) { here.close(); toast('试玩没打开：' + e.message, 1, null, 8000); }
 }
 // —— 看一份文件：网页（.html，图和对照表这类）和文字（.md），盖一层来看，没合并的也能看 ——
@@ -2675,7 +2679,7 @@ function copyText(text) { try { navigator.clipboard.writeText(text).then(() => t
 // 游戏放在一个隔离的框里：sandbox 不给 allow-same-origin，浏览器就把它当成另一个来源的页面。它读不到面板的 localStorage
 // （GitHub 令牌在那里）、cookie 和页面内容，不能把面板这一页带走，也调不动本地执行器（执行器只认面板的来源）。
 // 给了它：跑脚本、弹对话框、全屏、出声、手柄、往剪贴板写（“复制数据”要用）。上网取字体这类不受影响。
-// 框里没有 localStorage：游戏要留数据，得发消息给面板、由面板代存。试玩记录就是这样存的（21_rec）。
+// 框里没有真的 localStorage：给游戏一个用法一样的，它存的由面板代存（21_rec 的 playKeep）。试玩记录也是这样由面板存的。
 function closePlay() { recClose(); const w = $('#playwrap'); if (w) w.remove(); }
 // doc：盖上来的是一份文件，不是游戏（10_store 的 pageOpen）。一样隔离，只多给一样：点得开外面的链接（开成普通的新标签页）；不录操作
 function playHere(title, wait, link, doc) {
@@ -2711,7 +2715,8 @@ function playRec() {
   const T0 = performance.now(), Q = [];
   let seq = 0, spent = 0, queued = false, total = 0, mv = [], mvT = 0;
   const now = () => Math.round(performance.now() - T0);
-  const G = { app: typeof App !== 'undefined' ? App : null, act: typeof ACT !== 'undefined' ? ACT : null, ui: typeof UI !== 'undefined' ? UI : null };
+  const get = f => { try { return f() || null; } catch (e) { return null; } };   // 没有这个名字，或者游戏装载到一半就报错、还没赋上值（那时连 typeof 都会抛）
+  const G = { app: get(() => App), act: get(() => ACT), ui: get(() => UI) }, ver = get(() => VER);
   // 指针走过的路攒着，每出一件事就先把之前那一段交上去：记录里“先是怎么移过来的，然后点了什么”顺序是对的
   const moves = () => { if (mv.length) { Q.push({ t: mvT, k: 'pm', p: mv }); total++; mv = []; } };
   const send = () => { queued = false; moves(); if (Q.length) parent.postMessage({ __rec: 1, seq: seq++, batch: Q.splice(0) }, '*'); };
@@ -2831,11 +2836,43 @@ function playRec() {
   if (!window.claude) window.claude = { use: k => Promise.resolve(k === 'db' ? { collection: n => ({ doc: () => ({ set: rec => { emit('keep', { n: String(n), rec }); return Promise.resolve(); } }) }) } : null) };
   // 记录器自己花了多少时间，一分钟报一次：它拖不拖慢游戏，看这个数
   setInterval(safe(() => emit('stat', { spent: Math.round(spent), n: total }, true)), 60000);
-  emit('hello', { ver: typeof VER === 'string' ? VER : undefined, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, touch: navigator.maxTouchPoints || 0, game: G.act && G.app ? 1 : 0 });
+  emit('hello', { ver: typeof ver === 'string' ? ver : undefined, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, touch: navigator.maxTouchPoints || 0, game: G.act && G.app ? 1 : 0 });
 }
 // 加在游戏脚本前后的两段：前一段只接住装载时的报错，后一段是记录器本身
 const REC_PRE = '<script>window.__recErr=[];addEventListener("error",function(e){if(window.__recErr.length<20)window.__recErr.push(String(e.message).slice(0,200)+" @"+e.lineno)});<\/script>\n';
 const recPost = () => '<script>"use strict";(' + playRec.toString() + ')();<\/script>\n';
+
+// —— 存档（#135）：隔离的框里没有 localStorage，放一个用法一样的进去，游戏照常存、照常读，自己一行不用改 ——
+// 上次存的跟着页面一起给它；它改一次就把整份发出来，面板替它存在这台设备上（下面的 saveWrite）。和记录器一样，这个函数在游戏那一页里跑
+function playKeep(text, max) {
+  const d = Object.assign(Object.create(null), JSON.parse(text)), keys = () => Object.keys(d); let due = false;
+  const sync = () => { if (due) return; due = true; Promise.resolve().then(() => { due = false; parent.postMessage({ __rec: 1, kept: d }, '*'); }); };
+  const api = {
+    getItem: k => (k in d ? d[k] : null), key: i => keys()[i] || null,
+    setItem: (k, v) => {
+      const was = d[k]; v = String(v); if (was === v) return; d[k] = v;
+      if (keys().reduce((n, x) => n + x.length + d[x].length, 0) > max) { if (was == null) delete d[k]; else d[k] = was; throw new DOMException('Quota exceeded', 'QuotaExceededError'); }
+      sync();
+    },
+    removeItem: k => { if (k in d) { delete d[k]; sync(); } }, clear: () => { for (const k of keys()) delete d[k]; sync(); },
+  };
+  const box = new Proxy(d, { get: (t, k) => (k === 'length' ? keys().length : k in api ? api[k] : d[k]), set: (t, k, v) => { api.setItem(k, v); return true; }, deleteProperty: (t, k) => { api.removeItem(k); return true; } });
+  try { Object.defineProperty(window, 'localStorage', { configurable: true, value: box }); } catch (e) { /* 换不上就和没有一样，游戏自己会退回内存里 */ }
+}
+const keepPre = kept => '<script>(' + playKeep.toString() + ')(' + JSON.stringify(kept).replace(/</g, '\\u003c') + ',' + SAVE_MAX + ');<\/script>\n';
+// 面板这一侧：一款游戏的一个分支一份，只存不看，最多 20 万字，只留最近六份。存在哪个名字下由面板定：面板自己的东西（令牌也在 localStorage）游戏碰不到
+const SAVE_KEY = 'studio-save:', SAVE_MAX = 2e5, saveKey = m => SAVE_KEY + m.proj + '/' + m.ref;
+const saveOf = k => { try { return obj(JSON.parse(localStorage.getItem(k))); } catch (e) { return {}; } };
+const saveRead = m => JSON.stringify(obj(saveOf(saveKey(m)).d));
+function saveWrite(m, kept) {
+  const d = Object.fromEntries(Object.entries(kept).filter(x => typeof x[1] === 'string')), s = JSON.stringify({ at: Date.now(), d }), k = saveKey(m);
+  if (s.length > SAVE_MAX * 2) return;
+  try {
+    if (!Object.keys(d).length) return void localStorage.removeItem(k);
+    localStorage.setItem(k, s);
+    Object.keys(localStorage).filter(x => x.startsWith(SAVE_KEY)).sort((a, b) => num(saveOf(b).at) - num(saveOf(a).at)).slice(6).forEach(x => localStorage.removeItem(x));
+  } catch (e) { if (!m.lost) { m.lost = true; toast('游戏的存档没存上，这一局关掉就没了。原因：' + e.message, 1, null, 9000); } }
+}
 
 // —— 面板这一侧 ——
 // 一局最多记 3 MB、一条最多 200 KB，再多就不收：防一个出了毛病的分支把记录灌爆
@@ -2867,6 +2904,7 @@ const recNow = () => (REC.off == null ? 0 : Math.max(0, Date.now() - REC.off));
 window.addEventListener('message', e => {
   // 只认自己打开的那个框，而且它必须是隔离的（来源是 null）
   if (!REC.win || e.source !== REC.win || e.origin !== 'null' || !e.data || e.data.__rec !== 1) return;
+  if (e.data.kept) return saveWrite(REC.meta, e.data.kept);
   let batch; try { batch = JSON.parse(JSON.stringify(e.data.batch)); } catch (x) { return; }   // 只留纯数据
   if (!Array.isArray(batch) || batch.length > 400) return;
   for (const m of batch) {
@@ -2878,6 +2916,8 @@ window.addEventListener('message', e => {
 });
 function recTake(m) {
   let R = REC.cur; if (!R) return;
+  // 带着上次的存档打开、一装载就报错：多半是这一版接不上，又没处理好。给一条出路，丢不丢由人定
+  if (m.k === 'err' && m.early && REC.meta.kept) { const w = REC.meta; w.kept = false; toast('这一版一打开就报错，可能是接不上上次的存档。', 1, { label: '丢掉存档，重开', on: () => { saveWrite(w, {}); playBuild(w.proj, w.ref); } }, 20000); }
   if (m.k === 'hello') { const s = JSON.stringify(m); if (s.length < 600) REC.hello = s; REC.generic = !m.game; return; }   // 这一页的基本情况，每一局的文件里都抄一份
   // 开局：游戏说换了一局；认不出的游戏，从第一次按下算起。它随后自己说了开局的，前面选牌、翻说明那一段算这一局的“开局之前”，不另成一局
   const seed = m.k === 'new' ? str(m.seed).slice(0, 20) : '';
@@ -2890,17 +2930,17 @@ function recTake(m) {
   // 胜负和回合从局面里认（群雄逐鹿的 over 和 round），只用来写提交说明
   const ch = obj(m.ch), kept = m.k === 'keep' && m.rec && typeof m.rec === 'object' ? m.rec : null;
   if (ch.over && typeof ch.over === 'object') R.res = { win: !!ch.over.win };
-  if (Number.isFinite(ch.round)) R.round = ch.round;
+  if (Number.isFinite(ch.round)) { R.round = ch.round; R.from = R.from || ch.round; }
   if (kept) { R.res = { win: !!kept.win }; R.round = +kept.round || R.round; }
   // 一局打完：游戏交了它自己的那份记录，或者进了终局画面。这时先传一次，再问那一句；一开局就认输的，不传也不问
   if ((kept || recFin(m)) && R.started && !R.fin) { R.fin = true; if (!recBrief(R)) { recSave(R); recAsk(R); } }
 }
 const recTap = m => m.k === 'pd' || m.k === 'key', recFin = m => m.k === 'keep' || (m.k === 'phase' && m.to === 'end');
 // 这一局是不是没怎么玩：从第一下点到退出（打完的算到终局），真正开着不满 30 秒、又没点满 15 下；一下都没再点的，开多久都算。
-// 打过标记、游戏报了错的不算：那多半是有事要说
+// 打过标记、游戏报了错的不算：那多半是有事要说；接着上次打的、这回打完了的也不算：再短也是那一局的结果
 function recBrief(R) {
   const a = R.lines.map(s => { try { return JSON.parse(s); } catch (e) { return {}; } });
-  if (a.some(m => m.k === 'mark' || m.k === 'err')) return false;
+  if (a.some(m => m.k === 'mark' || m.k === 'err') || (R.from > 1 && a.some(recFin))) return false;
   const i = a.findIndex(m => m.k === 'new' || recTap(m)), z = a.findIndex((m, j) => j > i && recFin(m)), play = a.slice(i, z < 0 ? a.length : z + 1), n = play.slice(1).filter(recTap).length;
   let ms = play[play.length - 1].t - play[0].t, hid = null;
   for (const m of play) if (m.k === 'vis') { if (m.v === 'hidden') hid = m.t; else if (hid != null) { ms -= m.t - hid; hid = null; } }   // 切到别处的那一段不算
@@ -3236,7 +3276,7 @@ function runRead(text, W) {
   const flat = v => v == null || typeof v !== 'object', show = v => (typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v).replace(/\s+/g, ' ').slice(0, 60));
   // 记录里的字（牌面、提示、标记里的话）是别处来的：压成一行、限个长短再用，一条怪字撑不爆文字版，也冒充不了任务卡里的一节
   const one = (v, max) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, max || 200);
-  const D = { run: {}, hello: {}, n: 0, t0: null, fin: null, t1: 0, ms: 0, seed: '', res: null, round: 0, end: '', ask: '', keep: '', full: false, touch: false, spent: 0, away: 0,
+  const D = { run: {}, hello: {}, n: 0, t0: null, fin: null, t1: 0, ms: 0, seed: '', res: null, round: 0, from: 0, end: '', ask: '', keep: '', full: false, touch: false, spent: 0, away: 0,
     rows: [], segs: [], pauses: [], marks: [], toasts: [], frames: [], acts: [], count: {}, watch, phase: k => PH[k] || k || '' };
   const st = {}, F = {}, TN = new Map(), AC = new Map();
   let round = 0, seg = null, last = 0, lastRow = null, lastIn = null, lastDrop = null, lastPd = null, hovs = [], gapMarks = [], pend = null, pd = null, keys = [], away = null;
@@ -3295,7 +3335,7 @@ function runRead(text, W) {
       case 'phase': {
         flushPd(); flushKeys();
         if (seg) { seg.ms = Math.max(0, t - seg.t); addF(seg.ph, m.f); }
-        const c = apply(m.ch);
+        const c = apply(m.ch); if (!D.from) D.from = round;
         seg = { i: D.segs.length, r: round, ph: one(m.to, 24), t, ms: 0 }; D.segs.push(seg);
         if (c.bits) push({ t, k: 'chg', a: c.bits });   // 换阶段时局面自己变了的（一仗打完城防掉了多少）
         last = t; lastRow = null; hovs = []; gapMarks = [];
@@ -3368,7 +3408,7 @@ function runRead(text, W) {
   D.toasts = [...TN.values()].sort((a, b) => b.n - a.n);
   D.acts = [...AC.entries()].sort((a, b) => b[1] - a[1]);
   D.frames = Object.values(F).filter(a => a.n).map(a => ({ ph: a.ph, n: a.n, med: Math.round(a.sum / a.n * 10) / 10, p95: a.p95, max: a.max, jank: a.jank, units: a.units }));
-  D.round = round;
+  D.round = round; if (D.from < 2) D.from = 0;   // from：一上来就不是第一回合的，是接着上次打的
   D.ms = D.t0 == null ? 0 : Math.max(0, (D.fin == null ? D.t1 : D.fin) - D.t0);
   return D;
 }
@@ -3409,7 +3449,7 @@ function runText(D, max) {
   const head = ['### 试玩记录 ' + (run.id || ''),
     '- 版本：' + [hl.ver, run.ref ? '分支 ' + run.ref : '主分支', run.commit ? '提交 ' + String(run.commit).slice(0, 7) : '', D.seed ? '种子 ' + D.seed : ''].filter(Boolean).join('，'),
     '- 时间和设备：' + [at, RUN_WHERE[run.where] || '', hl.w ? '窗口 ' + hl.w + '×' + hl.h : '', D.touch ? '用手指点的' : ''].filter(Boolean).join('，'),
-    '- 结果：' + runResult(D) + '；从开局算起 ' + runSec(D.ms) + (D.away ? '（其中切到别处 ' + runSec(D.away) + '）' : ''),
+    '- 结果：' + runResult(D) + (D.from ? '；接着上次打的，从第 ' + D.from + ' 回合起' : '') + '；从开局算起 ' + runSec(D.ms) + (D.away ? '（其中切到别处 ' + runSec(D.away) + '）' : ''),
     D.fin != null ? '- 终局一问（想马上再来一局吗）：' + (RUN_ASK[D.ask] || '没有答') : '',
     '- 动手：操作 ' + n('act') + ' 次' + (D.acts.length ? '（' + D.acts.slice(0, 8).map(x => x[0] + ' ' + x[1]).join('，') + (D.acts.length > 8 ? '，…' : '') + '）' : '') + '，拖动 ' + n('drag') + ' 次，拿起又放下 ' + n('back') + ' 次，被拒绝 ' + n('no') + ' 次，点空 ' + n('miss') + ' 次，标记 ' + n('mark') + ' 个' + (n('err') ? '，报错 ' + n('err') + ' 次' : ''),
     '- 记录本身：' + D.n + ' 行' + (D.full ? '，记到上限后面的没有记' : '') + '；记录器一共占用 ' + D.spent + ' 毫秒'].filter(Boolean);
@@ -4730,7 +4770,7 @@ function runBody(p, s, D, R0) {
   const fact = (k, ...v) => h('div.fact', h('small', k), h('b', v));
   const sg = D.segs[D.segs.length - 1], done = D.res && D.fin != null;
   const facts = h('section.card.run-facts',
-    fact('结果', done ? [D.res.win ? zhEn('胜', 'Won') : zhEn('败', 'Lost'), D.round ? '，第 ' + D.round + ' 回合' : ''] : [D.end === 'interrupted' ? '中断' : D.end ? zhEn('中途退出', 'Quit midway') : '没打完', D.t0 == null ? '，没有开局' : [D.round ? '，停在第 ' + D.round + ' 回合' : '', ' ', raw(sg ? D.phase(sg.ph) : '')]]),
+    fact('结果', done ? [D.res.win ? zhEn('胜', 'Won') : zhEn('败', 'Lost'), D.round ? '，第 ' + D.round + ' 回合' : ''] : [D.end === 'interrupted' ? '中断' : D.end ? zhEn('中途退出', 'Quit midway') : '没打完', D.t0 == null ? '，没有开局' : [D.round ? '，停在第 ' + D.round + ' 回合' : '', ' ', raw(sg ? D.phase(sg.ph) : '')]], D.from ? h('small', '接着上次打的，从第 ' + D.from + ' 回合起') : null),
     fact('从开局算起', runSec(D.ms), D.away ? h('small', '其中切到别处 ' + runSec(D.away)) : null),
     fact('终局一问', done ? runsAsk(D.ask) || '没有答' : '没打完，没有问'),
     fact('动手', '操作 ' + n('act') + ' 次', h('small', '拖动 ' + n('drag') + ' · 拿起又放下 ' + n('back') + ' · 被拒绝 ' + n('no') + ' · 点空 ' + n('miss') + ' · 标记 ' + n('mark') + (n('err') ? ' · 报错 ' + n('err') : ''))),
